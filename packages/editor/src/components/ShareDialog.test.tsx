@@ -2,8 +2,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Account, People, Server, ServerProject } from "@/lib/server";
-import { ShareDialog } from "./ShareDialog";
+import type { Account, People, ServerProject } from "../lib/account";
+import { ShareDialog, type ShareServer } from "./ShareDialog";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -98,7 +98,8 @@ describe("ShareDialog", () => {
     });
     await show(
       <ShareDialog
-        server={server as unknown as Server}
+        shared="project"
+        server={server as unknown as ShareServer}
         project={project("owner")}
         me={owner}
         onLeft={() => {}}
@@ -151,7 +152,8 @@ describe("ShareDialog", () => {
     const onLeft = vi.fn();
     await show(
       <ShareDialog
-        server={server as unknown as Server}
+        shared="project"
+        server={server as unknown as ShareServer}
         project={project("editor")}
         me={sara}
         onLeft={onLeft}
@@ -189,7 +191,8 @@ describe("ShareDialog", () => {
     const openPlans = vi.fn();
     await show(
       <ShareDialog
-        server={server as unknown as Server}
+        shared="project"
+        server={server as unknown as ShareServer}
         project={project("owner")}
         me={owner}
         onLeft={() => {}}
@@ -209,5 +212,55 @@ describe("ShareDialog", () => {
         .click(),
     );
     expect(openPlans).toHaveBeenCalledOnce();
+  });
+
+  it("speaks of a binder in Binder, and lets a reader leave it", async () => {
+    const server = fakeServer({
+      members: [
+        {
+          userId: sara.id,
+          name: sara.name,
+          role: "viewer",
+          addedAt: "2026-11-20T10:00:00.000Z",
+        },
+      ],
+      invites: [],
+    });
+    const onLeft = vi.fn();
+    await show(
+      <ShareDialog
+        shared="binder"
+        server={server as unknown as ShareServer}
+        project={{ ...project("viewer"), name: "Thesis" }}
+        me={sara}
+        onLeft={onLeft}
+        onClose={() => {}}
+      />,
+    );
+    expect(text()).toContain("Leon Grient owns this binder");
+    expect(text()).toContain("You can read it.");
+    await act(async () => button("Leave binder").click());
+    expect(text()).toContain("Leave “Thesis”?");
+    await act(async () => button("Leave binder").click());
+    expect(server.removeMember).toHaveBeenCalledWith("p1", sara.id);
+    expect(onLeft).toHaveBeenCalled();
+  });
+
+  it("asks the owner of a binder to invite someone, with Binder's own hint", async () => {
+    const server = fakeServer({ members: [], invites: [] });
+    await show(
+      <ShareDialog
+        shared="binder"
+        server={server as unknown as ShareServer}
+        project={project("owner")}
+        me={owner}
+        onLeft={() => {}}
+        onClose={() => {}}
+      />,
+    );
+    expect(text()).toContain("People you invite work on the binder with you");
+    expect(text()).toContain(
+      "Invite a colleague to add sources, or a supervisor to read along.",
+    );
   });
 });

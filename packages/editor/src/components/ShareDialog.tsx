@@ -1,19 +1,28 @@
 import { Mail, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  BUTTON,
-  Dialog,
-  messageOf,
-  PRIMARY_BUTTON,
-  QUIET_BUTTON,
-} from "@scholarkit/editor/components/Dialog";
-import { Select } from "@scholarkit/editor/components/Select";
+import { BUTTON, Dialog, messageOf, PRIMARY_BUTTON, QUIET_BUTTON } from "./Dialog";
+import { Select } from "./Select";
 import { Face } from "@scholarkit/collab";
 import { ConfirmDialog } from "./ConfirmDialog";
-import type { Account, People, Server, ServerProject, ShareRole } from "@/lib/server";
+import type {
+  Account,
+  AccountServer,
+  People,
+  ServerProject,
+  ShareRole,
+} from "../lib/account";
 import { t } from "@scholarkit/i18n";
 
-/** The roles a Cursive project has. Cursive has no comments, so no commenters. */
+/** The calls the dialog makes: the account server's sharing calls. */
+export type ShareServer = Pick<
+  AccountServer,
+  "people" | "invite" | "cancelInvite" | "setRole" | "removeMember"
+>;
+
+/** What is shared: a Cursive project, or a binder. Each has its own words. */
+export type Shared = "project" | "binder";
+
+/** The roles a Cursive project or a binder has. Neither has comments, so no commenters. */
 const ROLES = [
   { role: "editor", label: t("Can edit") },
   { role: "viewer", label: t("Can read") },
@@ -89,12 +98,44 @@ function Person({
   );
 }
 
+/** What the dialog says first: what inviting does, or what you can do in someone else's. */
+function intro(shared: Shared, project: ServerProject): string {
+  const owner = project.owner.name;
+  if (shared === "binder") {
+    if (project.role === "owner") {
+      return t(
+        "People you invite work on the binder with you, in the browser or in the desktop app. What they add counts toward your storage.",
+      );
+    }
+    return project.role === "editor"
+      ? t("{owner} owns this binder and decides who works on it. You can edit it.", {
+          owner,
+        })
+      : t("{owner} owns this binder and decides who works on it. You can read it.", {
+          owner,
+        });
+  }
+  if (project.role === "owner") {
+    return t(
+      "People you invite work on the project with you, in the browser or in the desktop app. What they add counts toward your storage.",
+    );
+  }
+  return project.role === "editor"
+    ? t("{owner} owns this project and decides who works on it. You can edit it.", {
+        owner,
+      })
+    : t("{owner} owns this project and decides who works on it. You can read it.", {
+        owner,
+      });
+}
+
 /**
- * Who works on a project in the account. Its owner invites people by
- * email to edit or read it, changes their role and removes them; anyone
- * else sees who is in it and can leave.
+ * Who works on a project in the account: a Cursive project or a binder.
+ * Its owner invites people by email to edit or read it, changes their
+ * role and removes them; anyone else sees who is in it and can leave.
  */
 export function ShareDialog({
+  shared,
   server,
   project,
   me,
@@ -102,7 +143,8 @@ export function ShareDialog({
   openPlans,
   onClose,
 }: {
-  server: Server;
+  shared: Shared;
+  server: ShareServer;
   project: ServerProject;
   me: Account;
   /** Opens the plans on the account page; the owner on Free needs Plus or Pro to invite. */
@@ -183,7 +225,7 @@ export function ShareDialog({
           "It goes from your account, and you stop seeing changes to it. To come back, ask {name} for a new invite.",
           { name: project.owner.name },
         )}
-        confirmLabel={t("Leave project")}
+        confirmLabel={shared === "binder" ? t("Leave binder") : t("Leave project")}
         onConfirm={() => void leave()}
         onCancel={() => setLeaving(false)}
       />
@@ -193,23 +235,7 @@ export function ShareDialog({
   return (
     <Dialog title={t("Share “{name}”", { name: project.name })} onClose={onClose}>
       <p className="mt-1.5 text-[13px] text-muted-foreground">
-        {owner
-          ? t(
-              "People you invite work on the project with you, in the browser or in the desktop app. What they add counts toward your storage.",
-            )
-          : project.role === "editor"
-            ? t(
-                "{owner} owns this project and decides who works on it. You can edit it.",
-                {
-                  owner: project.owner.name,
-                },
-              )
-            : t(
-                "{owner} owns this project and decides who works on it. You can read it.",
-                {
-                  owner: project.owner.name,
-                },
-              )}
+        {intro(shared, project)}
       </p>
 
       {locked && (
@@ -222,9 +248,13 @@ export function ShareDialog({
           <Sparkles className="mt-px size-3.5 flex-none" aria-hidden />
           <span>
             {people.members.length > 0
-              ? t(
-                  "The people in this project keep their access. To invite someone new, move to Pro.",
-                )
+              ? shared === "binder"
+                ? t(
+                    "The people in this binder keep their access. To invite someone new, move to Pro.",
+                  )
+                : t(
+                    "The people in this project keep their access. To invite someone new, move to Pro.",
+                  )
               : t(
                   "Sharing comes with Pro. The people you invite can be on any plan.",
                 )}{" "}
@@ -389,7 +419,9 @@ export function ShareDialog({
         people.members.length === 0 &&
         people.invites.length === 0 && (
           <p className="mt-2 text-xs text-muted-foreground">
-            {t("Invite a co-author to edit, or a supervisor to read along.")}
+            {shared === "binder"
+              ? t("Invite a colleague to add sources, or a supervisor to read along.")
+              : t("Invite a co-author to edit, or a supervisor to read along.")}
           </p>
         )}
 
@@ -401,7 +433,11 @@ export function ShareDialog({
             disabled={busy !== null}
             onClick={() => setLeaving(true)}
           >
-            {busy === "leave" ? t("Leaving…") : t("Leave project")}
+            {busy === "leave"
+              ? t("Leaving…")
+              : shared === "binder"
+                ? t("Leave binder")
+                : t("Leave project")}
           </button>
         )}
         <span className="flex-1" />

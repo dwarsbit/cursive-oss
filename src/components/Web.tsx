@@ -8,7 +8,7 @@ import {
   PRIMARY_BUTTON,
 } from "@scholarkit/editor/components/Dialog";
 import { PublishDialog } from "@/components/PublishDialog";
-import { ShareDialog } from "@/components/ShareDialog";
+import { ShareDialog } from "@scholarkit/editor/components/ShareDialog";
 import { usePresence } from "@/lib/presence";
 import {
   browserSaveFile,
@@ -294,6 +294,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
       />
       {sharing && info && (
         <ShareDialog
+          shared="project"
           server={server}
           project={info}
           me={account}

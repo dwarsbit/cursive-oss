@@ -1,6 +1,6 @@
 import { History, PanelLeft, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ConfirmDialog } from "@scholarkit/editor/components/ConfirmDialog";
 import { Mark } from "@/components/Mark";
 import { AppLoading } from "@scholarkit/editor/components/AppShell";
 import type { Editor as TiptapEditor } from "@tiptap/core";

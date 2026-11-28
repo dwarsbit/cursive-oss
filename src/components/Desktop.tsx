@@ -10,7 +10,7 @@ import { AppLoading } from "@scholarkit/editor/components/AppShell";
 import { HEADER_BUTTON } from "@scholarkit/editor/components/Dialog";
 import { ProjectPicker } from "@/components/ProjectPicker";
 import { PublishDialog } from "@/components/PublishDialog";
-import { ShareDialog } from "@/components/ShareDialog";
+import { ShareDialog } from "@scholarkit/editor/components/ShareDialog";
 import { desktopStore } from "@/lib/desktop-store";
 import { liveFolder, type LiveFolder } from "@/lib/live-folder";
 import { usePresence } from "@/lib/presence";
@@ -644,6 +644,7 @@ export function Desktop() {
       {accountDialog}
       {dialog === "share" && session.info && account && (
         <ShareDialog
+          shared="project"
           server={server}
           project={session.info}
           me={account}

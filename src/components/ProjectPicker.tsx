@@ -3,7 +3,7 @@ import { Cloud, FolderOpen, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { dragWindow, formatOpened } from "@scholarkit/editor/lib/platform";
 import { templatePages } from "@/templates";
-import { ConfirmDialog } from "./ConfirmDialog";
+import { ConfirmDialog } from "@scholarkit/editor/components/ConfirmDialog";
 import {
   BUTTON,
   Dialog,
