@@ -1,3 +1,4 @@
+import { BinderSources } from "@scholarkit/editor/components/BinderSources";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
   Boxes,
@@ -692,6 +693,7 @@ export function SettingsDialog({
         <h2 className="mb-2 text-xs font-medium text-muted-foreground">
           {t("References")}
         </h2>
+        <BinderSources />
         <ZoteroSources />
         <BibFiles />
         <p className="mt-4 text-xs text-muted-foreground">

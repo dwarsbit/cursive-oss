@@ -34,6 +34,10 @@ import { t } from "@scholarkit/i18n";
 import { rich } from "@scholarkit/i18n/react";
 import { saveBeforeSwitch } from "@/lib/languages";
 import { setPaperSearch, setWorkLookup } from "@scholarkit/editor/references/lookup";
+import {
+  accountBinderSource,
+  setBinderSource,
+} from "@scholarkit/editor/references/binders";
 
 const server = new Server(browserTransport);
 
@@ -332,9 +336,14 @@ export function Web() {
       (q) => server.searchPapers(q),
       () => window.location.assign("/account#plan"),
     );
+    // The browser app needs an account: the binders are there to cite from.
+    setBinderSource(
+      accountBinderSource(server, (page) => window.open(page, "_blank", "noopener")),
+    );
     return () => {
       setWorkLookup(null);
       setPaperSearch(null);
+      setBinderSource(null);
     };
   }, []);
   const path = useSyncExternalStore(subscribeToAddress, () => window.location.pathname);

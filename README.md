@@ -63,12 +63,15 @@ now you run it from the source, as described under [Develop](#develop).
   listed as a tree in the sidebar in the order you drag them into. The front
   matter of a note shows under its title: text, lists such as tags, dates,
   numbers, checkboxes and links.
-- **References**: type `@` to cite a work from the Zotero app on your
-  computer, your library or group libraries at zotero.org, a BibTeX file, or
-  by its DOI, ISBN, arXiv ID or PubMed ID, which your Scholarkit account looks up. The page keeps its own copy of each work, so it reads
-  without Zotero, and shows a reference list in APA, Chicago, Harvard, IEEE,
-  MLA or Vancouver style. When a work changes in Zotero, the page says so and
-  you update it or keep your copy. Citations are written `[@key]` and the
+- **References**: type `@` to cite a work from the binders in your
+  Scholarkit account, the Zotero app on your computer, your library or group
+  libraries at zotero.org, a BibTeX file, or by its DOI, ISBN, arXiv ID or
+  PubMed ID, which your Scholarkit account looks up. The page keeps its own
+  copy of each work, so it reads without Binder or Zotero, and shows a
+  reference list in APA, Chicago, Harvard, IEEE, MLA or Vancouver style. When
+  a work changes in its binder or in Zotero, the page says so and you update
+  it or keep your copy. **Open in Binder** on a citation opens the work in its
+  binder. Citations are written `[@key]` and the
   works sit in a `bibliography` block, as Pandoc and other Markdown tools
   read them.
 - **Numbered figures, tables and equations**: give an image, a table or an
@@ -180,7 +183,7 @@ stays on the computer it was made on.
 | Publish as a site            | Yes, with an account               | No                  | Yes                         | Yes, as a paid add-on |
 | Slides                       | Yes                                | With LaTeX packages | No                          | Yes                   |
 | Quizzes and assignments      | Yes                                | No                  | No                          | No                    |
-| Citations                    | Zotero and BibTeX, six styles      | Yes, with BibTeX    | No                          | With plugins          |
+| Citations                    | Binder, Zotero, BibTeX, six styles | Yes, with BibTeX    | No                          | With plugins          |
 | Links and backlinks          | Yes                                | Within a paper      | Yes                         | Yes                   |
 | Mobile app                   | No                                 | No                  | Yes                         | Yes                   |
 
