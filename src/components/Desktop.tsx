@@ -614,6 +614,23 @@ export function Desktop() {
         status={status}
         presence={live ? presence : undefined}
         assistant={signedIn ? ASSISTANT : undefined}
+        accountSettings={
+          signedIn === null ? undefined : (
+            <AccountMenu
+              place="settings"
+              signedIn={signedIn}
+              onSignIn={() => setDialog({ ask: "sign-in" })}
+              account={account}
+              loadUsage={loadUsage}
+              linked={Boolean(session.projectId)}
+              onLink={link}
+              onUnlink={unlink}
+              onManage={() => openAccountPage("/account")}
+              onUpgrade={() => openAccountPage("/account#plan")}
+              onSignOut={signOut}
+            />
+          )
+        }
         actions={(ask) => (
           <>
             <button type="button" className={HEADER_BUTTON} onClick={share}>

@@ -4,6 +4,7 @@
 
 - **Settings** is one window with a list of sections, the same as in Polemic and Binder: General, Appearance, Assistant, Sources and Updates. Search at the top finds a setting in any section. Citation sources are now under **Sources** instead of References, switches replace the checkboxes, and the window closes with × or Escape. On a phone or a narrow window, the list of sections comes first and a section opens over it.
 - Choose **Light**, **Dark** or **System** in **Settings**, under **Appearance**. Cursive follows your system until you pick one, and remembers your choice on each device. Published sites and PDFs stay light.
+- **Settings** has an **Account** section, with the same card as the avatar menu: who is signed in, your plan and its usage, syncing the open project, **Upgrade**, **Manage account** and **Sign out**. Signed out in the desktop app, it signs you in.
 
 ## 0.9.0 (2026-11-29)
 

@@ -63,8 +63,9 @@ function go(path: string) {
 const openUrl = (url: string) => void window.open(url, "_blank", "noopener");
 
 /** The avatar at the end of the header, as in the desktop app, without its syncing: here the account holds every project. */
-const accountMenu = (account: Account) => (
+const accountMenu = (account: Account, place?: "settings") => (
   <AccountMenu
+    place={place}
     account={account}
     loadUsage={loadUsage}
     external={false}
@@ -269,6 +270,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
         status={status}
         presence={presence}
         assistant={ASSISTANT}
+        accountSettings={accountMenu(account, "settings")}
         actions={(ask) =>
           info && (
             <>

@@ -197,6 +197,7 @@ export default function App({
   homeHref,
   onRenameProject,
   actions,
+  accountSettings,
   status,
   presence,
   assistant,
@@ -217,6 +218,8 @@ export default function App({
    * account; otherwise it goes before them.
    */
   actions?: React.ReactNode | ((ask: React.ReactNode) => React.ReactNode);
+  /** The Account section of the settings: the account's card, or signing in. */
+  accountSettings?: React.ReactNode;
   status?: Status;
   /** Who else has the project open, where the project lives in the account. */
   presence?: ProjectPresence;
@@ -1393,6 +1396,7 @@ export default function App({
       )}
       {settings !== null && (
         <SettingsDialog
+          accountCard={accountSettings}
           account={signedIn}
           section={settings}
           theme={theme}
