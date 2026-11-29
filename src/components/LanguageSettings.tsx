@@ -9,9 +9,10 @@ import {
 } from "@scholarkit/i18n";
 import { languageCodes, switchLanguage } from "@/lib/languages";
 import { Select } from "@scholarkit/editor/components/Select";
+import { SettingsRow } from "@scholarkit/settings";
 
 const FIELD =
-  "mt-2 h-7 w-full rounded-md border bg-background px-2 text-xs outline-none focus:border-tint-edge";
+  "h-7 w-48 rounded-md border bg-background px-2 text-[13px] outline-none focus:border-ring";
 
 /** A language's own name, for the list and the system choice. */
 function nameOf(code: string): string {
@@ -42,28 +43,30 @@ export function LanguageSettings() {
   };
 
   return (
-    <section className="mb-5">
-      <h3 className="text-[13px] font-medium">{t("Interface language")}</h3>
-      <p className="mt-0.5 text-xs text-muted-foreground">
-        {t(
-          "Menus, buttons and messages. Your pages keep their own language. Cursive reloads to switch.",
-        )}
-      </p>
-      <Select
-        id="interface-language"
-        className={FIELD}
-        value={value}
-        options={[
-          { value: SYSTEM, label: t("System ({language})", { language: system }) },
-          ...languageCodes.map((code) => ({
-            value: code,
-            label: nameOf(code),
-            lang: code,
-          })),
-        ]}
-        onChange={choose}
-      />
-      {problem && <p className="mt-2 text-xs text-destructive">{problem}</p>}
-    </section>
+    <SettingsRow
+      label={t("Interface language")}
+      description={t(
+        "Menus, buttons and messages. Your pages keep their own language. Cursive reloads to switch.",
+      )}
+      control={
+        <Select
+          id="interface-language"
+          className={FIELD}
+          aria-label={t("Interface language")}
+          value={value}
+          options={[
+            { value: SYSTEM, label: t("System ({language})", { language: system }) },
+            ...languageCodes.map((code) => ({
+              value: code,
+              label: nameOf(code),
+              lang: code,
+            })),
+          ]}
+          onChange={choose}
+        />
+      }
+    >
+      {problem && <p className="pb-2 text-xs text-destructive">{problem}</p>}
+    </SettingsRow>
   );
 }

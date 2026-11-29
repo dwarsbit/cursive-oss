@@ -23,6 +23,7 @@ import { Backlinks } from "@scholarkit/editor/components/PageLinks";
 import { FindBar, SearchDialog } from "@/components/Search";
 import { HistoryDialog } from "@/components/HistoryDialog";
 import type { PageSnapshot } from "@/lib/page-history";
+import { theme } from "@/lib/theme";
 import { ExportDialog } from "@/export/ExportDialog";
 import { ReferencesProvider } from "@scholarkit/editor/references/context";
 import { STYLE_KEY, styleOfProperties } from "@scholarkit/editor/references/styles";
@@ -247,7 +248,8 @@ export default function App({
   const [problem, setProblem] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [settings, setSettings] = useState(false);
+  /** The settings section on show, or null while the settings are closed. */
+  const [settings, setSettings] = useState<string | null>(null);
   // The find bar of the open page, and the search of the project.
   const [finding, setFinding] = useState<{ text: string; replace: boolean } | null>(
     null,
@@ -627,7 +629,7 @@ export default function App({
 
   // The citation menu asks for the settings when Zotero isn't set up.
   useEffect(() => {
-    const show = () => setSettings(true);
+    const show = () => setSettings("sources");
     window.addEventListener("cursive:settings", show);
     return () => window.removeEventListener("cursive:settings", show);
   }, []);
@@ -1044,7 +1046,7 @@ export default function App({
       if (card.path !== active) open(card.path);
       requestAnimationFrame(() => openFind(card.quote));
     },
-    onSettings: () => setSettings(true),
+    onSettings: () => setSettings("assistant"),
     onLayout: (layout) => saveAssistant({ ...assistantSettings, layout }),
   };
   const askButton = (
@@ -1124,7 +1126,7 @@ export default function App({
         onSearch={() => setSearching("")}
         onSettings={() => {
           setNavOpen(false);
-          setSettings(true);
+          setSettings("general");
         }}
       />
       <div className="scrim" onClick={() => setNavOpen(false)} />
@@ -1389,8 +1391,13 @@ export default function App({
           }}
         />
       )}
-      {settings && (
-        <SettingsDialog account={signedIn} onClose={() => setSettings(false)} />
+      {settings !== null && (
+        <SettingsDialog
+          account={signedIn}
+          section={settings}
+          theme={theme}
+          onClose={() => setSettings(null)}
+        />
       )}
       {showHistory && active && source !== null && store.history && (
         <HistoryDialog

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 (unreleased)
+
+- **Settings** is one window with a list of sections, the same as in Polemic and Binder: General, Appearance, Assistant, Sources and Updates. Search at the top finds a setting in any section. Citation sources are now under **Sources** instead of References, switches replace the checkboxes, and the window closes with × or Escape. On a phone or a narrow window, the list of sections comes first and a section opens over it.
+- Choose **Light**, **Dark** or **System** in **Settings**, under **Appearance**. Cursive follows your system until you pick one, and remembers your choice on each device. Published sites and PDFs stay light.
+
 ## 0.9.0 (2026-11-29)
 
 - Type `@` to cite a work from the binders in your Scholarkit account, and from those shared with you: they show first, with their binder's name. The page keeps its own copy, **Check Binder** under the references says when a work changed in its binder, and **Open in Binder** on a citation opens it there. Choose the binders in **Settings**, under **Your binders**. Every plan, Free too.
