@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0 (unreleased)
+## 0.9.0 (2026-11-29)
 
 - Type `@` to cite a work from the binders in your Scholarkit account, and from those shared with you: they show first, with their binder's name. The page keeps its own copy, **Check Binder** under the references says when a work changed in its binder, and **Open in Binder** on a citation opens it there. Choose the binders in **Settings**, under **Your binders**. Every plan, Free too.
 
