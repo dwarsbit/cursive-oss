@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 (unreleased)
+
+- Published sites are kept further apart from each other on scholark.it. A page of a site without tutorial blocks now runs on its own, so a reader's light or dark choice is no longer remembered from page to page; it still follows their system. Readers who sign in to a tutorial stay signed in in a way no page can read.
+
 ## 0.10.0 (2026-11-30)
 
 - **Settings** is one window with a list of sections, the same as in Polemic and Binder: General, Appearance, Assistant, Sources and Updates. Search at the top finds a setting in any section. Citation sources are now under **Sources** instead of References, switches replace the checkboxes, and the window closes with × or Escape. On a phone or a narrow window, the list of sections comes first and a section opens over it.
