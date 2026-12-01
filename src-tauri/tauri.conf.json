@@ -67,6 +67,23 @@
     ],
     "shortDescription": "A Markdown editor for notes",
     "longDescription": "Cursive is a Markdown editor in the style of Notion. Write in a visual mode with no Markdown syntax, switch to Markdown when you want the source, and keep your pages as files on your disk.",
-    "copyright": "Copyright (c) 2026 Leon"
+    "copyright": "Copyright (c) 2026 Leon",
+    "macOS": {
+      "dmg": {
+        "background": "dmg/background.tiff",
+        "windowSize": {
+          "width": 660,
+          "height": 400
+        },
+        "appPosition": {
+          "x": 180,
+          "y": 170
+        },
+        "applicationFolderPosition": {
+          "x": 480,
+          "y": 170
+        }
+      }
+    }
   }
 }

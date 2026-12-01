@@ -2,6 +2,7 @@
 
 ## 0.10.1 (unreleased)
 
+- On macOS, the window that opens from the download now shows you where to drag Cursive to install it.
 - Published sites are kept further apart from each other on scholark.it. A page of a site without tutorial blocks now runs on its own, so a reader's light or dark choice is no longer remembered from page to page; it still follows their system. Readers who sign in to a tutorial stay signed in in a way no page can read.
 
 ## 0.10.0 (2026-11-30)
