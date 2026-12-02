@@ -33,6 +33,7 @@ import {
 import { t } from "@scholarkit/i18n";
 import { rich } from "@scholarkit/i18n/react";
 import { saveBeforeSwitch } from "@/lib/languages";
+import { saveOpenPage } from "@/lib/prefs";
 import { setPaperSearch, setWorkLookup } from "@scholarkit/editor/references/lookup";
 import {
   accountBinderSource,
@@ -192,6 +193,20 @@ const closing = new WeakMap<object, ReturnType<typeof setTimeout>>();
 
 /** One project of the account, open in the editor. */
 function OpenProject({ id, account }: { id: string; account: Account }) {
+  // `?page=<path>` opens that page, as Outline's Take notes links do; the address then drops it.
+  useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const page = params.get("page");
+    if (!page) return;
+    saveOpenPage(page);
+    params.delete("page");
+    const rest = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (rest ? `?${rest}` : "") + window.location.hash,
+    );
+  });
   const store = useMemo(() => serverStore(server, id), [id]);
   const [info, setInfo] = useState<ServerProject | null>(null);
   const [saved, setSaved] = useState(true);

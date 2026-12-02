@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 (unreleased)
+
+- In the browser, a link to one page of a project opens that page. Outline's Take notes opens a lecture's page this way.
+
 ## 0.10.1 (2026-12-01)
 
 - On macOS, the window that opens from the download now shows you where to drag Cursive to install it.
