@@ -3,6 +3,7 @@
 ## 0.11.0 (unreleased)
 
 - In the browser, a link to one page of a project opens that page. Outline's Take notes opens a lecture's page this way.
+- Outline's Start writing makes a Cursive project for a hand-in, with the brief on its first page, and shows how many words you wrote in Outline.
 
 ## 0.10.1 (2026-12-01)
 
