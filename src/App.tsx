@@ -174,6 +174,7 @@ import {
 } from "@/lib/assistant/providers";
 import { ownTurn } from "@/lib/assistant/transport";
 import { replaceIn } from "@/lib/assistant/tools";
+import { fillValue } from "@/lib/assistant/fill";
 
 const MODES: Array<{ id: Mode; label: string; hint: string }> = [
   { id: "visual", label: t("Visual"), hint: t("The page as blocks") },
@@ -1114,6 +1115,8 @@ export default function App({
     },
   };
   const latestDatabase = useRef(databaseActions);
+  // The assistant's model, for Fill column: set with the assistant below.
+  const latestModel = useRef<() => SendTurn | null>(() => null);
   useEffect(() => {
     latestDatabase.current = databaseActions;
   });
@@ -1240,6 +1243,13 @@ export default function App({
       citations: () => {
         works ??= citationsIn(now);
         return works;
+      },
+      fill: (entry, field, ask, signal) => {
+        const model = latestModel.current();
+        if (!model) throw new Error(t("Set up the assistant in Settings to ask."));
+        const source = fresh.current?.pages[entry.path];
+        if (source === undefined) throw new Error(t("The page is gone."));
+        return fillValue(model, field, ask, entry, source, signal);
       },
     };
   }, [pages, pageList, index, active]);
@@ -1368,6 +1378,7 @@ export default function App({
   // The tools reach the project as it is now.
   useEffect(() => {
     chat.setHost(host);
+    latestModel.current = host.send;
   });
 
   /** The selection in the open page, with where the Ask menu goes; null without one. */

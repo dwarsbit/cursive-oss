@@ -63,6 +63,23 @@ now you run it from the source, as described under [Develop](#develop).
   listed as a tree in the sidebar in the order you drag them into. The front
   matter of a note shows under its title: text, lists such as tags, dates,
   numbers, checkboxes and links.
+- **Databases**: a database collects pages as entries, such as the papers
+  of a literature review, the chapters of a thesis or the sessions of a
+  course, and shows them as a table, a board, a list, a gallery or a
+  calendar. Each view has its own filters, sort and grouping, and you can
+  add a view of a database to any page as a block. Start from a template
+  (reading list, course schedule, glossary, thesis chapters, research log or
+  data table), or add works from a binder as entries. On a published site a
+  database's page shows all its views; a property can stay off the site.
+- **Fill column**: the assistant reads each entry's page and proposes a
+  value for a property, such as the method or sample of each paper. You
+  accept or reject each suggestion, and nothing changes until you do.
+- **Summary row**: under a table, count the filled cells or the checked
+  boxes, or show the sum, average, median, smallest or largest of a number.
+- **Databases in Markdown**: a database is a page whose front matter
+  holds its properties and views under `database:`, and its entries are
+  the pages in the folder of the same name. Each entry's values are its
+  own front matter, so the files read anywhere else too.
 - **References**: type `@` to cite a work from the binders in your
   Scholarkit account, the Zotero app on your computer, your library or group
   libraries at zotero.org, a BibTeX file, or by its DOI, ISBN, arXiv ID or
@@ -191,6 +208,7 @@ stays on the computer it was made on.
 | Quizzes and assignments      | Yes                                | No                  | No                          | No                    |
 | Citations                    | Binder, Zotero, BibTeX, six styles | Yes, with BibTeX    | No                          | With plugins          |
 | Links and backlinks          | Yes                                | Within a paper      | Yes                         | Yes                   |
+| Databases                    | Yes, as Markdown pages             | No                  | Yes                         | Yes, with Bases       |
 | Graph view                   | Yes, with cited works              | No                  | No                          | Yes                   |
 | Mobile app                   | No                                 | No                  | Yes                         | Yes                   |
 
@@ -200,8 +218,8 @@ stays on the computer it was made on.
   plain files on your machine and use the same account.
 - **Compared with Notion**: Notion keeps your pages in its own workspace
   online, with databases and teams. Cursive keeps each page as a Markdown
-  file in a folder you choose, and adds slides, quizzes and assignments. It
-  has no databases.
+  file in a folder you choose, its databases too, and adds slides, quizzes
+  and assignments.
 - **Compared with Obsidian**: both work on a folder of Markdown files and
   link notes with `[[links]]`, and both draw them as a graph. Cursive's map
   also shows the works you cite and points out notes no page uses yet.
