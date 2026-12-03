@@ -346,6 +346,9 @@
   "The site keeps the {theme} theme until you publish again. On Free, publishing again gives it the Cursive theme.": "The site keeps the {theme} theme until you publish again. On Free, publishing again gives it the Cursive theme.",
   "Publish again to give the site this theme.": "Publish again to give the site this theme.",
   "Plus and Pro have every theme.": "Plus and Pro have every theme.",
+  "Add a map": "Add a map",
+  "A Map page shows how your pages link to each other and which works they cite.": "A Map page shows how your pages link to each other and which works they cite.",
+  "Publish again to change it.": "Publish again to change it.",
   "Published {day} · {count} pages": {
     "one": "Published {day} · {count} page",
     "other": "Published {day} · {count} pages"

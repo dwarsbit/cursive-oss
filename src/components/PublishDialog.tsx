@@ -152,6 +152,7 @@ export function PublishDialog({
   const [state, setState] = useState<SiteState | null>(null);
   const [slug, setSlug] = useState("");
   const [theme, setTheme] = useState<SiteTheme>("default");
+  const [map, setMap] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [learners, setLearners] = useState(false);
@@ -166,6 +167,7 @@ export function PublishDialog({
         // A theme kept from an earlier plan can't be picked again: the next publish gives the default one.
         const kept = siteThemeOf(loaded.site?.theme);
         setTheme(!loaded.themes || loaded.themes.includes(kept) ? kept : "default");
+        setMap(loaded.site?.map ?? false);
       },
       (error: unknown) => current && setProblem(messageOf(error)),
     );
@@ -189,7 +191,12 @@ export function PublishDialog({
   const publish = () =>
     run(async () => {
       await prepare?.();
-      const site = await server.publish(projectId, slug.trim().toLowerCase(), theme);
+      const site = await server.publish(
+        projectId,
+        slug.trim().toLowerCase(),
+        theme,
+        map,
+      );
       // The first publish saves the username the dialog proposed.
       setState((known) => known && { ...known, site, usernameSaved: true });
       setSlug(site.slug);
@@ -312,6 +319,26 @@ export function PublishDialog({
               </p>
             )}
           </fieldset>
+
+          <label className="mt-3 flex items-start gap-2 text-[13px]">
+            <input
+              type="checkbox"
+              checked={map}
+              onChange={(event) => setMap(event.target.checked)}
+              className="mt-0.5 size-3.5 accent-primary"
+            />
+            <span>
+              <span className="text-xs font-medium">{t("Add a map")}</span>
+              <span className="block text-xs text-muted-foreground">
+                {t(
+                  "A Map page shows how your pages link to each other and which works they cite.",
+                )}
+                {site && (site.map ?? false) !== map
+                  ? ` ${t("Publish again to change it.")}`
+                  : ""}
+              </span>
+            </span>
+          </label>
         </form>
       )}
 

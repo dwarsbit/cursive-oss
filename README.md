@@ -170,6 +170,9 @@ now you run it from the source, as described under [Develop](#develop).
 - **Themes**: give a site one of six themes: Cursive, Journal, Plum,
   Blueprint, Midnight or Poster. A theme sets the colors, typefaces and
   shapes of every page, slide and quiz.
+- **Site map**: turn on **Add a map** when you publish, and the site gets a
+  Map page that shows how its pages link and which works they cite. Hover
+  a dot to light up its lines, and click it to open the page.
 - **Export**: the **Export** button, or Cmd/Ctrl + P, exports a page, a
   presentation or the whole project as PDF, PowerPoint, Word, HTML or a
   course for a learning platform.

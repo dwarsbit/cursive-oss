@@ -30,6 +30,8 @@ export interface Site {
   publishedAt: string;
   /** The site's look: a SiteTheme. A server from before themes leaves it out. */
   theme?: string;
+  /** The site has a Map page. A server from before maps leaves it out. */
+  map?: boolean;
 }
 
 export interface SiteState {
@@ -140,9 +142,13 @@ export class Server extends AccountServer {
   }
 
   /** Publishes the project's pages as the server has them now. */
-  publish(id: string, slug?: string, theme?: string): Promise<Site> {
+  publish(id: string, slug?: string, theme?: string, map?: boolean): Promise<Site> {
     return this.call("POST", `/api/projects/${encodeURIComponent(id)}/site`, {
-      json: { ...(slug ? { slug } : {}), ...(theme ? { theme } : {}) },
+      json: {
+        ...(slug ? { slug } : {}),
+        ...(theme ? { theme } : {}),
+        ...(map === undefined ? {} : { map }),
+      },
     });
   }
 

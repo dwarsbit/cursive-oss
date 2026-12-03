@@ -346,6 +346,9 @@
   "The site keeps the {theme} theme until you publish again. On Free, publishing again gives it the Cursive theme.": "De site houdt het thema {theme} tot je opnieuw publiceert. Met Free krijgt de site dan het thema Cursive.",
   "Publish again to give the site this theme.": "Publiceer opnieuw om de site dit thema te geven.",
   "Plus and Pro have every theme.": "Plus en Pro hebben alle thema's.",
+  "Add a map": "Een kaart toevoegen",
+  "A Map page shows how your pages link to each other and which works they cite.": "Een kaartpagina laat zien hoe je pagina's naar elkaar linken en welke werken ze citeren.",
+  "Publish again to change it.": "Publiceer opnieuw om dit te wijzigen.",
   "Published {day} · {count} pages": {
     "one": "Gepubliceerd {day} · {count} pagina",
     "other": "Gepubliceerd {day} · {count} pagina’s"

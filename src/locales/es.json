@@ -364,6 +364,9 @@
   "The site keeps the {theme} theme until you publish again. On Free, publishing again gives it the Cursive theme.": "El sitio conserva el tema {theme} hasta que vuelvas a publicar. Con Free, recibe entonces el tema Cursive.",
   "Publish again to give the site this theme.": "Vuelve a publicar para dar este tema al sitio.",
   "Plus and Pro have every theme.": "Plus y Pro tienen todos los temas.",
+  "Add a map": "Añadir un mapa",
+  "A Map page shows how your pages link to each other and which works they cite.": "Una página de mapa muestra cómo se enlazan tus páginas entre sí y qué obras citan.",
+  "Publish again to change it.": "Vuelve a publicar para cambiarlo.",
   "Published {day} · {count} pages": {
     "one": "Publicado {day} · {count} página",
     "many": "Publicado {day} · {count} páginas",
