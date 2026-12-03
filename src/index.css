@@ -701,6 +701,18 @@
 }
 
 /* Tutorial blocks as handouts. */
+/* A database's view on paper: its name, then a table or a list of dates. */
+.print-db {
+  margin: 12px 0;
+}
+.print-db-title {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.print-db-group {
+  margin: 10px 0 4px;
+  font-weight: 500;
+}
 .print-block {
   margin: 12px 0;
   padding: 10px 14px 12px;

@@ -1,5 +1,6 @@
 import { styleOfProperties } from "@scholarkit/editor/references/styles";
 import { inlineNumberedNotes } from "@scholarkit/editor/editor/footnote";
+import { isDatabase } from "@scholarkit/editor/lib/database";
 import { readPage } from "@scholarkit/editor/lib/page-file";
 import { buildTree, pageLabel, type Project, type TreeNode } from "@/lib/project";
 import { isPresentation, readDeck, type Slide } from "@/slides/deck";
@@ -32,7 +33,15 @@ export interface ExportOptions {
 
 /** One page of the project as it goes into the export. */
 export type Part =
-  | { kind: "page"; path: string; title: string; markdown: string; style: string }
+  | {
+      kind: "page";
+      path: string;
+      title: string;
+      markdown: string;
+      style: string;
+      /** A database's page: its first view follows its text. */
+      database?: boolean;
+    }
   | { kind: "slides"; path: string; title: string; slides: Slide[]; style: string };
 
 /** A line of the contents list on the first sheet of a project. */
@@ -56,6 +65,8 @@ export interface ExportJob {
   parts: Part[];
   /** The contents list of a whole project; null for a single page. */
   contents: ContentsLine[] | null;
+  /** The project's pages, by path, for the databases the parts show. */
+  pages?: Readonly<Record<string, string>>;
 }
 
 function part(path: string, source: string): Part {
@@ -70,7 +81,14 @@ function part(path: string, source: string): Part {
         slides: readDeck(inlineNumberedNotes(page.markdown)),
         style,
       }
-    : { kind: "page", path, title, markdown: page.markdown, style };
+    : {
+        kind: "page",
+        path,
+        title,
+        markdown: page.markdown,
+        style,
+        ...(isDatabase(source) ? { database: true } : {}),
+      };
 }
 
 /** The pages of a tree in the order the sidebar lists them. */
@@ -129,6 +147,7 @@ export function buildJob(
       notes: options.notes,
       parts: [only],
       contents: null,
+      pages: project.pages,
     };
   }
   const contents: ContentsLine[] = [];
@@ -140,6 +159,7 @@ export function buildJob(
     notes: options.notes,
     parts: paths.map((path) => part(path, project.pages[path])),
     contents,
+    pages: project.pages,
   };
 }
 

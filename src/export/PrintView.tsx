@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import {
+  DatabasePrint,
+  PrintPagesProvider,
+} from "@scholarkit/editor/components/DatabasePrint";
 import { PagePathProvider } from "@scholarkit/editor/lib/workspace";
 import { ReferencesProvider } from "@scholarkit/editor/references/context";
 import { SlideView } from "@/slides/SlideView";
@@ -94,45 +98,54 @@ export function PrintView({
   }, [job]);
 
   return createPortal(
-    <div ref={root} className={`print-root print-${job.format}`} aria-hidden>
-      <style>{pageStyle ?? pageRule(job.format)}</style>
-      {job.contents && (
-        <section className="print-cover">
-          <h1 className="print-title">{job.name}</h1>
-          <ul className="print-contents">
-            {job.contents.map((line, index) => (
-              <li
-                key={index}
-                className={line.folder ? "print-folder" : undefined}
-                style={{ paddingLeft: `${line.depth * 18}px` }}
-              >
-                {line.label}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {job.parts.map((part, index) => (
-        <PagePathProvider key={part.path} value={part.path}>
-          {part.kind === "slides" && job.format === "slides" ? (
-            <ReferencesProvider markdown={partMarkdown(part)} style={part.style}>
-              <Slides part={part} index={index} notes={false} />
-            </ReferencesProvider>
-          ) : (
-            <ReferencesProvider markdown={partMarkdown(part)} style={part.style}>
-              <section className="print-part">
-                <h1 className="print-title">{part.title}</h1>
-                {part.kind === "slides" ? (
-                  <Slides part={part} index={index} notes={job.notes} />
-                ) : (
-                  <PrintDoc markdown={part.markdown} />
-                )}
-              </section>
-            </ReferencesProvider>
-          )}
-        </PagePathProvider>
-      ))}
-    </div>,
+    <PrintPagesProvider value={job.pages ?? null}>
+      <div ref={root} className={`print-root print-${job.format}`} aria-hidden>
+        <style>{pageStyle ?? pageRule(job.format)}</style>
+        {job.contents && (
+          <section className="print-cover">
+            <h1 className="print-title">{job.name}</h1>
+            <ul className="print-contents">
+              {job.contents.map((line, index) => (
+                <li
+                  key={index}
+                  className={line.folder ? "print-folder" : undefined}
+                  style={{ paddingLeft: `${line.depth * 18}px` }}
+                >
+                  {line.label}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {job.parts.map((part, index) => (
+          <PagePathProvider key={part.path} value={part.path}>
+            {part.kind === "slides" && job.format === "slides" ? (
+              <ReferencesProvider markdown={partMarkdown(part)} style={part.style}>
+                <Slides part={part} index={index} notes={false} />
+              </ReferencesProvider>
+            ) : (
+              <ReferencesProvider markdown={partMarkdown(part)} style={part.style}>
+                <section className="print-part">
+                  <h1 className="print-title">{part.title}</h1>
+                  {part.kind === "slides" ? (
+                    <Slides part={part} index={index} notes={job.notes} />
+                  ) : (
+                    <>
+                      <PrintDoc markdown={part.markdown} />
+                      {part.database && (
+                        <div className="doc">
+                          <DatabasePrint source={part.path} />
+                        </div>
+                      )}
+                    </>
+                  )}
+                </section>
+              </ReferencesProvider>
+            )}
+          </PagePathProvider>
+        ))}
+      </div>
+    </PrintPagesProvider>,
     document.body,
   );
 }

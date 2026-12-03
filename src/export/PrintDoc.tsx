@@ -7,12 +7,14 @@ import {
   type ReactNodeViewProps,
 } from "@tiptap/react";
 import { useState } from "react";
+import { DatabasePrint } from "@scholarkit/editor/components/DatabasePrint";
 import { Footnotes } from "@scholarkit/editor/components/Footnotes";
 import { withPageViews } from "@scholarkit/editor/components/MediaViews";
 import { withReferenceViews } from "@scholarkit/editor/components/ReferenceViews";
 import { points } from "@scholarkit/editor/components/TutorialViews";
 import { documentExtensions } from "@scholarkit/editor/editor/extensions";
 import { inlineNumberedNotes } from "@scholarkit/editor/editor/footnote";
+import { readDatabaseBlock } from "@scholarkit/editor/lib/database";
 import {
   readAssignment,
   readBlanks,
@@ -265,8 +267,42 @@ const VIEWS: Record<TutorialKind, React.ComponentType<ReactNodeViewProps>> = {
   flashcards: FlashcardsPrint,
 };
 
+/** A ```database block on paper: the view it names, from the project's pages. */
+function DatabaseBlockPrint(props: ReactNodeViewProps) {
+  const block = readDatabaseBlock(props.node.textContent);
+  return (
+    <NodeViewWrapper className="print-db-block">
+      {block && <DatabasePrint source={block.source} view={block.view} />}
+    </NodeViewWrapper>
+  );
+}
+
+/** Code blocks as the document has them, and database blocks as their view. */
+const codePrint = (extension: TiptapNode) =>
+  extension.extend({
+    addNodeView() {
+      const database = ReactNodeViewRenderer(DatabaseBlockPrint);
+      return (props) => {
+        const language = props.node.attrs.language as string | null;
+        if (language === "database") {
+          // The view stands for the block: its text stays out of the page.
+          const view = database(props);
+          if ("contentDOM" in view && view.contentDOM) view.contentDOM.remove();
+          return view;
+        }
+        const dom = document.createElement("pre");
+        const code = document.createElement("code");
+        if (language) code.className = `language-${language}`;
+        dom.append(code);
+        return { dom, contentDOM: code };
+      };
+    },
+  });
+
 const printExtensions = (): AnyExtension[] =>
   withPageViews(withReferenceViews(documentExtensions())).map((extension) => {
+    if (extension.name === "codeBlock" && extension.type === "node")
+      return codePrint(extension as TiptapNode);
     const view = VIEWS[extension.name as TutorialKind] as
       React.ComponentType<ReactNodeViewProps> | undefined;
     if (!view || extension.type !== "node") return extension;
