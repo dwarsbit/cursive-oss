@@ -49,6 +49,7 @@ import { Backlinks } from "@scholarkit/editor/components/PageLinks";
 import { FindBar, SearchDialog } from "@/components/Search";
 import { HistoryDialog } from "@/components/HistoryDialog";
 import { PageMap } from "@/components/PageMap";
+import { ProjectMap } from "@/components/ProjectMap";
 import { projectGraph } from "@scholarkit/editor/lib/graph";
 import type { PageSnapshot } from "@/lib/page-history";
 import { theme } from "@/lib/theme";
@@ -337,6 +338,8 @@ export default function App({
   const [searching, setSearching] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [mapOpen, setMapOpen] = useState(loadMapOpen);
+  // The map of the whole project shows instead of the page.
+  const [mapView, setMapView] = useState(false);
   // The slide a presentation opens at: the one picked in the sidebar.
   const [startSlide, setStartSlide] = useState(0);
   const [sidebarWidth, setSidebarWidth] = useState(() =>
@@ -679,6 +682,7 @@ export default function App({
       setOpened((n) => n + 1);
       saveOpenPage(path);
     }
+    setMapView(false);
     setNavOpen(false);
   };
 
@@ -1161,6 +1165,12 @@ export default function App({
     () => (mapPages ? projectGraph(mapPages, { pagesOnly: true }) : null),
     [mapPages],
   );
+  // The map of the project, with the files pages link to.
+  const viewPages = useDeferredValue(mapView ? pages : undefined);
+  const projectMap = useMemo(
+    () => (viewPages ? projectGraph(viewPages, { files: files ?? [] }) : null),
+    [viewPages, files],
+  );
   const toggleMap = () =>
     setMapOpen((open) => {
       saveMapOpen(!open);
@@ -1473,6 +1483,11 @@ export default function App({
         switchLabel={switchLabel}
         homeHref={homeHref}
         onSearch={() => setSearching("")}
+        mapView={mapView}
+        onMap={() => {
+          setNavOpen(false);
+          setMapView((on) => !on);
+        }}
         onSettings={() => {
           setNavOpen(false);
           setSettings("general");
@@ -1497,7 +1512,17 @@ export default function App({
             aria-label={t("Breadcrumb")}
             className="flex min-w-0 flex-1 items-center gap-1.5"
           >
-            {active &&
+            {mapView ? (
+              <>
+                <Waypoints
+                  className="size-3.5 flex-none text-muted-foreground"
+                  aria-hidden
+                />
+                <span className="font-medium">{t("Map")}</span>
+                <span className="truncate text-muted-foreground">· {project.name}</span>
+              </>
+            ) : (
+              active &&
               ancestorsOf(active).map((folder) => (
                 <span key={folder} className="crumb-folder contents">
                   <span className="truncate text-muted-foreground">
@@ -1505,10 +1530,13 @@ export default function App({
                   </span>
                   <span className="text-muted-foreground/60">/</span>
                 </span>
-              ))}
-            <span className="truncate">{page ? title || t("Untitled") : ""}</span>
+              ))
+            )}
+            {!mapView && (
+              <span className="truncate">{page ? title || t("Untitled") : ""}</span>
+            )}
           </nav>
-          {page && (
+          {page && !mapView && (
             <div
               role="group"
               aria-label={t("Editor mode")}
@@ -1533,7 +1561,7 @@ export default function App({
               ))}
             </div>
           )}
-          {deck && (
+          {deck && !mapView && (
             <button
               type="button"
               onClick={() => deck.present(true)}
@@ -1543,7 +1571,7 @@ export default function App({
               <span className="present-label">{t("Present")}</span>
             </button>
           )}
-          {page && !deck && (
+          {page && !deck && !mapView && (
             <button
               type="button"
               className={cn(
@@ -1560,7 +1588,7 @@ export default function App({
               {t("Map")}
             </button>
           )}
-          {page && store.history && (
+          {page && store.history && !mapView && (
             <button
               type="button"
               className="inline-flex size-6 flex-none items-center justify-center rounded-[5px] text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -1571,7 +1599,7 @@ export default function App({
               <History className="size-3.5" aria-hidden />
             </button>
           )}
-          {page && (
+          {page && !mapView && (
             <button
               type="button"
               className={HEADER_BUTTON}
@@ -1597,14 +1625,24 @@ export default function App({
           )}
         </header>
 
-        {finding && page && (
+        {finding && page && !mapView && (
           <FindBar
             text={finding.text}
             replacing={finding.replace}
             onClose={() => setFinding(null)}
           />
         )}
-        <div className="flex min-h-0 flex-1">
+        {mapView && projectMap && pages && (
+          <ProjectMap
+            key={project.name}
+            project={project.name}
+            graph={projectMap}
+            pages={pages}
+            onOpen={open}
+            onOpenFile={store.openFile ? workspace.openFile : undefined}
+          />
+        )}
+        <div className={cn("flex min-h-0 flex-1", mapView && "hidden")}>
           <div
             className="min-h-0 min-w-0 flex-1 overflow-y-auto"
             id="page-scroll"
@@ -1743,9 +1781,11 @@ export default function App({
                   : (live?.text ?? status?.text ?? SAVED[store.place])}
             </span>
           </span>
-          {active && <span className="path truncate font-mono">{active}</span>}
+          {active && !mapView && (
+            <span className="path truncate font-mono">{active}</span>
+          )}
           <span className="flex-1" />
-          {deck && (
+          {deck && !mapView && (
             <span>
               {t("Slide {number} of {total}", {
                 number: deck.index + 1,
@@ -1753,7 +1793,7 @@ export default function App({
               })}
             </span>
           )}
-          {page && !deck && (
+          {page && !deck && !mapView && (
             <span>
               {tn(words, "{count} word", "{count} words", {
                 count: formatNumber(words),

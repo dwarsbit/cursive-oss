@@ -9,6 +9,7 @@ import {
   Presentation,
   Trash2,
   Search,
+  Waypoints,
   Settings,
 } from "lucide-react";
 import { createContext, useContext, useRef, useState } from "react";
@@ -95,6 +96,10 @@ export interface SidebarProps {
   homeHref?: string;
   /** Opens the search across the project's pages. */
   onSearch?: () => void;
+  /** Shows the map of the project, or the page again. */
+  onMap?: () => void;
+  /** The map of the project is showing. */
+  mapView?: boolean;
   onSettings: () => void;
 }
 
@@ -686,6 +691,21 @@ export function Sidebar(props: SidebarProps) {
           >
             <Search className="size-3.5" aria-hidden />
             {t("Search")}
+          </button>
+        )}
+        {props.onMap && (
+          <button
+            type="button"
+            aria-label={t("Map of the project")}
+            title={t("Map of the project")}
+            aria-pressed={props.mapView}
+            onClick={props.onMap}
+            className={cn(
+              "grid size-6 place-items-center rounded-md hover:bg-accent hover:text-foreground",
+              props.mapView && "bg-tint-soft text-tint-foreground hover:bg-tint-soft",
+            )}
+          >
+            <Waypoints className="size-3.5" aria-hidden />
           </button>
         )}
         <button

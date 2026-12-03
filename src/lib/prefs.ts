@@ -27,6 +27,47 @@ export const loadMapOpen = () => recall("cursive.map") === "open";
 export const saveMapOpen = (open: boolean) =>
   remember("cursive.map", open ? "open" : "closed");
 
+/** What the map of a project shows, and how it colors its dots. */
+export interface MapSettings {
+  works: boolean;
+  files: boolean;
+  lonely: boolean;
+  /** "folder", or a database's page and a field key: `Reading list.md#status`. */
+  color: string;
+  /** "", "unlinked", "cited-once" or `unused:` and a database's page. */
+  point: string;
+}
+
+export const DEFAULT_MAP: MapSettings = {
+  works: true,
+  files: false,
+  lonely: true,
+  color: "folder",
+  point: "",
+};
+
+/** The map's settings for a project, on this device. */
+export function loadMapSettings(project: string): MapSettings {
+  try {
+    const value: unknown = JSON.parse(recall(`cursive.map.${project}`) ?? "{}");
+    if (!value || typeof value !== "object") return DEFAULT_MAP;
+    const read = value as Partial<Record<keyof MapSettings, unknown>>;
+    const flag = (key: "works" | "files" | "lonely") =>
+      typeof read[key] === "boolean" ? read[key] : DEFAULT_MAP[key];
+    return {
+      works: flag("works"),
+      files: flag("files"),
+      lonely: flag("lonely"),
+      color: typeof read.color === "string" ? read.color : DEFAULT_MAP.color,
+      point: typeof read.point === "string" ? read.point : DEFAULT_MAP.point,
+    };
+  } catch {
+    return DEFAULT_MAP;
+  }
+}
+export const saveMapSettings = (project: string, settings: MapSettings) =>
+  remember(`cursive.map.${project}`, JSON.stringify(settings));
+
 export const loadOpenPage = () => recall("cursive.page");
 export const saveOpenPage = (path: string) => remember("cursive.page", path);
 

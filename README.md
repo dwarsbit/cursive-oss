@@ -92,6 +92,11 @@ now you run it from the source, as described under [Develop](#develop).
   it gets another title or moves. Under each page you see the pages that
   link to it, and **Map** shows the page among its links and the works it
   cites.
+- **Map of the project**: the map button in the sidebar draws every page
+  and every work you cite as a dot, and links and citations as lines, as a
+  graph view does. Color the dots by folder or by a database field such as
+  Status, and point out what needs work, such as reading notes no other
+  page uses yet.
 - **Search and find**: search every page of a project with Cmd/Ctrl +
   Shift + F, and find and replace in a page with Cmd/Ctrl + F.
 - **History**: Cursive keeps snapshots of each page while you write. Compare
@@ -186,6 +191,7 @@ stays on the computer it was made on.
 | Quizzes and assignments      | Yes                                | No                  | No                          | No                    |
 | Citations                    | Binder, Zotero, BibTeX, six styles | Yes, with BibTeX    | No                          | With plugins          |
 | Links and backlinks          | Yes                                | Within a paper      | Yes                         | Yes                   |
+| Graph view                   | Yes, with cited works              | No                  | No                          | Yes                   |
 | Mobile app                   | No                                 | No                  | Yes                         | Yes                   |
 
 - **Compared with Polemic**: Polemic is for the paper itself: LaTeX, a
@@ -197,9 +203,10 @@ stays on the computer it was made on.
   file in a folder you choose, and adds slides, quizzes and assignments. It
   has no databases.
 - **Compared with Obsidian**: both work on a folder of Markdown files and
-  link notes with `[[links]]`. Obsidian has a graph and plugins. Cursive
-  has a block editor, slides with layouts, and quizzes and assignments
-  with grading.
+  link notes with `[[links]]`, and both draw them as a graph. Cursive's map
+  also shows the works you cite and points out notes no page uses yet.
+  Obsidian has plugins. Cursive has a block editor, slides with layouts,
+  and quizzes and assignments with grading.
 - **Switching to Cursive**: open any folder of Markdown files as a project.
   Cursive reads the front matter of each file as the page's properties.
 
