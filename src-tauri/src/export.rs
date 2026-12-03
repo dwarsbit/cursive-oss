@@ -6,7 +6,8 @@ use tauri_plugin_dialog::DialogExt;
 
 /// The kinds of file an export may be saved as, with the name the save
 /// dialog gives each.
-const KINDS: [(&str, &str); 5] = [
+const KINDS: [(&str, &str); 6] = [
+    ("csv", "CSV"),
     ("pptx", "PowerPoint"),
     ("docx", "Word"),
     ("html", "HTML"),

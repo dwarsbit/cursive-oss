@@ -10,6 +10,7 @@ export interface ExportFile {
 }
 
 export const TYPES: Record<string, string> = {
+  csv: "text/csv",
   pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   html: "text/html",

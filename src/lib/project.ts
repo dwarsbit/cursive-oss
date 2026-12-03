@@ -1,4 +1,5 @@
 import { readPage, writePage } from "@scholarkit/editor/lib/page-file";
+import { entriesFolder, isDatabase } from "@scholarkit/editor/lib/database";
 import { formatProperties, parseProperties } from "@scholarkit/editor/lib/properties";
 import type { PageChange } from "@scholarkit/editor/lib/project-doc";
 import {
@@ -54,6 +55,8 @@ export interface TreeNode {
   label: string;
   /** Where the page stands among its folder's pages, from its `order` property. */
   order?: number;
+  /** A database page: its entries, the pages in the folder of the same name, are its children. */
+  database?: boolean;
   children: TreeNode[];
 }
 
@@ -100,6 +103,20 @@ export function buildTree(project: Project): TreeNode[] {
       children: [],
     });
   }
+  // A database's folder of entries shows under the database's page, not as a folder of its own.
+  const merge = (nodes: TreeNode[]) => {
+    for (const node of nodes.filter(
+      (node) => node.kind === "page" && isDatabase(project.pages[node.path] ?? ""),
+    )) {
+      node.database = true;
+      const at = nodes.findIndex(
+        (other) => other.kind === "folder" && other.path === entriesFolder(node.path),
+      );
+      if (at >= 0) node.children = nodes.splice(at, 1)[0].children;
+    }
+    nodes.forEach((node) => merge(node.children));
+  };
+  merge(root);
   const rank = (node: TreeNode) => node.order ?? Number.POSITIVE_INFINITY;
   const sort = (nodes: TreeNode[]) => {
     nodes.sort(
@@ -149,9 +166,8 @@ export function orderPages(
 
 /** How many pages a folder holds, at any depth. */
 export function countPages(node: TreeNode): number {
-  return node.kind === "page"
-    ? 1
-    : node.children.reduce((n, child) => n + countPages(child), 0);
+  const inside = node.children.reduce((n, child) => n + countPages(child), 0);
+  return node.kind === "page" ? 1 + inside : inside;
 }
 
 /**
@@ -247,6 +263,26 @@ export function removeFrom(project: Project, path: string): Project {
     pages: Object.fromEntries(Object.entries(project.pages).filter(([p]) => !gone(p))),
     ...(project.files ? { files: project.files.filter((f) => !gone(f)) } : {}),
   };
+}
+
+/**
+ * The rows of the tree a folder holds: a folder's children, or a
+ * database's entries when the folder is a database's.
+ */
+export function rowsIn(nodes: TreeNode[], dir: string): TreeNode[] {
+  if (!dir) return nodes;
+  for (const node of nodes) {
+    const own =
+      node.kind === "folder"
+        ? node.path
+        : node.database
+          ? entriesFolder(node.path)
+          : null;
+    if (own === null) continue;
+    if (own === dir) return node.children;
+    if (dir.startsWith(`${own}/`)) return rowsIn(node.children, dir);
+  }
+  return [];
 }
 
 /** The folders a path sits in, outermost first. */

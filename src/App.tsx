@@ -16,6 +16,29 @@ import {
 import type { RemoteCursor } from "@scholarkit/collab/codemirror";
 import { MarkdownEditor } from "@scholarkit/editor/components/MarkdownEditor";
 import { PageProperties } from "@scholarkit/editor/components/PageProperties";
+import {
+  DatabaseView,
+  EntryProperties,
+} from "@scholarkit/editor/components/DatabaseView";
+import {
+  databaseOf,
+  entriesFolder,
+  fromCsv,
+  isDatabase,
+  joinEntryProperties,
+  newDatabase,
+  newEntry,
+  readDatabase,
+  readEntries,
+  setEntryValue,
+  setValue,
+  splitEntryProperties,
+  writeDatabase,
+  type CellValue,
+  type DatabaseSettings,
+  type Field,
+} from "@scholarkit/editor/lib/database";
+import { saveExport } from "@/export/save";
 import { clampWidth, Sidebar, type DropPlace } from "@/components/Sidebar";
 import { HEADER_BUTTON } from "@scholarkit/editor/components/Dialog";
 import { SettingsDialog } from "@/components/SettingsDialog";
@@ -68,6 +91,7 @@ import {
   parentOf,
   removeFrom,
   renameIn,
+  rowsIn,
   type Project,
   type ProjectStore,
   type TreeNode,
@@ -138,6 +162,20 @@ const MODES: Array<{ id: Mode; label: string; hint: string }> = [
 /** What deleting a page or folder does, said before it happens. */
 function deleteQuestion(node: TreeNode, place: ProjectStore["place"]): string {
   const pages = countPages(node);
+  if (node.database) {
+    const entries = pages - 1;
+    if (place === "disk")
+      return tn(
+        entries,
+        "The database and its entry are moved to the trash on your computer.",
+        "The database and its {count} entries are moved to the trash on your computer.",
+      );
+    return tn(
+      entries,
+      "The database and its entry are removed from this project. You can't undo this.",
+      "The database and its {count} entries are removed from this project. You can't undo this.",
+    );
+  }
   if (place === "disk")
     return node.kind === "page"
       ? t("The page is moved to the trash on your computer.")
@@ -478,12 +516,51 @@ export default function App({
       active,
     );
     if (wanted === active) return retitleLinks(project);
-    const renamed = renameIn(project, active, wanted);
+    let renamed = renameIn(project, active, wanted);
     commit(renamed);
     setActive(wanted);
     saveOpenPage(wanted);
     void persist(store.rename(active, wanted));
+    renamed = moveEntries(renamed, project, active, wanted);
     return retitleLinks(renamed, wanted);
+  };
+
+  /**
+   * After a database's page moved: its folder of entries moves along, to
+   * the folder of its new name. `before` is the project before the move.
+   */
+  const moveEntries = (
+    current: Project,
+    before: Project,
+    from: string,
+    to: string,
+  ): Project => {
+    const source = current.pages[to];
+    const oldFolder = entriesFolder(from);
+    const newFolder = entriesFolder(to);
+    const hasEntries =
+      before.folders.includes(oldFolder) ||
+      Object.keys(before.pages).some((path) => path.startsWith(`${oldFolder}/`));
+    if (
+      source === undefined ||
+      !isDatabase(source) ||
+      !hasEntries ||
+      oldFolder === newFolder
+    )
+      return current;
+    let moved = renameIn(current, oldFolder, newFolder);
+    commit(moved);
+    void persist(store.rename(oldFolder, newFolder));
+    for (const page of Object.keys(before.pages)) {
+      if (page.startsWith(`${oldFolder}/`))
+        moved = relink(
+          moved,
+          before.pages,
+          page,
+          newFolder + page.slice(oldFolder.length),
+        );
+    }
+    return moved;
   };
 
   /**
@@ -753,9 +830,12 @@ export default function App({
     const wanted = title.trim()
       ? freePath(titled, parentOf(path), fileNameFor(title), ".md", path)
       : path;
-    const renamed = wanted === path ? titled : renameIn(titled, path, wanted);
+    let renamed = wanted === path ? titled : renameIn(titled, path, wanted);
     commit(renamed);
-    if (wanted !== path) void persist(store.rename(path, wanted));
+    if (wanted !== path) {
+      void persist(store.rename(path, wanted));
+      renamed = moveEntries(renamed, project, path, wanted);
+    }
     relink(renamed, project.pages, path, wanted);
     if (path === active) linked.current = { path: wanted, title: title.trim() };
     if (path !== active) return;
@@ -776,16 +856,7 @@ export default function App({
     const project = fresh.current;
     if (!project || !(path in project.pages) || path === target) return;
     const folder = place === "into" ? target : parentOf(target);
-    const inFolder = (nodes: TreeNode[], dir: string): TreeNode[] => {
-      if (!dir) return nodes;
-      for (const node of nodes) {
-        if (node.kind !== "folder") continue;
-        if (node.path === dir) return node.children;
-        if (dir.startsWith(`${node.path}/`)) return inFolder(node.children, dir);
-      }
-      return [];
-    };
-    const siblings = inFolder(buildTree(project), folder)
+    const siblings = rowsIn(buildTree(project), folder)
       .filter((node) => node.kind === "page" && node.path !== path)
       .map((node) => node.path);
     let next = project;
@@ -803,6 +874,7 @@ export default function App({
         void persist(store.writePage(moved, file));
       }
       next = relink(next, project.pages, path, moved);
+      next = moveEntries(next, project, path, moved);
       if (linked.current?.path === path)
         linked.current = { ...linked.current, path: moved };
       if (folder) setFolderOpen(folder, true);
@@ -828,7 +900,17 @@ export default function App({
 
   const remove = (node: TreeNode) => {
     if (!project) return;
-    const next = removeFrom(project, node.path);
+    let next = removeFrom(project, node.path);
+    if (node.database) {
+      const folder = entriesFolder(node.path);
+      if (
+        next.folders.includes(folder) ||
+        Object.keys(next.pages).some((p) => p.startsWith(`${folder}/`))
+      ) {
+        next = removeFrom(next, folder);
+        void persist(store.remove(folder));
+      }
+    }
     commit(next);
     if (active && !(active in next.pages)) {
       setStartSlide(0);
@@ -840,6 +922,100 @@ export default function App({
 
   const deck = useDeck(page, active, update, startSlide);
   const isDeck = deck !== null;
+
+  // ---------- databases ----------
+  const database = useMemo(
+    () => (page && !isDeck ? readDatabase(page.properties) : null),
+    [page, isDeck],
+  );
+  const allPages = project?.pages;
+  const entries = useMemo(
+    () => (database && active && allPages ? readEntries(allPages, active) : []),
+    [database, active, allPages],
+  );
+
+  // The fields of the database the open page is an entry of.
+  const entryFields = useMemo(() => {
+    if (!active || !allPages || isDeck) return null;
+    const home = databaseOf(allPages, active);
+    const source = home ? allPages[home] : undefined;
+    return source === undefined
+      ? null
+      : (readDatabase(readPage(source).properties)?.properties ?? null);
+  }, [active, allPages, isDeck]);
+  const entryProperties =
+    page && entryFields ? splitEntryProperties(page.properties, entryFields) : null;
+
+  /** Changes a page that isn't the open one: an entry of the open database. */
+  const writeOther = (path: string, change: (source: string) => string) => {
+    const latest = fresh.current;
+    const source = latest?.pages[path];
+    if (!latest || source === undefined) return;
+    const file = change(source);
+    if (file === source) return;
+    commit({ ...latest, pages: { ...latest.pages, [path]: file } });
+    void persist(store.writePage(path, file));
+  };
+
+  const setDatabase = (next: DatabaseSettings) =>
+    update((current) => ({
+      ...current,
+      properties: writeDatabase(current.properties, next),
+    }));
+
+  /** Adds entries to the open database: one file each in its folder. Gives their paths. */
+  const addEntries = (
+    rows: Array<{ title: string; values: Record<string, CellValue> }>,
+    fields: Field[],
+  ): string[] => {
+    let latest = fresh.current;
+    if (!latest || !active) return [];
+    const folder = entriesFolder(active);
+    const added: Array<[string, string]> = [];
+    for (const row of rows) {
+      const path = freePath(
+        latest,
+        folder,
+        fileNameFor(row.title || t("Untitled")),
+        ".md",
+      );
+      const file = newEntry(row.title, fields, row.values);
+      latest = { ...latest, pages: { ...latest.pages, [path]: file } };
+      added.push([path, file]);
+    }
+    commit(latest);
+    setFolderOpen(active, true);
+    for (const [path, file] of added) void persist(store.writePage(path, file));
+    return added.map(([path]) => path);
+  };
+
+  const importCsv = (text: string) => {
+    if (!database) return;
+    const read = fromCsv(text, database.properties);
+    if (read.fields.length !== database.properties.length)
+      setDatabase({ ...database, properties: read.fields });
+    addEntries(read.rows, read.fields);
+  };
+
+  const exportCsv = (csv: string, viewName: string) => {
+    saveExport({
+      name: fileNameFor(`${title || t("Database")} ${viewName}`),
+      extension: "csv",
+      bytes: new TextEncoder().encode(csv),
+    }).catch((error: unknown) =>
+      setProblem(error instanceof Error ? error.message : String(error)),
+    );
+  };
+
+  const newDatabasePage = (folder: string) =>
+    newPage(
+      folder,
+      writePage({
+        title: "",
+        properties: writeDatabase("", newDatabase(t("Table"))),
+        markdown: "",
+      }),
+    );
   const latestUpdate = useRef(update);
   useEffect(() => {
     latestUpdate.current = update;
@@ -1102,6 +1278,7 @@ export default function App({
         onDeleteSlide={deck?.remove}
         onMoveSlide={deck?.move}
         onNewPresentation={(folder) => newPage(folder, NEW_PRESENTATION)}
+        onNewDatabase={newDatabasePage}
         onMovePage={movePage}
         width={sidebarWidth}
         onResize={(width) => {
@@ -1274,46 +1451,98 @@ export default function App({
           ) : deck && mode === "visual" ? (
             <SlideStage deck={deck} opened={opened} />
           ) : mode === "visual" ? (
-            <article className="page" key={opened}>
-              <input
-                ref={titleInput}
-                className="page-title"
-                value={page.title}
-                placeholder={t("Untitled")}
-                aria-label={t("Page title")}
-                onChange={(event) => {
-                  const title = event.target.value;
-                  update((current) => ({ ...current, title }));
-                }}
-                onBlur={() => void syncFileName()}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === "ArrowDown") {
-                    event.preventDefault();
-                    focusEditor.current?.();
+            <>
+              <article className={cn("page", database && "database-page")} key={opened}>
+                <input
+                  ref={titleInput}
+                  className="page-title"
+                  value={page.title}
+                  placeholder={t("Untitled")}
+                  aria-label={t("Page title")}
+                  onChange={(event) => {
+                    const title = event.target.value;
+                    update((current) => ({ ...current, title }));
+                  }}
+                  onBlur={() => void syncFileName()}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === "ArrowDown") {
+                      event.preventDefault();
+                      focusEditor.current?.();
+                    }
+                  }}
+                />
+                {entryFields && entryProperties && (
+                  <EntryProperties
+                    fields={entryFields}
+                    properties={entryProperties.own}
+                    words={words}
+                    onSetValue={(field, value) =>
+                      update((current) => ({
+                        ...current,
+                        properties: setValue(current.properties, field, value),
+                      }))
+                    }
+                  />
+                )}
+                <PageProperties
+                  raw={entryProperties ? entryProperties.rest : page.properties}
+                  onChange={(properties) =>
+                    update((current) => ({
+                      ...current,
+                      properties: entryFields
+                        ? joinEntryProperties(
+                            splitEntryProperties(current.properties, entryFields).own,
+                            properties,
+                          )
+                        : properties,
+                    }))
                   }
-                }}
-              />
-              <PageProperties
-                raw={page.properties}
-                onChange={(properties) =>
-                  update((current) => ({ ...current, properties }))
-                }
-              />
-              <Editor
-                markdown={page.markdown}
-                onChange={(change: EditorChange) =>
-                  update((current) => ({ ...current, markdown: change.markdown }))
-                }
-                focusRef={focusEditor}
-                focusEndRef={focusEditorEnd}
-                editorRef={pageEditor}
-                remote={remote}
-                others={others}
-                onSelection={presence ? shareSelection : undefined}
-                onAsk={askAbout}
-              />
-              <Backlinks links={linkedFrom} />
-            </article>
+                />
+                <Editor
+                  markdown={page.markdown}
+                  onChange={(change: EditorChange) =>
+                    update((current) => ({ ...current, markdown: change.markdown }))
+                  }
+                  focusRef={focusEditor}
+                  focusEndRef={focusEditorEnd}
+                  editorRef={pageEditor}
+                  remote={remote}
+                  others={others}
+                  onSelection={presence ? shareSelection : undefined}
+                  onAsk={askAbout}
+                />
+                <Backlinks links={linkedFrom} />
+              </article>
+              {database && (
+                <DatabaseView
+                  key={active}
+                  settings={database}
+                  entries={entries}
+                  onSettings={setDatabase}
+                  onSetValue={(path, field, value) =>
+                    writeOther(path, (source) => setEntryValue(source, field, value))
+                  }
+                  onRename={renamePage}
+                  onCreate={(values) =>
+                    addEntries([{ title: "", values }], database.properties)[0] ?? null
+                  }
+                  onOpen={open}
+                  onDelete={(path) => {
+                    const source = fresh.current?.pages[path];
+                    if (source === undefined) return;
+                    setDeleting({
+                      kind: "page",
+                      path,
+                      label:
+                        readPage(source).title || baseName(path).replace(/\.md$/i, ""),
+                      children: [],
+                    });
+                  }}
+                  onImport={importCsv}
+                  onExport={exportCsv}
+                />
+              )}
+            </>
           ) : (
             <MarkdownEditor
               key={opened}

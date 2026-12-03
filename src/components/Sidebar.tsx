@@ -1,5 +1,6 @@
 import {
   ChevronRight,
+  Database,
   FileText,
   Folder,
   FolderOpen,
@@ -15,6 +16,7 @@ import { cn } from "@scholarkit/editor/lib/cn";
 import { dragWindow } from "@scholarkit/editor/lib/platform";
 import { scrollNearEdge, startPointerDrag } from "@scholarkit/editor/lib/pointer-drag";
 import { countPages, parentOf, type TreeNode } from "@/lib/project";
+import { entriesFolder } from "@scholarkit/editor/lib/database";
 import {
   ContextMenu,
   type MenuAt,
@@ -72,6 +74,8 @@ export interface SidebarProps {
   onDeleteSlide?: (index: number) => void;
   onMoveSlide?: (from: number, to: number) => void;
   onNewPresentation?: (folder: string) => void;
+  /** Adds a database in a folder ("" for the top). */
+  onNewDatabase?: (folder: string) => void;
   onNewFolder: () => void;
   /** Moves a page next to another page, or into a folder. */
   onMovePage?: (path: string, target: string, place: DropPlace) => void;
@@ -149,6 +153,15 @@ function NameField({
 function rowMenu(node: TreeNode, props: SidebarProps): MenuEntry[] {
   const folder = node.kind === "folder" ? node.path : parentOf(node.path);
   return [
+    ...(node.database
+      ? [
+          {
+            label: t("Add entry"),
+            onSelect: () => props.onNewPage(entriesFolder(node.path)),
+          },
+          "separator" as const,
+        ]
+      : []),
     { label: t("Add note"), onSelect: () => props.onNewPage(folder) },
     ...(props.onNewPresentation
       ? [
@@ -176,12 +189,13 @@ function Rows({
       aria-label={depth === 0 ? t("Contents") : undefined}
     >
       {nodes.map((node) => {
-        // A presentation opens and closes like a folder, over its slides.
+        // A presentation opens and closes like a folder, over its slides; a database over its entries.
         const slides = node.kind === "page" ? props.decks?.get(node.path) : undefined;
-        const open = (node.kind === "folder" || slides) && !props.closed.has(node.path);
+        const opens = node.kind === "folder" || slides || node.database;
+        const open = opens && !props.closed.has(node.path);
         const current = node.path === props.active;
         const pad = { paddingLeft: 4 + depth * 16 };
-        const PageIcon = slides ? Presentation : FileText;
+        const PageIcon = slides ? Presentation : node.database ? Database : FileText;
         const caret = (
           <button
             type="button"
@@ -211,7 +225,7 @@ function Rows({
           <li
             key={node.path}
             role="treeitem"
-            aria-expanded={node.kind === "folder" || slides ? Boolean(open) : undefined}
+            aria-expanded={opens ? Boolean(open) : undefined}
             aria-selected={current}
           >
             {node.kind === "folder" ? (
@@ -273,7 +287,11 @@ function Rows({
                 onDoubleClick={() => props.onRename(node.path)}
                 onContextMenu={(event) => tree.openMenu(event, rowMenu(node, props))}
               >
-                {slides ? caret : <span className="size-5 flex-none" />}
+                {slides || node.database ? (
+                  caret
+                ) : (
+                  <span className="size-5 flex-none" />
+                )}
                 <PageIcon
                   className={cn(
                     "size-3.5 flex-none",
@@ -298,6 +316,14 @@ function Rows({
                         <Plus className="size-3.5" aria-hidden />
                       </RowButton>
                     )}
+                    {node.database && (
+                      <RowButton
+                        label={t("Add entry in {label}", { label: node.label })}
+                        onClick={() => props.onNewPage(entriesFolder(node.path))}
+                      >
+                        <Plus className="size-3.5" aria-hidden />
+                      </RowButton>
+                    )}
                     <RowButton
                       label={t("Delete {label}", { label: node.label })}
                       onClick={() => props.onDelete(node)}
@@ -307,6 +333,11 @@ function Rows({
                     {slides && (
                       <span className="row-count text-2xs text-muted-foreground tabular-nums">
                         {slides.length}
+                      </span>
+                    )}
+                    {node.database && (
+                      <span className="row-count text-2xs text-muted-foreground tabular-nums">
+                        {node.children.length}
                       </span>
                     )}
                   </>
@@ -607,6 +638,9 @@ export function Sidebar(props: SidebarProps) {
           },
         ]
       : []),
+    ...(props.onNewDatabase
+      ? [{ label: t("Add database"), onSelect: () => props.onNewDatabase?.(folder) }]
+      : []),
     { label: t("Add folder"), onSelect: props.onNewFolder },
   ];
 
@@ -663,6 +697,17 @@ export function Sidebar(props: SidebarProps) {
         >
           <FolderPlus className="size-3.5" aria-hidden />
         </button>
+        {props.onNewDatabase && (
+          <button
+            type="button"
+            aria-label={t("Add database")}
+            title={t("Add database")}
+            onClick={() => props.onNewDatabase?.("")}
+            className="grid size-6 place-items-center rounded-md hover:bg-accent hover:text-foreground"
+          >
+            <Database className="size-3.5" aria-hidden />
+          </button>
+        )}
         {props.onNewPresentation && (
           <button
             type="button"

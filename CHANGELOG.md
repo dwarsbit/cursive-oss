@@ -2,6 +2,7 @@
 
 ## 0.11.0 (unreleased)
 
+- **Databases**: keep a reading list, a glossary or a log as a table of pages. **Add database** in the sidebar makes one; every entry is a page of its own, with its properties at the top. Add properties of any kind (status, tags, dates, citations, links and more), and save views with their own filters, sorts and columns. **Import CSV…** turns a spreadsheet into entries, and **Export this view as CSV** gives one back. Every plan, Free too.
 - In the browser, a link to one page of a project opens that page. Outline's Take notes opens a lecture's page this way.
 - Outline's Start writing makes a Cursive project for a hand-in, with the brief on its first page, and shows how many words you wrote in Outline.
 
