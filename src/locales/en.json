@@ -42,6 +42,8 @@
   "Editor mode": "Editor mode",
   "{hint} (Cmd/Ctrl + /)": "{hint} (Cmd/Ctrl + /)",
   "Present": "Present",
+  "Map of this page": "Map of this page",
+  "Map": "Map",
   "History": "History",
   "Export (Cmd/Ctrl + P)": "Export (Cmd/Ctrl + P)",
   "Export": "Export",
@@ -235,6 +237,27 @@
   },
   "No work handed in. Last active {day}.": "No work handed in. Last active {day}.",
   "Loading…": "Loading…",
+  "How far": "How far",
+  "{count} steps": {
+    "one": "{count} step",
+    "other": "{count} steps"
+  },
+  "Close the map": "Close the map",
+  "Nothing links here yet. Type [[ to link a page, or @ to cite a work.": "Nothing links here yet. Type [[ to link a page, or @ to cite a work.",
+  "Pages and works": "Pages and works",
+  "cited, no note yet": "cited, no note yet",
+  "Linked from": "Linked from",
+  "{count} pages": {
+    "one": "{count} page",
+    "other": "{count} pages"
+  },
+  "Links to": "Links to",
+  "Cites": "Cites",
+  "{count} works": {
+    "one": "{count} work",
+    "other": "{count} works"
+  },
+  "Show cited works": "Show cited works",
   "New Cursive project": "New Cursive project",
   "Project name": "Project name",
   "New projects are folders in {root}.": "New projects are folders in {root}.",
@@ -339,10 +362,6 @@
   "Check key": "Check key",
   "User ID": "User ID",
   "Save": "Save",
-  "{count} works": {
-    "one": "{count} work",
-    "other": "{count} works"
-  },
   "Add a BibTeX file": "Add a BibTeX file",
   "Type @ in a page to cite a work from these files by its key, as LaTeX and Pandoc do.": "Type @ in a page to cite a work from these files by its key, as LaTeX and Pandoc do.",
   "Each file is read again when you search, so an export that keeps itself up to date stays current.": "Each file is read again when you search, so an export that keeps itself up to date stays current.",
@@ -429,10 +448,6 @@
   "Text you can edit, with headings, lists, tables, images, footnotes and the reference list.": "Text you can edit, with headings, lists, tables, images, footnotes and the reference list.",
   "One file that opens in any browser, with the images inside it.": "One file that opens in any browser, with the images inside it.",
   "A Common Cartridge file to import in Canvas, Moodle or Brightspace. Pages become pages, and questions become quizzes the platform grades.": "A Common Cartridge file to import in Canvas, Moodle or Brightspace. Pages become pages, and questions become quizzes the platform grades.",
-  "{count} pages": {
-    "one": "{count} page",
-    "other": "{count} pages"
-  },
   "{count} questions, in quizzes the platform grades": {
     "one": "{count} question, in a quiz the platform grades",
     "other": "{count} questions, in quizzes the platform grades"
@@ -696,7 +711,6 @@
   "Type the title of a page.": "Type the title of a page.",
   "Add page “{title}”": "Add page “{title}”",
   "↑↓ to choose, ↵ to link": "↑↓ to choose, ↵ to link",
-  "Linked from": "Linked from",
   "Linked from {count} pages": {
     "one": "Linked from {count} page",
     "other": "Linked from {count} pages"
@@ -1046,10 +1060,6 @@
   "New conversation": "New conversation",
   "Ask the assistant ({shortcut})": "Ask the assistant ({shortcut})",
   "Thinking…": "Thinking…",
-  "{count} steps": {
-    "one": "{count} step",
-    "other": "{count} steps"
-  },
   "Stopped.": "Stopped.",
   "The assistant took many steps and paused. Ask it to go on.": "The assistant took many steps and paused. Ask it to go on.",
   "{percent}% used this month": "{percent}% used this month",

@@ -1,5 +1,12 @@
-import { History, PanelLeft, Play } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { History, PanelLeft, Play, Waypoints } from "lucide-react";
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { ConfirmDialog } from "@scholarkit/editor/components/ConfirmDialog";
 import { Mark } from "@/components/Mark";
 import { AppLoading } from "@scholarkit/editor/components/AppShell";
@@ -45,6 +52,8 @@ import { SettingsDialog } from "@/components/SettingsDialog";
 import { Backlinks } from "@scholarkit/editor/components/PageLinks";
 import { FindBar, SearchDialog } from "@/components/Search";
 import { HistoryDialog } from "@/components/HistoryDialog";
+import { PageMap } from "@/components/PageMap";
+import { projectGraph } from "@scholarkit/editor/lib/graph";
 import type { PageSnapshot } from "@/lib/page-history";
 import { theme } from "@/lib/theme";
 import { ExportDialog } from "@/export/ExportDialog";
@@ -68,6 +77,7 @@ import {
 import {
   countWords,
   loadClosedFolders,
+  loadMapOpen,
   loadMode,
   loadOpenPage,
   loadSidebarWidth,
@@ -76,6 +86,7 @@ import {
   saveMode,
   saveOpenPage,
   type Mode,
+  saveMapOpen,
 } from "@/lib/prefs";
 import type { PageChange } from "@scholarkit/editor/lib/project-doc";
 import {
@@ -297,6 +308,7 @@ export default function App({
   );
   const [searching, setSearching] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [mapOpen, setMapOpen] = useState(loadMapOpen);
   // The slide a presentation opens at: the one picked in the sidebar.
   const [startSlide, setStartSlide] = useState(0);
   const [sidebarWidth, setSidebarWidth] = useState(() =>
@@ -1057,6 +1069,18 @@ export default function App({
     () => (pages && active && !isDeck ? backlinks(pages, active) : []),
     [pages, active, isDeck],
   );
+  // The map reads every page: it follows the typing a moment behind.
+  const mapPages = useDeferredValue(mapOpen ? pages : undefined);
+  const graph = useMemo(() => (mapPages ? projectGraph(mapPages) : null), [mapPages]);
+  const pagesGraph = useMemo(
+    () => (mapPages ? projectGraph(mapPages, { pagesOnly: true }) : null),
+    [mapPages],
+  );
+  const toggleMap = () =>
+    setMapOpen((open) => {
+      saveMapOpen(!open);
+      return !open;
+    });
   const fileSet = useMemo(() => new Set(files ?? []), [files]);
   const latestActions = useRef({ open, newPage, addFiles });
   useEffect(() => {
@@ -1374,6 +1398,23 @@ export default function App({
               <span className="present-label">{t("Present")}</span>
             </button>
           )}
+          {page && !deck && (
+            <button
+              type="button"
+              className={cn(
+                HEADER_BUTTON,
+                "map-button",
+                mapOpen &&
+                  "border-tint-edge bg-tint-soft text-tint-foreground hover:bg-tint-soft",
+              )}
+              aria-pressed={mapOpen}
+              title={t("Map of this page")}
+              onClick={toggleMap}
+            >
+              <Waypoints className="size-3.5" aria-hidden />
+              {t("Map")}
+            </button>
+          )}
           {page && store.history && (
             <button
               type="button"
@@ -1418,139 +1459,155 @@ export default function App({
             onClose={() => setFinding(null)}
           />
         )}
-        <div
-          className="min-h-0 flex-1 overflow-y-auto"
-          id="page-scroll"
-          // A click under the last block puts the caret on the last line.
-          onMouseDown={(event) => {
-            const target = event.target as HTMLElement;
-            if (event.button !== 0 || mode !== "visual" || deck) return;
-            if (target !== event.currentTarget && !target.classList.contains("page"))
-              return;
-            const doc = event.currentTarget.querySelector(".doc");
-            if (!doc || event.clientY < doc.getBoundingClientRect().bottom) return;
-            event.preventDefault();
-            focusEditorEnd.current?.();
-          }}
-        >
-          {!page ? (
-            <div className="grid h-full place-items-center">
-              <div className="text-center">
-                <p className="text-sm text-muted-foreground">
-                  {t("This project is empty.")}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => newPage("")}
-                  className="mt-3 h-8 rounded-md border border-primary-edge bg-primary-fill px-3 text-[13px] font-medium text-primary-foreground hover:bg-primary-fill/85"
-                >
-                  {t("Add note")}
-                </button>
+        <div className="flex min-h-0 flex-1">
+          <div
+            className="min-h-0 min-w-0 flex-1 overflow-y-auto"
+            id="page-scroll"
+            // A click under the last block puts the caret on the last line.
+            onMouseDown={(event) => {
+              const target = event.target as HTMLElement;
+              if (event.button !== 0 || mode !== "visual" || deck) return;
+              if (target !== event.currentTarget && !target.classList.contains("page"))
+                return;
+              const doc = event.currentTarget.querySelector(".doc");
+              if (!doc || event.clientY < doc.getBoundingClientRect().bottom) return;
+              event.preventDefault();
+              focusEditorEnd.current?.();
+            }}
+          >
+            {!page ? (
+              <div className="grid h-full place-items-center">
+                <div className="text-center">
+                  <p className="text-sm text-muted-foreground">
+                    {t("This project is empty.")}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => newPage("")}
+                    className="mt-3 h-8 rounded-md border border-primary-edge bg-primary-fill px-3 text-[13px] font-medium text-primary-foreground hover:bg-primary-fill/85"
+                  >
+                    {t("Add note")}
+                  </button>
+                </div>
               </div>
-            </div>
-          ) : deck && mode === "visual" ? (
-            <SlideStage deck={deck} opened={opened} />
-          ) : mode === "visual" ? (
-            <>
-              <article className={cn("page", database && "database-page")} key={opened}>
-                <input
-                  ref={titleInput}
-                  className="page-title"
-                  value={page.title}
-                  placeholder={t("Untitled")}
-                  aria-label={t("Page title")}
-                  onChange={(event) => {
-                    const title = event.target.value;
-                    update((current) => ({ ...current, title }));
-                  }}
-                  onBlur={() => void syncFileName()}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === "ArrowDown") {
-                      event.preventDefault();
-                      focusEditor.current?.();
-                    }
-                  }}
-                />
-                {entryFields && entryProperties && (
-                  <EntryProperties
-                    fields={entryFields}
-                    properties={entryProperties.own}
-                    words={words}
-                    onSetValue={(field, value) =>
+            ) : deck && mode === "visual" ? (
+              <SlideStage deck={deck} opened={opened} />
+            ) : mode === "visual" ? (
+              <>
+                <article
+                  className={cn("page", database && "database-page")}
+                  key={opened}
+                >
+                  <input
+                    ref={titleInput}
+                    className="page-title"
+                    value={page.title}
+                    placeholder={t("Untitled")}
+                    aria-label={t("Page title")}
+                    onChange={(event) => {
+                      const title = event.target.value;
+                      update((current) => ({ ...current, title }));
+                    }}
+                    onBlur={() => void syncFileName()}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === "ArrowDown") {
+                        event.preventDefault();
+                        focusEditor.current?.();
+                      }
+                    }}
+                  />
+                  {entryFields && entryProperties && (
+                    <EntryProperties
+                      fields={entryFields}
+                      properties={entryProperties.own}
+                      words={words}
+                      onSetValue={(field, value) =>
+                        update((current) => ({
+                          ...current,
+                          properties: setValue(current.properties, field, value),
+                        }))
+                      }
+                    />
+                  )}
+                  <PageProperties
+                    raw={entryProperties ? entryProperties.rest : page.properties}
+                    onChange={(properties) =>
                       update((current) => ({
                         ...current,
-                        properties: setValue(current.properties, field, value),
+                        properties: entryFields
+                          ? joinEntryProperties(
+                              splitEntryProperties(current.properties, entryFields).own,
+                              properties,
+                            )
+                          : properties,
                       }))
                     }
                   />
+                  <Editor
+                    markdown={page.markdown}
+                    onChange={(change: EditorChange) =>
+                      update((current) => ({ ...current, markdown: change.markdown }))
+                    }
+                    focusRef={focusEditor}
+                    focusEndRef={focusEditorEnd}
+                    editorRef={pageEditor}
+                    remote={remote}
+                    others={others}
+                    onSelection={presence ? shareSelection : undefined}
+                    onAsk={askAbout}
+                  />
+                  <Backlinks links={linkedFrom} />
+                </article>
+                {database && (
+                  <DatabaseView
+                    key={active}
+                    settings={database}
+                    entries={entries}
+                    onSettings={setDatabase}
+                    onSetValue={(path, field, value) =>
+                      writeOther(path, (source) => setEntryValue(source, field, value))
+                    }
+                    onRename={renamePage}
+                    onCreate={(values) =>
+                      addEntries([{ title: "", values }], database.properties)[0] ??
+                      null
+                    }
+                    onOpen={open}
+                    onDelete={(path) => {
+                      const source = fresh.current?.pages[path];
+                      if (source === undefined) return;
+                      setDeleting({
+                        kind: "page",
+                        path,
+                        label:
+                          readPage(source).title ||
+                          baseName(path).replace(/\.md$/i, ""),
+                        children: [],
+                      });
+                    }}
+                    onImport={importCsv}
+                    onExport={exportCsv}
+                  />
                 )}
-                <PageProperties
-                  raw={entryProperties ? entryProperties.rest : page.properties}
-                  onChange={(properties) =>
-                    update((current) => ({
-                      ...current,
-                      properties: entryFields
-                        ? joinEntryProperties(
-                            splitEntryProperties(current.properties, entryFields).own,
-                            properties,
-                          )
-                        : properties,
-                    }))
-                  }
-                />
-                <Editor
-                  markdown={page.markdown}
-                  onChange={(change: EditorChange) =>
-                    update((current) => ({ ...current, markdown: change.markdown }))
-                  }
-                  focusRef={focusEditor}
-                  focusEndRef={focusEditorEnd}
-                  editorRef={pageEditor}
-                  remote={remote}
-                  others={others}
-                  onSelection={presence ? shareSelection : undefined}
-                  onAsk={askAbout}
-                />
-                <Backlinks links={linkedFrom} />
-              </article>
-              {database && (
-                <DatabaseView
-                  key={active}
-                  settings={database}
-                  entries={entries}
-                  onSettings={setDatabase}
-                  onSetValue={(path, field, value) =>
-                    writeOther(path, (source) => setEntryValue(source, field, value))
-                  }
-                  onRename={renamePage}
-                  onCreate={(values) =>
-                    addEntries([{ title: "", values }], database.properties)[0] ?? null
-                  }
-                  onOpen={open}
-                  onDelete={(path) => {
-                    const source = fresh.current?.pages[path];
-                    if (source === undefined) return;
-                    setDeleting({
-                      kind: "page",
-                      path,
-                      label:
-                        readPage(source).title || baseName(path).replace(/\.md$/i, ""),
-                      children: [],
-                    });
-                  }}
-                  onImport={importCsv}
-                  onExport={exportCsv}
-                />
-              )}
-            </>
-          ) : (
-            <MarkdownEditor
-              key={opened}
-              source={source ?? ""}
-              onChange={(file) => update(readPage(file))}
-              remote={remote}
-              others={sourceOthers}
-              onSelection={presence ? shareSourceSelection : undefined}
+              </>
+            ) : (
+              <MarkdownEditor
+                key={opened}
+                source={source ?? ""}
+                onChange={(file) => update(readPage(file))}
+                remote={remote}
+                others={sourceOthers}
+                onSelection={presence ? shareSourceSelection : undefined}
+              />
+            )}
+          </div>
+          {mapOpen && page && !deck && active && graph && pagesGraph && (
+            <PageMap
+              graph={graph}
+              pagesOnly={pagesGraph}
+              path={active}
+              onOpen={open}
+              onClose={toggleMap}
             />
           )}
         </div>

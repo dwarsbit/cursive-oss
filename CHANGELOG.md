@@ -3,6 +3,7 @@
 ## 0.11.0 (unreleased)
 
 - **Databases**: keep a reading list, a glossary or a log as a table of pages. **Add database** in the sidebar makes one; every entry is a page of its own, with its properties at the top. Add properties of any kind (status, tags, dates, citations, links and more), and save views with their own filters, sorts and columns. **Import CSV…** turns a spreadsheet into entries, and **Export this view as CSV** gives one back. Every plan, Free too.
+- **Map**: see what a page is connected to. **Map** in the header opens a small map next to the page, with the pages it links to, the pages that link to it and the works it cites, one or two steps out. A work you cite on several pages is one dot, and a reading list entry that holds a work's citation stands for that work. Click a dot to open its page. Every plan, Free too.
 - In the browser, a link to one page of a project opens that page. Outline's Take notes opens a lecture's page this way.
 - Outline's Start writing makes a Cursive project for a hand-in, with the brief on its first page, and shows how many words you wrote in Outline.
 

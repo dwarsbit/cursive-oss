@@ -42,6 +42,8 @@
   "Editor mode": "Editormodus",
   "{hint} (Cmd/Ctrl + /)": "{hint} (Cmd/Ctrl + /)",
   "Present": "Presenteren",
+  "Map of this page": "Kaart van deze pagina",
+  "Map": "Kaart",
   "History": "Geschiedenis",
   "Export (Cmd/Ctrl + P)": "Exporteren (Cmd/Ctrl + P)",
   "Export": "Exporteren",
@@ -235,6 +237,27 @@
   },
   "No work handed in. Last active {day}.": "Geen werk ingeleverd. Laatst actief {day}.",
   "Loading…": "Laden…",
+  "How far": "Hoe ver",
+  "{count} steps": {
+    "one": "{count} stap",
+    "other": "{count} stappen"
+  },
+  "Close the map": "Kaart sluiten",
+  "Nothing links here yet. Type [[ to link a page, or @ to cite a work.": "Er linkt nog niets hierheen. Typ [[ om een pagina te linken, of @ om een werk te citeren.",
+  "Pages and works": "Pagina’s en werken",
+  "cited, no note yet": "geciteerd, nog geen notitie",
+  "Linked from": "Gelinkt vanaf",
+  "{count} pages": {
+    "one": "{count} pagina",
+    "other": "{count} pagina’s"
+  },
+  "Links to": "Linkt naar",
+  "Cites": "Citeert",
+  "{count} works": {
+    "one": "{count} werk",
+    "other": "{count} werken"
+  },
+  "Show cited works": "Geciteerde werken tonen",
   "New Cursive project": "Nieuw Cursive-project",
   "Project name": "Projectnaam",
   "New projects are folders in {root}.": "Nieuwe projecten zijn mappen in {root}.",
@@ -339,10 +362,6 @@
   "Check key": "Sleutel controleren",
   "User ID": "Gebruikers-ID",
   "Save": "Opslaan",
-  "{count} works": {
-    "one": "{count} werk",
-    "other": "{count} werken"
-  },
   "Add a BibTeX file": "Een BibTeX-bestand toevoegen",
   "Type @ in a page to cite a work from these files by its key, as LaTeX and Pandoc do.": "Typ @ op een pagina om een werk uit deze bestanden te citeren met zijn sleutel, zoals LaTeX en Pandoc dat doen.",
   "Each file is read again when you search, so an export that keeps itself up to date stays current.": "Elk bestand wordt opnieuw gelezen als je zoekt, dus een export die zichzelf bijwerkt, blijft actueel.",
@@ -429,10 +448,6 @@
   "Text you can edit, with headings, lists, tables, images, footnotes and the reference list.": "Tekst die je kunt bewerken, met koppen, lijsten, tabellen, afbeeldingen, voetnoten en de literatuurlijst.",
   "One file that opens in any browser, with the images inside it.": "Eén bestand dat in elke browser opent, met de afbeeldingen erin.",
   "A Common Cartridge file to import in Canvas, Moodle or Brightspace. Pages become pages, and questions become quizzes the platform grades.": "Een Common Cartridge-bestand om te importeren in Canvas, Moodle of Brightspace. Pagina’s worden pagina’s, en vragen worden quizzen die het platform nakijkt.",
-  "{count} pages": {
-    "one": "{count} pagina",
-    "other": "{count} pagina’s"
-  },
   "{count} questions, in quizzes the platform grades": {
     "one": "{count} vraag, in een quiz die het platform nakijkt",
     "other": "{count} vragen, in quizzen die het platform nakijkt"
@@ -696,7 +711,6 @@
   "Type the title of a page.": "Typ de titel van een pagina.",
   "Add page “{title}”": "Pagina “{title}” toevoegen",
   "↑↓ to choose, ↵ to link": "↑↓ om te kiezen, ↵ om te linken",
-  "Linked from": "Gelinkt vanaf",
   "Linked from {count} pages": {
     "one": "Gelinkt vanaf {count} pagina",
     "other": "Gelinkt vanaf {count} pagina’s"
@@ -1046,10 +1060,6 @@
   "New conversation": "Nieuw gesprek",
   "Ask the assistant ({shortcut})": "Vraag de assistent ({shortcut})",
   "Thinking…": "Denkt na…",
-  "{count} steps": {
-    "one": "{count} stap",
-    "other": "{count} stappen"
-  },
   "Stopped.": "Gestopt.",
   "The assistant took many steps and paused. Ask it to go on.": "De assistent deed veel stappen en pauzeert. Vraag hem door te gaan.",
   "{percent}% used this month": "{percent}% gebruikt deze maand",

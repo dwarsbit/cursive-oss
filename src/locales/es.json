@@ -46,6 +46,8 @@
   "Editor mode": "Modo del editor",
   "{hint} (Cmd/Ctrl + /)": "{hint} (Cmd/Ctrl + /)",
   "Present": "Presentar",
+  "Map of this page": "Mapa de esta página",
+  "Map": "Mapa",
   "History": "Historial",
   "Export (Cmd/Ctrl + P)": "Exportar (Cmd/Ctrl + P)",
   "Export": "Exportar",
@@ -246,6 +248,30 @@
   },
   "No work handed in. Last active {day}.": "No ha entregado ningún trabajo. Última actividad {day}.",
   "Loading…": "Cargando…",
+  "How far": "Hasta dónde",
+  "{count} steps": {
+    "one": "{count} paso",
+    "many": "{count} pasos",
+    "other": "{count} pasos"
+  },
+  "Close the map": "Cerrar el mapa",
+  "Nothing links here yet. Type [[ to link a page, or @ to cite a work.": "Todavía no hay enlaces a esta página. Escribe [[ para enlazar una página, o @ para citar una obra.",
+  "Pages and works": "Páginas y obras",
+  "cited, no note yet": "citada, aún sin nota",
+  "Linked from": "Enlazada desde",
+  "{count} pages": {
+    "one": "{count} página",
+    "many": "{count} páginas",
+    "other": "{count} páginas"
+  },
+  "Links to": "Enlaza a",
+  "Cites": "Cita",
+  "{count} works": {
+    "one": "{count} obra",
+    "many": "{count} obras",
+    "other": "{count} obras"
+  },
+  "Show cited works": "Mostrar obras citadas",
   "New Cursive project": "Nuevo proyecto de Cursive",
   "Project name": "Nombre del proyecto",
   "New projects are folders in {root}.": "Los proyectos nuevos son carpetas en {root}.",
@@ -353,11 +379,6 @@
   "Check key": "Comprobar clave",
   "User ID": "ID de usuario",
   "Save": "Guardar",
-  "{count} works": {
-    "one": "{count} obra",
-    "many": "{count} obras",
-    "other": "{count} obras"
-  },
   "Add a BibTeX file": "Añadir un archivo BibTeX",
   "Type @ in a page to cite a work from these files by its key, as LaTeX and Pandoc do.": "Escribe @ en una página para citar una obra de estos archivos por su clave, como hacen LaTeX y Pandoc.",
   "Each file is read again when you search, so an export that keeps itself up to date stays current.": "Cada archivo se vuelve a leer cuando buscas, así que una exportación que se actualiza sola sigue al día.",
@@ -444,11 +465,6 @@
   "Text you can edit, with headings, lists, tables, images, footnotes and the reference list.": "Texto que puedes editar, con encabezados, listas, tablas, imágenes, notas al pie y la lista de referencias.",
   "One file that opens in any browser, with the images inside it.": "Un archivo que se abre en cualquier navegador, con las imágenes dentro.",
   "A Common Cartridge file to import in Canvas, Moodle or Brightspace. Pages become pages, and questions become quizzes the platform grades.": "Un archivo Common Cartridge para importar en Canvas, Moodle o Brightspace. Las páginas se convierten en páginas, y las preguntas en cuestionarios que la plataforma califica.",
-  "{count} pages": {
-    "one": "{count} página",
-    "many": "{count} páginas",
-    "other": "{count} páginas"
-  },
   "{count} questions, in quizzes the platform grades": {
     "one": "{count} pregunta, en un cuestionario que la plataforma califica",
     "many": "{count} preguntas, en cuestionarios que la plataforma califica",
@@ -718,7 +734,6 @@
   "Type the title of a page.": "Escribe el título de una página.",
   "Add page “{title}”": "Añadir la página «{title}»",
   "↑↓ to choose, ↵ to link": "↑↓ para elegir, ↵ para enlazar",
-  "Linked from": "Enlazada desde",
   "Linked from {count} pages": {
     "one": "Enlazada desde {count} página",
     "many": "Enlazada desde {count} páginas",
@@ -1077,11 +1092,6 @@
   "New conversation": "Conversación nueva",
   "Ask the assistant ({shortcut})": "Preguntar al asistente ({shortcut})",
   "Thinking…": "Pensando…",
-  "{count} steps": {
-    "one": "{count} paso",
-    "many": "{count} pasos",
-    "other": "{count} pasos"
-  },
   "Stopped.": "Detenido.",
   "The assistant took many steps and paused. Ask it to go on.": "El asistente dio muchos pasos y se detuvo. Pídele que siga.",
   "{percent}% used this month": "{percent} % usado este mes",

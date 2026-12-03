@@ -46,6 +46,8 @@
   "Editor mode": "Mode d’édition",
   "{hint} (Cmd/Ctrl + /)": "{hint} (Cmd/Ctrl + /)",
   "Present": "Présenter",
+  "Map of this page": "Carte de cette page",
+  "Map": "Carte",
   "History": "Historique",
   "Export (Cmd/Ctrl + P)": "Exporter (Cmd/Ctrl + P)",
   "Export": "Exporter",
@@ -246,6 +248,30 @@
   },
   "No work handed in. Last active {day}.": "Aucun travail rendu. Dernière activité {day}.",
   "Loading…": "Chargement…",
+  "How far": "Jusqu’où",
+  "{count} steps": {
+    "one": "{count} étape",
+    "many": "{count} étapes",
+    "other": "{count} étapes"
+  },
+  "Close the map": "Fermer la carte",
+  "Nothing links here yet. Type [[ to link a page, or @ to cite a work.": "Aucun lien vers cette page pour l’instant. Tapez [[ pour lier une page, ou @ pour citer une œuvre.",
+  "Pages and works": "Pages et œuvres",
+  "cited, no note yet": "citée, pas encore de note",
+  "Linked from": "Liée depuis",
+  "{count} pages": {
+    "one": "{count} page",
+    "many": "{count} pages",
+    "other": "{count} pages"
+  },
+  "Links to": "Lie vers",
+  "Cites": "Cite",
+  "{count} works": {
+    "one": "{count} œuvre",
+    "many": "{count} œuvres",
+    "other": "{count} œuvres"
+  },
+  "Show cited works": "Afficher les œuvres citées",
   "New Cursive project": "Nouveau projet Cursive",
   "Project name": "Nom du projet",
   "New projects are folders in {root}.": "Les nouveaux projets sont des dossiers dans {root}.",
@@ -353,11 +379,6 @@
   "Check key": "Vérifier la clé",
   "User ID": "Identifiant utilisateur",
   "Save": "Enregistrer",
-  "{count} works": {
-    "one": "{count} œuvre",
-    "many": "{count} œuvres",
-    "other": "{count} œuvres"
-  },
   "Add a BibTeX file": "Ajouter un fichier BibTeX",
   "Type @ in a page to cite a work from these files by its key, as LaTeX and Pandoc do.": "Tapez @ dans une page pour citer une œuvre de ces fichiers par sa clé, comme le font LaTeX et Pandoc.",
   "Each file is read again when you search, so an export that keeps itself up to date stays current.": "Chaque fichier est relu à chaque recherche, un export qui se met à jour tout seul reste donc à jour.",
@@ -444,11 +465,6 @@
   "Text you can edit, with headings, lists, tables, images, footnotes and the reference list.": "Du texte modifiable, avec titres, listes, tableaux, images, notes de bas de page et liste de références.",
   "One file that opens in any browser, with the images inside it.": "Un seul fichier qui s’ouvre dans n’importe quel navigateur, images comprises.",
   "A Common Cartridge file to import in Canvas, Moodle or Brightspace. Pages become pages, and questions become quizzes the platform grades.": "Un fichier Common Cartridge à importer dans Canvas, Moodle ou Brightspace. Les pages deviennent des pages, et les questions des quiz que la plateforme corrige.",
-  "{count} pages": {
-    "one": "{count} page",
-    "many": "{count} pages",
-    "other": "{count} pages"
-  },
   "{count} questions, in quizzes the platform grades": {
     "one": "{count} question, dans un quiz que la plateforme corrige",
     "many": "{count} questions, dans des quiz que la plateforme corrige",
@@ -718,7 +734,6 @@
   "Type the title of a page.": "Tapez le titre d’une page.",
   "Add page “{title}”": "Ajouter la page « {title} »",
   "↑↓ to choose, ↵ to link": "↑↓ pour choisir, ↵ pour lier",
-  "Linked from": "Liée depuis",
   "Linked from {count} pages": {
     "one": "Liée depuis {count} page",
     "many": "Liée depuis {count} pages",
@@ -1077,11 +1092,6 @@
   "New conversation": "Nouvelle conversation",
   "Ask the assistant ({shortcut})": "Demander à l’assistant ({shortcut})",
   "Thinking…": "Réflexion…",
-  "{count} steps": {
-    "one": "{count} étape",
-    "many": "{count} étapes",
-    "other": "{count} étapes"
-  },
   "Stopped.": "Arrêté.",
   "The assistant took many steps and paused. Ask it to go on.": "L’assistant a fait beaucoup d’étapes et s’est mis en pause. Demandez-lui de continuer.",
   "{percent}% used this month": "{percent} % utilisé ce mois-ci",

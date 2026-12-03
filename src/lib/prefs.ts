@@ -22,6 +22,11 @@ export const loadMode = (): Mode =>
   recall("cursive.mode") === "markdown" ? "markdown" : "visual";
 export const saveMode = (mode: Mode) => remember("cursive.mode", mode);
 
+/** Whether the map shows next to the page. */
+export const loadMapOpen = () => recall("cursive.map") === "open";
+export const saveMapOpen = (open: boolean) =>
+  remember("cursive.map", open ? "open" : "closed");
+
 export const loadOpenPage = () => recall("cursive.page");
 export const saveOpenPage = (path: string) => remember("cursive.page", path);
 

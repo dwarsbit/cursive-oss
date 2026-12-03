@@ -996,3 +996,177 @@ main .assistant-floating {
   color: var(--muted-foreground);
   font-size: 12px;
 }
+
+/* The map of a page, next to it: dots for pages and works, lines for links. */
+.page-map {
+  --map-center: var(--tint);
+  --map-linked-from: oklch(55% 0.13 47);
+  --map-links-to: oklch(56% 0.14 300);
+  --map-cites: oklch(58% 0.12 240);
+  --map-further: oklch(72% 0.015 326);
+  --map-line: oklch(84% 0.01 326);
+  display: flex;
+  width: 360px;
+  flex: none;
+  flex-direction: column;
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+  font-size: 13px;
+}
+.dark .page-map {
+  --map-linked-from: oklch(74% 0.11 52);
+  --map-links-to: oklch(72% 0.12 300);
+  --map-cites: oklch(72% 0.11 240);
+  --map-further: oklch(55% 0.015 326);
+  --map-line: oklch(1 0 0 / 16%);
+}
+.page-map-head {
+  display: flex;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+.page-map-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.page-map-close {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  color: var(--muted-foreground);
+}
+.page-map-close:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.page-map-canvas {
+  position: relative;
+  flex: none;
+  background: color-mix(in oklch, var(--muted) 35%, var(--card));
+}
+.page-map-canvas svg {
+  display: block;
+  font-family: inherit;
+}
+.page-map-empty {
+  margin: 0;
+  padding: 40px 24px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.map-line {
+  stroke: var(--map-line);
+  stroke-width: 1.1;
+}
+.map-line.hot {
+  stroke: var(--tint);
+  stroke-width: 1.8;
+}
+.map-line.faded {
+  opacity: 0.35;
+}
+.map-dot {
+  cursor: pointer;
+  outline: none;
+}
+.map-dot circle {
+  fill: var(--map-dot);
+  stroke: var(--card);
+  stroke-width: 1.5;
+}
+.map-dot.work circle {
+  fill: var(--card);
+  stroke: var(--map-dot);
+  stroke-width: 2.6;
+}
+.map-dot.work {
+  cursor: default;
+}
+.map-dot .map-ring {
+  fill: var(--tint-soft);
+  stroke: var(--tint);
+}
+.map-dot:focus-visible circle:last-of-type {
+  stroke: var(--ring);
+  stroke-width: 3;
+}
+.map-dot text {
+  fill: oklch(from var(--foreground) l c h / 72%);
+  font-size: 11.5px;
+  paint-order: stroke;
+  stroke: color-mix(in oklch, var(--muted) 35%, var(--card));
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.map-dot text.strong {
+  fill: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.map-dot.faded {
+  opacity: 0.25;
+}
+.map-center {
+  --map-dot: var(--map-center);
+}
+.map-linked-from {
+  --map-dot: var(--map-linked-from);
+}
+.map-links-to {
+  --map-dot: var(--map-links-to);
+}
+.map-cites {
+  --map-dot: var(--map-cites);
+}
+.map-further {
+  --map-dot: var(--map-further);
+}
+.page-map-legend {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 14px 4px;
+}
+.page-map-legend > div {
+  display: flex;
+  height: 26px;
+  align-items: center;
+}
+.page-map-legend dt {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+}
+.page-map-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--map-dot);
+}
+.page-map-legend dd {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.page-map-switch {
+  display: flex;
+  height: 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 10px;
+}
+@media (max-width: 860px) {
+  .page-map {
+    display: none;
+  }
+}

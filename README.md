@@ -90,7 +90,8 @@ now you run it from the source, as described under [Develop](#develop).
 - **Links between pages**: type `[[` to link to another page. A link is
   written `[[Page title]]`, as Obsidian reads it, and follows the page when
   it gets another title or moves. Under each page you see the pages that
-  link to it.
+  link to it, and **Map** shows the page among its links and the works it
+  cites.
 - **Search and find**: search every page of a project with Cmd/Ctrl +
   Shift + F, and find and replace in a page with Cmd/Ctrl + F.
 - **History**: Cursive keeps snapshots of each page while you write. Compare
