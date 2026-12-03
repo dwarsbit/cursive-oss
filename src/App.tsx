@@ -23,17 +23,13 @@ import {
 import type { RemoteCursor } from "@scholarkit/collab/codemirror";
 import { MarkdownEditor } from "@scholarkit/editor/components/MarkdownEditor";
 import { PageProperties } from "@scholarkit/editor/components/PageProperties";
-import {
-  DatabaseView,
-  EntryProperties,
-} from "@scholarkit/editor/components/DatabaseView";
+import { EntryProperties } from "@scholarkit/editor/components/DatabaseView";
 import {
   databaseOf,
   entriesFolder,
   fromCsv,
   isDatabase,
   joinEntryProperties,
-  newDatabase,
   newEntry,
   readDatabase,
   readEntries,
@@ -47,7 +43,7 @@ import {
 } from "@scholarkit/editor/lib/database";
 import { saveExport } from "@/export/save";
 import { clampWidth, Sidebar, type DropPlace } from "@/components/Sidebar";
-import { HEADER_BUTTON } from "@scholarkit/editor/components/Dialog";
+import { Dialog, HEADER_BUTTON } from "@scholarkit/editor/components/Dialog";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { Backlinks } from "@scholarkit/editor/components/PageLinks";
 import { FindBar, SearchDialog } from "@/components/Search";
@@ -115,7 +111,20 @@ import {
   rebaseLinks,
   retargetLinks,
 } from "@scholarkit/editor/lib/links";
-import { WorkspaceProvider, type Workspace } from "@scholarkit/editor/lib/workspace";
+import {
+  WorkspaceProvider,
+  type DatabaseHost,
+  type DatabaseStart,
+  type Workspace,
+} from "@scholarkit/editor/lib/workspace";
+import {
+  ConnectedDatabaseView,
+  NewDatabasePanel,
+} from "@scholarkit/editor/components/DatabaseBlock";
+import {
+  DATABASE_TEMPLATES,
+  startSettings,
+} from "@scholarkit/editor/lib/database-templates";
 import { openFind } from "@scholarkit/editor/lib/find";
 import {
   emptySlide,
@@ -227,6 +236,25 @@ export interface Status {
   text: string;
   /** Something needs attention: shown with the warning dot. */
   warn?: boolean;
+}
+
+/** The works every page keeps in its references, once each, by key. */
+function citationsIn(
+  pages: Record<string, string>,
+): Array<{ key: string; label: string }> {
+  const works = new Map<string, string>();
+  for (const source of Object.values(pages))
+    for (const ref of pageReferences(readPage(source).markdown))
+      if (!works.has(ref.key))
+        works.set(
+          ref.key,
+          [ref.author[0]?.split(",")[0], ref.year, ref.title]
+            .filter(Boolean)
+            .join(", "),
+        );
+  return [...works]
+    .map(([key, label]) => ({ key, label }))
+    .sort((a, b) => a.key.localeCompare(b.key));
 }
 
 /** The first page of a tree, top to bottom. */
@@ -941,10 +969,6 @@ export default function App({
     [page, isDeck],
   );
   const allPages = project?.pages;
-  const entries = useMemo(
-    () => (database && active && allPages ? readEntries(allPages, active) : []),
-    [database, active, allPages],
-  );
 
   // The fields of the database the open page is an entry of.
   const entryFields = useMemo(() => {
@@ -958,7 +982,7 @@ export default function App({
   const entryProperties =
     page && entryFields ? splitEntryProperties(page.properties, entryFields) : null;
 
-  /** Changes a page that isn't the open one: an entry of the open database. */
+  /** Changes any page's file: the open one's, or an entry's. */
   const writeOther = (path: string, change: (source: string) => string) => {
     const latest = fresh.current;
     const source = latest?.pages[path];
@@ -969,49 +993,66 @@ export default function App({
     void persist(store.writePage(path, file));
   };
 
-  const setDatabase = (next: DatabaseSettings) =>
-    update((current) => ({
-      ...current,
-      properties: writeDatabase(current.properties, next),
-    }));
+  /** A database's settings as the project has them now. */
+  const settingsOf = (path: string): DatabaseSettings | null => {
+    const source = fresh.current?.pages[path];
+    return source === undefined ? null : readDatabase(readPage(source).properties);
+  };
 
-  /** Adds entries to the open database: one file each in its folder. Gives their paths. */
+  const setDatabase = (path: string, next: DatabaseSettings) =>
+    writeOther(path, (source) => {
+      const current = readPage(source);
+      return writePage({
+        ...current,
+        properties: writeDatabase(current.properties, next),
+      });
+    });
+
+  /** Adds entries to a database: one file each in its folder. Gives their paths. */
   const addEntries = (
-    rows: Array<{ title: string; values: Record<string, CellValue> }>,
+    path: string,
+    rows: Array<{
+      title: string;
+      values: Record<string, CellValue>;
+      markdown?: string;
+    }>,
     fields: Field[],
   ): string[] => {
     let latest = fresh.current;
-    if (!latest || !active) return [];
-    const folder = entriesFolder(active);
+    if (!latest) return [];
+    const folder = entriesFolder(path);
     const added: Array<[string, string]> = [];
     for (const row of rows) {
-      const path = freePath(
+      const at = freePath(
         latest,
         folder,
         fileNameFor(row.title || t("Untitled")),
         ".md",
       );
-      const file = newEntry(row.title, fields, row.values);
-      latest = { ...latest, pages: { ...latest.pages, [path]: file } };
-      added.push([path, file]);
+      const file = newEntry(row.title, fields, row.values, row.markdown);
+      latest = { ...latest, pages: { ...latest.pages, [at]: file } };
+      added.push([at, file]);
     }
     commit(latest);
-    setFolderOpen(active, true);
-    for (const [path, file] of added) void persist(store.writePage(path, file));
-    return added.map(([path]) => path);
+    setFolderOpen(path, true);
+    for (const [at, file] of added) void persist(store.writePage(at, file));
+    return added.map(([at]) => at);
   };
 
-  const importCsv = (text: string) => {
-    if (!database) return;
-    const read = fromCsv(text, database.properties);
-    if (read.fields.length !== database.properties.length)
-      setDatabase({ ...database, properties: read.fields });
-    addEntries(read.rows, read.fields);
+  const importCsv = (path: string, text: string) => {
+    const settings = settingsOf(path);
+    if (!settings) return;
+    const read = fromCsv(text, settings.properties);
+    if (read.fields.length !== settings.properties.length)
+      setDatabase(path, { ...settings, properties: read.fields });
+    addEntries(path, read.rows, read.fields);
   };
 
-  const exportCsv = (csv: string, viewName: string) => {
+  const exportCsv = (path: string, csv: string, viewName: string) => {
+    const source = fresh.current?.pages[path];
+    const name = source === undefined ? "" : readPage(source).title.trim();
     saveExport({
-      name: fileNameFor(`${title || t("Database")} ${viewName}`),
+      name: fileNameFor(`${name || t("Database")} ${viewName}`),
       extension: "csv",
       bytes: new TextEncoder().encode(csv),
     }).catch((error: unknown) =>
@@ -1019,15 +1060,59 @@ export default function App({
     );
   };
 
-  const newDatabasePage = (folder: string) =>
-    newPage(
-      folder,
-      writePage({
-        title: "",
-        properties: writeDatabase("", newDatabase(t("Table"))),
-        markdown: "",
-      }),
-    );
+  /** Makes a database in a folder, from a template or a CSV file. Gives its path. */
+  const createDatabase = (folder: string, start: DatabaseStart): string | null => {
+    const latest = fresh.current;
+    if (!latest) return null;
+    const template =
+      "template" in start
+        ? DATABASE_TEMPLATES().find((other) => other.id === start.template)
+        : undefined;
+    const csv = "csv" in start ? fromCsv(start.csv, []) : null;
+    const name =
+      "csv" in start ? start.name || t("Database") : (template?.name ?? t("Database"));
+    const settings: DatabaseSettings = csv
+      ? { properties: csv.fields, views: [{ name: t("Table"), type: "table" }] }
+      : startSettings("template" in start ? start.template : "empty");
+    const path = freePath(latest, folder, fileNameFor(name), ".md");
+    const file = writePage({
+      title: name,
+      properties: writeDatabase("", settings),
+      markdown: template?.intro ? `${template.intro}\n` : "",
+    });
+    commit({ ...latest, pages: { ...latest.pages, [path]: file } });
+    void persist(store.writePage(path, file));
+    if (csv) addEntries(path, csv.rows, csv.fields);
+    if (folder) setFolderOpen(folder, true);
+    return path;
+  };
+
+  const [newDatabaseIn, setNewDatabaseIn] = useState<string | null>(null);
+
+  const databaseActions = {
+    writeOther,
+    settingsOf,
+    setDatabase,
+    addEntries,
+    importCsv,
+    exportCsv,
+    createDatabase,
+    open,
+    renamePage,
+    remove: (path: string) => {
+      const source = fresh.current?.pages[path];
+      setDeleting({
+        kind: "page",
+        path,
+        label: source === undefined ? path : readPage(source).title || t("Untitled"),
+        children: [],
+      });
+    },
+  };
+  const latestDatabase = useRef(databaseActions);
+  useEffect(() => {
+    latestDatabase.current = databaseActions;
+  });
   const latestUpdate = useRef(update);
   useEffect(() => {
     latestUpdate.current = update;
@@ -1090,6 +1175,65 @@ export default function App({
     () => (path: string) => store.fileUrl?.(path) ?? Promise.resolve(null),
     [store],
   );
+  // What database blocks and the database page read and change.
+  const databaseHost = useMemo<DatabaseHost>(() => {
+    const now = pages ?? {};
+    const actions = () => latestDatabase.current;
+    const cache = new Map<string, ReturnType<DatabaseHost["read"]>>();
+    let works: Array<{ key: string; label: string }> | undefined;
+    const isOne = (path: string | null): path is string =>
+      path !== null && now[path] !== undefined && isDatabase(now[path]);
+    return {
+      list: pageList.filter((item) => isOne(item.path)),
+      find: (name) => {
+        const path = index.resolve(name);
+        return isOne(path) ? path : null;
+      },
+      nameFor: (path) => index.targetFor(path),
+      read: (path) => {
+        if (cache.has(path)) return cache.get(path) ?? null;
+        const source = now[path];
+        const settings =
+          source === undefined ? null : readDatabase(readPage(source).properties);
+        const data = settings
+          ? {
+              title: readPage(source).title.trim() || t("Untitled"),
+              settings,
+              entries: readEntries(now, path),
+            }
+          : null;
+        cache.set(path, data);
+        return data;
+      },
+      setSettings: (path, next) => actions().setDatabase(path, next),
+      setValue: (entry, field, value) =>
+        actions().writeOther(entry, (source) => setEntryValue(source, field, value)),
+      rename: (entry, title) => actions().renamePage(entry, title),
+      addEntry: (path, values) => {
+        const settings = actions().settingsOf(path);
+        if (!settings) return null;
+        return (
+          actions().addEntries(path, [{ title: "", values }], settings.properties)[0] ??
+          null
+        );
+      },
+      addEntries: (path, rows) => {
+        const settings = actions().settingsOf(path);
+        return settings ? actions().addEntries(path, rows, settings.properties) : [];
+      },
+      remove: (entry) => actions().remove(entry),
+      open: (path) => actions().open(path),
+      importCsv: (path, csv) => actions().importCsv(path, csv),
+      exportCsv: (path, csv, view) => actions().exportCsv(path, csv, view),
+      create: (start) =>
+        actions().createDatabase(active ? parentOf(active) : "", start),
+      citations: () => {
+        works ??= citationsIn(now);
+        return works;
+      },
+    };
+  }, [pages, pageList, index, active]);
+
   const workspace = useMemo<Workspace>(
     () => ({
       pages: pageList,
@@ -1114,8 +1258,9 @@ export default function App({
       },
       addFiles: (added) => latestActions.current.addFiles(added),
       canAddFiles: Boolean(store.writeFile),
+      databases: databaseHost,
     }),
-    [pageList, index, active, fileSet, filesVersion, fileUrl, store],
+    [pageList, index, active, fileSet, filesVersion, fileUrl, store, databaseHost],
   );
 
   // ---------- the assistant ----------
@@ -1302,7 +1447,7 @@ export default function App({
         onDeleteSlide={deck?.remove}
         onMoveSlide={deck?.move}
         onNewPresentation={(folder) => newPage(folder, NEW_PRESENTATION)}
-        onNewDatabase={newDatabasePage}
+        onNewDatabase={(folder) => setNewDatabaseIn(folder)}
         onMovePage={movePage}
         width={sidebarWidth}
         onResize={(width) => {
@@ -1558,36 +1703,8 @@ export default function App({
                   />
                   <Backlinks links={linkedFrom} />
                 </article>
-                {database && (
-                  <DatabaseView
-                    key={active}
-                    settings={database}
-                    entries={entries}
-                    onSettings={setDatabase}
-                    onSetValue={(path, field, value) =>
-                      writeOther(path, (source) => setEntryValue(source, field, value))
-                    }
-                    onRename={renamePage}
-                    onCreate={(values) =>
-                      addEntries([{ title: "", values }], database.properties)[0] ??
-                      null
-                    }
-                    onOpen={open}
-                    onDelete={(path) => {
-                      const source = fresh.current?.pages[path];
-                      if (source === undefined) return;
-                      setDeleting({
-                        kind: "page",
-                        path,
-                        label:
-                          readPage(source).title ||
-                          baseName(path).replace(/\.md$/i, ""),
-                        children: [],
-                      });
-                    }}
-                    onImport={importCsv}
-                    onExport={exportCsv}
-                  />
+                {database && active && (
+                  <ConnectedDatabaseView key={active} path={active} />
                 )}
               </>
             ) : (
@@ -1667,6 +1784,21 @@ export default function App({
           presentation={deck !== null}
           onClose={() => setExporting(false)}
         />
+      )}
+      {newDatabaseIn !== null && (
+        <Dialog
+          title={t("New database")}
+          className="db-new-dialog"
+          onClose={() => setNewDatabaseIn(null)}
+        >
+          <NewDatabasePanel
+            onPick={(start) => {
+              const path = createDatabase(newDatabaseIn, start);
+              setNewDatabaseIn(null);
+              if (path) open(path);
+            }}
+          />
+        </Dialog>
       )}
       {deleting && (
         <ConfirmDialog
