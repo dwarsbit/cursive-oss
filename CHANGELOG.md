@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 (unreleased)
+## 0.11.0 (2026-12-03)
 
 - **Databases**: keep a reading list, a glossary or a log as a table of pages. **Add database** in the sidebar makes one; every entry is a page of its own, with its properties at the top. Add properties of any kind (status, tags, dates, citations, links and more), and save views with their own filters, sorts and columns. **Import CSV…** turns a spreadsheet into entries, and **Export this view as CSV** gives one back. Every plan, Free too.
 - **Databases** show as a **Board** by status, a **List** in groups, a **Gallery** of cards or a **Calendar** by date, next to tables; drag a card to change its status. Type **/database** to show a database in any page, or to make one from six templates: reading list, course schedule, glossary, thesis chapters, research log and data table; **Add database** in the sidebar offers them too. Page and citation properties pick from your pages and from the works your pages cite, a word count can show progress toward a target, and **Add from Binder…** adds papers from your binders, one entry each, with the reference in the entry's page.
