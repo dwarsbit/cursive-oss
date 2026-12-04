@@ -63,6 +63,7 @@ import {
 } from "@scholarkit/settings";
 import { LanguageSettings } from "./LanguageSettings";
 import { AssistantSettings } from "./AssistantSettings";
+import type { MemoryHere } from "@scholarkit/editor/lib/memory";
 import { ErrorReportSettings } from "./ErrorReportSettings";
 import { reportsBuiltIn } from "@/lib/monitoring";
 
@@ -692,6 +693,9 @@ export function SettingsDialog({
   section: start = "general",
   theme,
   accountCard,
+  memory,
+  projectName,
+  onPlans,
 }: {
   onClose: () => void;
   /** Whether a Scholarkit account is signed in: the assistant's own model needs one. */
@@ -702,6 +706,12 @@ export function SettingsDialog({
   theme: Theme;
   /** The Account section's content: the account's card, or signing in. None in the demo. */
   accountCard?: ReactNode;
+  /** The assistant's memory here, with an account. */
+  memory?: MemoryHere;
+  /** The open project's name, for its memory setting. */
+  projectName?: string;
+  /** Opens the plans. */
+  onPlans?: () => void;
 }) {
   const [section, setSection] = useState(start);
   const mode = useTheme(theme);
@@ -795,8 +805,22 @@ export function SettingsDialog({
               ),
               control: null,
             },
+            {
+              id: "assistant-memory",
+              label: t("Memory"),
+              keywords: t("memory remember forget clear notes"),
+              hidden: !memory,
+              control: null,
+            },
           ],
-          content: <AssistantSettings account={account} />,
+          content: (
+            <AssistantSettings
+              account={account}
+              memory={memory}
+              projectName={projectName}
+              onPlans={onPlans}
+            />
+          ),
           bare: true,
         },
       ],

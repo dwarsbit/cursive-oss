@@ -140,6 +140,7 @@ import { SlideStage } from "@/slides/SlideStage";
 import { useDeck } from "@/slides/use-deck";
 import { formatNumber, t, tn } from "@scholarkit/i18n";
 import type { SendTurn } from "@scholarkit/assistant";
+import type { MemoryHere } from "@scholarkit/editor/lib/memory";
 import type { Usage } from "@scholarkit/editor/lib/account";
 import { addReference } from "@scholarkit/editor/components/CiteMenu";
 import {
@@ -302,8 +303,16 @@ export default function App({
   status?: Status;
   /** Who else has the project open, where the project lives in the account. */
   presence?: ProjectPresence;
-  /** The assistant on our model, and the month's use of it: there with an account. */
-  assistant?: { turn: SendTurn; usage: () => Promise<Usage | null> };
+  /**
+   * The assistant on our model, the month's use of it and its memory in this project: there with
+   * an account.
+   */
+  assistant?: {
+    turn: SendTurn;
+    usage: () => Promise<Usage | null>;
+    memory?: MemoryHere;
+    onPlans?: () => void;
+  };
 }) {
   const [project, setProject] = useState<Project | null>(null);
   // The project as of the last change, also before the screen shows it:
@@ -1374,6 +1383,7 @@ export default function App({
       }),
     cite: citePaper,
     usage: assistant?.usage,
+    memory: () => assistant?.memory ?? null,
   };
   // The tools reach the project as it is now.
   useEffect(() => {
@@ -1867,6 +1877,9 @@ export default function App({
         <SettingsDialog
           accountCard={accountSettings}
           account={signedIn}
+          memory={assistant?.memory}
+          projectName={project.name}
+          onPlans={assistant?.onPlans}
           section={settings}
           theme={theme}
           onClose={() => setSettings(null)}

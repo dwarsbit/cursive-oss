@@ -23,6 +23,7 @@ import {
 } from "@scholarkit/editor/lib/link-sync";
 import { hasWindowButtons } from "@scholarkit/editor/lib/platform";
 import { forgetFolder, loadFolder, saveFolder } from "@/lib/prefs";
+import { folderMemoryId, memoryAt } from "@scholarkit/editor/lib/memory";
 import { updater } from "@/lib/updates";
 import type { ProjectStore } from "@/lib/project";
 import {
@@ -48,6 +49,9 @@ const loadUsage = () => server.usage();
 
 /** The assistant on our model, through the account: the desktop app asks from Rust. */
 const ASSISTANT = { turn: desktopTurn, usage: loadUsage };
+
+/** Where the ids of folders outside the account are kept, for the assistant's memory. */
+const MEMORY_FOLDERS = "cursive.memoryFolders";
 
 /** Opens a page of the account on the Scholarkit server, in the browser. */
 const openAccountPage = (path: string) =>
@@ -529,6 +533,25 @@ export function Desktop() {
     await unlink();
   };
 
+  // The assistant on our model and its memory: a linked folder remembers as its project in the
+  // account, any other folder by an id kept with the app.
+  const assistant = useMemo(() => {
+    if (!signedIn || !session) return undefined;
+    const folderId = session.projectId
+      ? null
+      : folderMemoryId(MEMORY_FOLDERS, session.dir);
+    const place = session.projectId
+      ? { project: session.projectId }
+      : folderId
+        ? { folder: folderId }
+        : {};
+    return {
+      ...ASSISTANT,
+      memory: memoryAt(server, "Cursive", place),
+      onPlans: () => openAccountPage("/account#plan"),
+    };
+  }, [signedIn, session]);
+
   const status = useMemo<Status | undefined>(() => {
     if (!session?.projectId) return undefined;
     if (!signedIn) return STATUS["signed-out"];
@@ -613,7 +636,7 @@ export function Desktop() {
         onRenameProject={renameProject}
         status={status}
         presence={live ? presence : undefined}
-        assistant={signedIn ? ASSISTANT : undefined}
+        assistant={assistant}
         accountSettings={
           signedIn === null ? undefined : (
             <AccountMenu

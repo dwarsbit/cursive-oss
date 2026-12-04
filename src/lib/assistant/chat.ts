@@ -2,6 +2,8 @@ import { useSyncExternalStore } from "react";
 import {
   AssistantError,
   Conversation,
+  memoryOf,
+  type AssistantMemory,
   type ContextChipData,
   type Entry,
   type SendTurn,
@@ -42,6 +44,8 @@ export interface ChatHost extends CursiveHost {
   /** Cites a paper in the open page, after the selection or at the caret. */
   cite(paper: FoundPaper, selection: Selection | null): Promise<void>;
   usage?(): Promise<Usage | null>;
+  /** The assistant's memory here; null without an account. */
+  memory?(): Omit<AssistantMemory, "appName"> | null;
 }
 
 /** A selection in the open page, for the next question. */
@@ -136,6 +140,7 @@ export class CursiveChat {
       kit: cursiveKit(this.proxy(), this.numbers),
       system: () => systemPrompt(this.features.papers),
       describeStart,
+      memory: memoryOf("Cursive", () => this.current?.memory?.() ?? null),
     };
   }
 

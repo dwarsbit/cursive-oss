@@ -34,6 +34,7 @@ import { t } from "@scholarkit/i18n";
 import { rich } from "@scholarkit/i18n/react";
 import { saveBeforeSwitch } from "@/lib/languages";
 import { saveOpenPage } from "@/lib/prefs";
+import { memoryAt } from "@scholarkit/editor/lib/memory";
 import { setPaperSearch, setWorkLookup } from "@scholarkit/editor/references/lookup";
 import {
   accountBinderSource,
@@ -213,6 +214,14 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
   const [publishing, setPublishing] = useState(false);
   const [sharing, setSharing] = useState(false);
   const presence = usePresence(store.withPresence, account.id);
+  const assistant = useMemo(
+    () => ({
+      ...ASSISTANT,
+      memory: memoryAt(server, "Cursive", { project: id }),
+      onPlans: () => window.location.assign("/account#plan"),
+    }),
+    [id],
+  );
 
   useEffect(() => {
     clearTimeout(closing.get(store));
@@ -284,7 +293,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
         }
         status={status}
         presence={presence}
-        assistant={ASSISTANT}
+        assistant={assistant}
         accountSettings={accountMenu(account, "settings")}
         actions={(ask) =>
           info && (
