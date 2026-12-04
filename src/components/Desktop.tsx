@@ -21,7 +21,7 @@ import {
   type Link,
   type SyncState,
 } from "@scholarkit/editor/lib/link-sync";
-import { hasWindowButtons } from "@scholarkit/editor/lib/platform";
+import { hasWindowButtons, openExternal } from "@scholarkit/editor/lib/platform";
 import { forgetFolder, loadFolder, saveFolder } from "@/lib/prefs";
 import { folderMemoryId, memoryAt } from "@scholarkit/editor/lib/memory";
 import { updater } from "@/lib/updates";
@@ -599,7 +599,8 @@ export function Desktop() {
                 account={account}
                 loadUsage={loadUsage}
                 onManage={() => openAccountPage("/account")}
-                onUpgrade={() => openAccountPage("/account#plan")}
+                onUpgrade={openAccountPage}
+                openLink={openExternal}
                 onSignOut={signOut}
               />
             ) : signedIn === false ? (
@@ -649,7 +650,8 @@ export function Desktop() {
               onLink={link}
               onUnlink={unlink}
               onManage={() => openAccountPage("/account")}
-              onUpgrade={() => openAccountPage("/account#plan")}
+              onUpgrade={openAccountPage}
+              openLink={openExternal}
               onSignOut={signOut}
             />
           )
@@ -675,7 +677,8 @@ export function Desktop() {
                 onLink={link}
                 onUnlink={unlink}
                 onManage={() => openAccountPage("/account")}
-                onUpgrade={() => openAccountPage("/account#plan")}
+                onUpgrade={openAccountPage}
+                openLink={openExternal}
                 onSignOut={signOut}
               />
             ) : (

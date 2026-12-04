@@ -3,6 +3,7 @@
 ## 0.12.0 (unreleased)
 
 - **Assistant memory**: with Plus or Pro, the assistant can remember what helps next time: about you, about Cursive and about each project, with our model, your own key or a model on this computer. It's off until you turn it on in your account. **Settings**, **Assistant**, **Memory** sets Cursive and this project apart, or clears what the assistant remembers. When it keeps something, the answer says **Memory updated**. Only you have it, also in projects you share.
+- **Upgrade to Plus** and **Upgrade to Pro** in the account menu now show what the plan adds and its price, monthly or yearly, with the student price on Plus. **Get Plus** or **Get Pro** opens your account with that choice made, ready to pay.
 
 ## 0.11.0 (2026-12-03)
 
