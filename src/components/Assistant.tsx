@@ -38,6 +38,7 @@ import {
   type Entry,
   type MenuGroup,
   type UsageSource,
+  AssistantPlans,
 } from "@scholarkit/assistant";
 import type { Usage } from "@scholarkit/editor/lib/account";
 import { t } from "@scholarkit/i18n";
@@ -66,6 +67,8 @@ export interface SourceInfo {
   usage: UsageSource | null;
   /** Why no question can be asked now; null when one can. */
   blocked: string | null;
+  /** Blocked because the assistant on our model needs Plus. */
+  plus?: boolean;
 }
 
 export function sourceInfo(
@@ -97,6 +100,7 @@ export function sourceInfo(
     return {
       label: OUR_MODEL,
       usage: null,
+      plus: true,
       blocked: t(
         "The assistant on our model comes with Plus. On Free, set up your own key or a model on your computer in Settings.",
       ),
@@ -435,6 +439,7 @@ export function AssistantDock(props: AssistantProps & { papers: boolean }) {
         footer={source.usage && <UsageLine source={source.usage} />}
       >
         <ConversationView
+          plan={chat.state.usage?.plan}
           entries={entries}
           renderAttachment={renderAttachment}
           onCite={onCite}
@@ -448,6 +453,7 @@ export function AssistantDock(props: AssistantProps & { papers: boolean }) {
                 )
               }
             >
+              {source.plus && <AssistantPlans />}
               {source.blocked === null && props.openPage && (
                 <Suggestions
                   items={SUGGESTIONS(props.papers).map((label) => ({

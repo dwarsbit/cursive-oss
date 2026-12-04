@@ -1,4 +1,5 @@
 import { Send, Users } from "lucide-react";
+import { UpgradeProvider } from "@scholarkit/account-menu";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import App, { type Status } from "@/App";
 import {
@@ -432,9 +433,13 @@ export function Web() {
   }
 
   const id = ADDRESS.idIn(path);
-  return id ? (
-    <OpenProject key={id} id={id} account={account} />
-  ) : (
-    <NewProject account={account} />
+  return (
+    <UpgradeProvider onUpgrade={(page) => window.location.assign(page)}>
+      {id ? (
+        <OpenProject key={id} id={id} account={account} />
+      ) : (
+        <NewProject account={account} />
+      )}
+    </UpgradeProvider>
   );
 }

@@ -21,6 +21,7 @@ import {
   type Link,
   type SyncState,
 } from "@scholarkit/editor/lib/link-sync";
+import { UpgradeProvider } from "@scholarkit/account-menu";
 import { hasWindowButtons, openExternal } from "@scholarkit/editor/lib/platform";
 import { forgetFolder, loadFolder, saveFolder } from "@/lib/prefs";
 import { folderMemoryId, memoryAt } from "@scholarkit/editor/lib/memory";
@@ -629,7 +630,10 @@ export function Desktop() {
   }
 
   return (
-    <>
+    <UpgradeProvider
+      onUpgrade={signedIn ? openAccountPage : null}
+      openLink={openExternal}
+    >
       <App
         key={session.id}
         store={session.appStore}
@@ -744,6 +748,6 @@ export function Desktop() {
           onClose={() => setDialog(null)}
         />
       )}
-    </>
+    </UpgradeProvider>
   );
 }

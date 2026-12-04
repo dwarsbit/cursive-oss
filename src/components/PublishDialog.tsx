@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useUpgrade, type UpgradeOffer } from "@scholarkit/account-menu";
 import {
   BUTTON,
   Dialog,
@@ -111,12 +112,22 @@ function ThemeOption({
   );
 }
 
+/** The themes on Plus and Pro, in the upgrade dialog where the app has one. */
+const themesOffer = (): UpgradeOffer => ({
+  plan: "plus",
+  feature: t("Site themes"),
+  title: t("Get every site theme and more with Plus"),
+  sentence: t("Give your published sites another look: every theme, on every site."),
+  highlight: t("More site themes for Cursive"),
+});
+
 function PlansLink({ onClick }: { onClick: () => void }) {
+  const upgrade = useUpgrade();
   return (
     <button
       type="button"
       className="font-medium text-foreground underline underline-offset-2"
-      onClick={onClick}
+      onClick={upgrade ? () => upgrade(themesOffer()) : onClick}
     >
       {t("See plans")}
     </button>
