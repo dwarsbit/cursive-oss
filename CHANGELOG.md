@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.13.0 (unreleased)
+## 0.13.0 (2026-12-07)
 
 - **Sync** is now one switch for all your projects, under **Settings**, **Account**, **Sync**, instead of a choice for each project. It's on once you're signed in: each project you open is kept in your account too, so it's in the browser and on your other computers. Turn it off and your projects stay only on this computer. Sharing, publishing and **Open from your account** ask to turn it on when it's off.
 
