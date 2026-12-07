@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.12.0 (unreleased)
+## 0.12.0 (2026-12-07)
 
 - **Contact support**: ask a question, report a problem or share an idea from inside Cursive. Click the question mark next to **Settings**, or the account menu, and choose **Contact support…**. The message says which version and system you use unless you turn that off, and we reply by email, usually within two working days. You don't need to be signed in. The question mark also opens **Cursive on scholarkit.app**.
 - **Assistant memory**: with Plus or Pro, the assistant can remember what helps next time: about you, about Cursive and about each project, with our model, your own key or a model on this computer. It's off until you turn it on in your account. **Settings**, **Assistant**, **Memory** sets Cursive and this project apart, or clears what the assistant remembers. When it keeps something, the answer says **Memory updated**. Only you have it, also in projects you share.
