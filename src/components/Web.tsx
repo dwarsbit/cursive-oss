@@ -1,5 +1,9 @@
 import { Send, Users } from "lucide-react";
-import { UpgradeProvider } from "@scholarkit/account-menu";
+import {
+  SupportProvider,
+  systemDetails,
+  UpgradeProvider,
+} from "@scholarkit/account-menu";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import App, { type Status } from "@/App";
 import {
@@ -435,11 +439,19 @@ export function Web() {
   const id = ADDRESS.idIn(path);
   return (
     <UpgradeProvider onUpgrade={(page) => window.location.assign(page)}>
-      {id ? (
-        <OpenProject key={id} id={id} account={account} />
-      ) : (
-        <NewProject account={account} />
-      )}
+      <SupportProvider
+        app="cursive"
+        account={account}
+        plan={account.plan}
+        details={systemDetails(__APP_VERSION__, "web")}
+        send={(message) => server.contactSupport(message)}
+      >
+        {id ? (
+          <OpenProject key={id} id={id} account={account} />
+        ) : (
+          <NewProject account={account} />
+        )}
+      </SupportProvider>
     </UpgradeProvider>
   );
 }

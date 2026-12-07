@@ -13,6 +13,7 @@ import {
   Settings,
 } from "lucide-react";
 import { createContext, useContext, useRef, useState } from "react";
+import { HelpMenu } from "@scholarkit/account-menu";
 import { cn } from "@scholarkit/editor/lib/cn";
 import { dragWindow } from "@scholarkit/editor/lib/platform";
 import { scrollNearEdge, startPointerDrag } from "@scholarkit/editor/lib/pointer-drag";
@@ -765,15 +766,21 @@ export function Sidebar(props: SidebarProps) {
           )}
         </TreeContext.Provider>
       </div>
-      <div className="flex-none border-t pt-1">
+      <div className="flex flex-none items-center gap-1 border-t pt-1">
         <button
           type="button"
           onClick={props.onSettings}
-          className="row w-full gap-2 px-2 text-left"
+          className="row min-w-0 flex-1 gap-2 px-2 text-left"
         >
           <Settings className="size-3.5 flex-none text-muted-foreground" aria-hidden />
           <span className="min-w-0 flex-1 truncate">{t("Settings")}</span>
         </button>
+        <HelpMenu
+          guide={{
+            label: t("Cursive on scholarkit.app"),
+            url: "https://scholarkit.app/cursive",
+          }}
+        />
       </div>
       {props.onResize && (
         <Resizer width={props.width ?? SIDEBAR_WIDTH} onResize={props.onResize} />

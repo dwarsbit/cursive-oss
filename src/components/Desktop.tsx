@@ -21,7 +21,12 @@ import {
   type Link,
   type SyncState,
 } from "@scholarkit/editor/lib/link-sync";
-import { UpgradeProvider } from "@scholarkit/account-menu";
+import {
+  SupportProvider,
+  systemDetails,
+  UpgradeProvider,
+} from "@scholarkit/account-menu";
+import { contactSupportSignedOut } from "@scholarkit/editor/lib/account";
 import { hasWindowButtons, openExternal } from "@scholarkit/editor/lib/platform";
 import { forgetFolder, loadFolder, saveFolder } from "@/lib/prefs";
 import { folderMemoryId, memoryAt } from "@scholarkit/editor/lib/memory";
@@ -634,47 +639,32 @@ export function Desktop() {
       onUpgrade={signedIn ? openAccountPage : null}
       openLink={openExternal}
     >
-      <App
-        key={session.id}
-        store={session.appStore}
-        onSwitchProject={closeProject}
-        onRenameProject={renameProject}
-        status={status}
-        presence={live ? presence : undefined}
-        assistant={assistant}
-        accountSettings={
-          signedIn === null ? undefined : (
-            <AccountMenu
-              place="settings"
-              signedIn={signedIn}
-              onSignIn={() => setDialog({ ask: "sign-in" })}
-              account={account}
-              loadUsage={loadUsage}
-              linked={Boolean(session.projectId)}
-              onLink={link}
-              onUnlink={unlink}
-              onManage={() => openAccountPage("/account")}
-              onUpgrade={openAccountPage}
-              openLink={openExternal}
-              onSignOut={signOut}
-            />
-          )
+      <SupportProvider
+        app="cursive"
+        account={signedIn ? account : null}
+        plan={account?.plan}
+        details={systemDetails(__APP_VERSION__, "desktop")}
+        send={async (message) =>
+          signedIn
+            ? server.contactSupport(message)
+            : contactSupportSignedOut(await invoke<string>("account_server"), message)
         }
-        actions={(ask) => (
-          <>
-            <button type="button" className={HEADER_BUTTON} onClick={share}>
-              <Users className="size-3.5" aria-hidden />
-              {t("Share")}
-            </button>
-            {(!session.info || session.info.role === "owner") && (
-              <button type="button" className={HEADER_BUTTON} onClick={publish}>
-                <Send className="size-3.5" aria-hidden />
-                {t("Publish")}
-              </button>
-            )}
-            {ask}
-            {signedIn ? (
+        openLink={openExternal}
+      >
+        <App
+          key={session.id}
+          store={session.appStore}
+          onSwitchProject={closeProject}
+          onRenameProject={renameProject}
+          status={status}
+          presence={live ? presence : undefined}
+          assistant={assistant}
+          accountSettings={
+            signedIn === null ? undefined : (
               <AccountMenu
+                place="settings"
+                signedIn={signedIn}
+                onSignIn={() => setDialog({ ask: "sign-in" })}
                 account={account}
                 loadUsage={loadUsage}
                 linked={Boolean(session.projectId)}
@@ -685,69 +675,97 @@ export function Desktop() {
                 openLink={openExternal}
                 onSignOut={signOut}
               />
-            ) : (
-              <button
-                type="button"
-                className={HEADER_BUTTON}
-                onClick={() => setDialog({ ask: "sign-in" })}
-              >
-                {t("Sign in")}
+            )
+          }
+          actions={(ask) => (
+            <>
+              <button type="button" className={HEADER_BUTTON} onClick={share}>
+                <Users className="size-3.5" aria-hidden />
+                {t("Share")}
               </button>
-            )}
-          </>
-        )}
-      />
-      {accountDialog}
-      {dialog === "share" && session.info && account && (
-        <ShareDialog
-          shared="project"
-          server={server}
-          project={session.info}
-          me={account}
-          onLeft={() => void left()}
-          openPlans={() =>
-            void invoke<string>("account_server").then((url) =>
-              openUrl(`${url}/account#plan`),
-            )
-          }
-          onClose={() => {
-            setDialog(null);
-            void session.goLive();
-          }}
+              {(!session.info || session.info.role === "owner") && (
+                <button type="button" className={HEADER_BUTTON} onClick={publish}>
+                  <Send className="size-3.5" aria-hidden />
+                  {t("Publish")}
+                </button>
+              )}
+              {ask}
+              {signedIn ? (
+                <AccountMenu
+                  account={account}
+                  loadUsage={loadUsage}
+                  linked={Boolean(session.projectId)}
+                  onLink={link}
+                  onUnlink={unlink}
+                  onManage={() => openAccountPage("/account")}
+                  onUpgrade={openAccountPage}
+                  openLink={openExternal}
+                  onSignOut={signOut}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className={HEADER_BUTTON}
+                  onClick={() => setDialog({ ask: "sign-in" })}
+                >
+                  {t("Sign in")}
+                </button>
+              )}
+            </>
+          )}
         />
-      )}
-      {dialog === "publish" && session.projectId && (
-        <PublishDialog
-          server={server}
-          projectId={session.projectId}
-          prepare={async () => {
-            await session.sync?.run();
-            const state = session.sync?.state();
-            if (state && state.kind !== "synced") {
-              throw new ServerError(
-                0,
-                "not_synced",
-                t(
-                  "The project couldn't be synced, so the site would be out of date. Try again when you're online.",
-                ),
-              );
+        {accountDialog}
+        {dialog === "share" && session.info && account && (
+          <ShareDialog
+            shared="project"
+            server={server}
+            project={session.info}
+            me={account}
+            onLeft={() => void left()}
+            openPlans={() =>
+              void invoke<string>("account_server").then((url) =>
+                openUrl(`${url}/account#plan`),
+              )
             }
-          }}
-          openUrl={openUrl}
-          openAccount={() =>
-            void invoke<string>("account_server").then((url) =>
-              openUrl(`${url}/account`),
-            )
-          }
-          openPlans={() =>
-            void invoke<string>("account_server").then((url) =>
-              openUrl(`${url}/account#plan`),
-            )
-          }
-          saveFile={desktopSaveFile}
-          onClose={() => setDialog(null)}
-        />
-      )}
+            onClose={() => {
+              setDialog(null);
+              void session.goLive();
+            }}
+          />
+        )}
+        {dialog === "publish" && session.projectId && (
+          <PublishDialog
+            server={server}
+            projectId={session.projectId}
+            prepare={async () => {
+              await session.sync?.run();
+              const state = session.sync?.state();
+              if (state && state.kind !== "synced") {
+                throw new ServerError(
+                  0,
+                  "not_synced",
+                  t(
+                    "The project couldn't be synced, so the site would be out of date. Try again when you're online.",
+                  ),
+                );
+              }
+            }}
+            openUrl={openUrl}
+            openAccount={() =>
+              void invoke<string>("account_server").then((url) =>
+                openUrl(`${url}/account`),
+              )
+            }
+            openPlans={() =>
+              void invoke<string>("account_server").then((url) =>
+                openUrl(`${url}/account#plan`),
+              )
+            }
+            saveFile={desktopSaveFile}
+            onClose={() => setDialog(null)}
+          />
+        )}
+      </SupportProvider>
     </UpgradeProvider>
   );
 }
