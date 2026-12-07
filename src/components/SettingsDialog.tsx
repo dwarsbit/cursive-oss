@@ -693,6 +693,7 @@ export function SettingsDialog({
   section: start = "general",
   theme,
   accountCard,
+  sync,
   memory,
   projectName,
   onPlans,
@@ -706,6 +707,8 @@ export function SettingsDialog({
   theme: Theme;
   /** The Account section's content: the account's card, or signing in. None in the demo. */
   accountCard?: ReactNode;
+  /** Whether the projects on this computer sync with the account: the desktop app's, signed in. */
+  sync?: { on: boolean; set: (on: boolean) => void };
   /** The assistant's memory here, with an account. */
   memory?: MemoryHere;
   /** The open project's name, for its memory setting. */
@@ -876,7 +879,9 @@ export function SettingsDialog({
       hidden: !accountCard,
       label: t("Account"),
       icon: <UserRound />,
-      intro: t("Your Scholarkit account: your plan and how much of it you've used."),
+      intro: t(
+        "Your Scholarkit account: your plan, what you've used, and what Cursive keeps in it.",
+      ),
       cards: [
         {
           title: t("Scholarkit account"),
@@ -891,6 +896,27 @@ export function SettingsDialog({
             },
           ],
           content: accountCard,
+        },
+        {
+          title: t("Sync"),
+          hidden: !sync,
+          rows: [
+            {
+              id: "sync",
+              label: t("Sync projects with your account"),
+              description: t(
+                "Each project you open on this computer is kept in your account too, so you can open it in the browser or on another computer, and share or publish it.",
+              ),
+              keywords: t("sync account browser cloud upload folder share publish"),
+              control: sync ? (
+                <Switch
+                  checked={sync.on}
+                  onChange={sync.set}
+                  label={t("Sync projects with your account")}
+                />
+              ) : null,
+            },
+          ],
         },
       ],
     },

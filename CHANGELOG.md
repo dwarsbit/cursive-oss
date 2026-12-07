@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 (unreleased)
+
+- **Sync** is now one switch for all your projects, under **Settings**, **Account**, **Sync**, instead of a choice for each project. It's on once you're signed in: each project you open is kept in your account too, so it's in the browser and on your other computers. Turn it off and your projects stay only on this computer. Sharing, publishing and **Open from your account** ask to turn it on when it's off.
+
 ## 0.12.0 (2026-12-07)
 
 - **Contact support**: ask a question, report a problem or share an idea from inside Cursive. Click the question mark next to **Settings**, or the account menu, and choose **Contact support…**. The message says which version and system you use unless you turn that off, and we reply by email, usually within two working days. You don't need to be signed in. The question mark also opens **Cursive on scholarkit.app**.

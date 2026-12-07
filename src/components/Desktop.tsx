@@ -29,6 +29,7 @@ import {
 import { contactSupportSignedOut } from "@scholarkit/editor/lib/account";
 import { hasWindowButtons, openExternal } from "@scholarkit/editor/lib/platform";
 import { forgetFolder, loadFolder, saveFolder } from "@/lib/prefs";
+import { useSyncSetting } from "@scholarkit/editor/lib/sync-setting";
 import { folderMemoryId, memoryAt } from "@scholarkit/editor/lib/memory";
 import { updater } from "@/lib/updates";
 import type { ProjectStore } from "@/lib/project";
@@ -114,6 +115,23 @@ interface Session {
 
 let sessions = 0;
 
+/** Folders whose project is being made, so two opens at once make one. */
+const linking = new Map<string, Promise<Link>>();
+
+/** Gives the folder its project in the account, made now, and keeps the link with the app. */
+function linkFolder(dir: string): Promise<Link> {
+  const pending = linking.get(dir);
+  if (pending) return pending;
+  const work = (async () => {
+    const project = await server.createProject(folderName(dir), "linked");
+    const link = { projectId: project.id, state: "" };
+    await invoke("link_save", { dir, projectId: link.projectId, state: link.state });
+    return link;
+  })().finally(() => linking.delete(dir));
+  linking.set(dir, work);
+  return work;
+}
+
 /** How often a window that comes back asks again whether the project became shared. */
 const ASK_SHARED_EVERY = 30_000;
 
@@ -121,7 +139,15 @@ const ASK_SHARED_EVERY = 30_000;
 const syncAddress = async () =>
   `${(await invoke<string>("account_server")).replace(/^http/, "ws")}/api/sync`;
 
-async function openSession(dir: string, signedIn: boolean): Promise<Session> {
+/**
+ * Opens a folder as the project. With sync on (Settings, Account), a folder without its project
+ * in the account gets one, signed in; with sync off, no folder syncs, and links stay for later.
+ */
+async function openSession(
+  dir: string,
+  signedIn: boolean,
+  syncOn: boolean,
+): Promise<Session> {
   const store = desktopStore(dir);
   const session: Session = {
     id: ++sessions,
@@ -135,7 +161,10 @@ async function openSession(dir: string, signedIn: boolean): Promise<Session> {
     goLive: () => Promise.resolve(),
     close: () => void store.flush().catch(() => {}),
   };
-  const link = await invoke<Link | null>("link_load", { dir }).catch(() => null);
+  if (!syncOn) return session;
+  let link = await invoke<Link | null>("link_load", { dir }).catch(() => null);
+  // Offline, the folder opens on its own; the next open tries again.
+  if (!link && signedIn) link = await linkFolder(dir).catch(() => null);
   if (!link) return session;
   session.projectId = link.projectId;
   if (!signedIn) return session;
@@ -293,6 +322,8 @@ export function Desktop() {
   const [session, setSession] = useState<Session | null>(null);
   // Counts the changes to the folder's link: each one opens the folder anew.
   const [linked, setLinked] = useState(0);
+  const [syncOn, setSyncOn] = useSyncSetting("cursive");
+  const sync = signedIn ? { on: syncOn, set: setSyncOn } : undefined;
   const [syncState, setSyncState] = useState<SyncState | null>(null);
   // Whether the open project is connected live, with others to see.
   const [live, setLive] = useState(false);
@@ -369,7 +400,7 @@ export function Desktop() {
     if (!folder || signedIn === null) return;
     let current = true;
     let opened: Session | null = null;
-    void openSession(folder, signedIn).then((next) => {
+    void openSession(folder, signedIn, syncOn).then((next) => {
       if (!current) {
         next.close();
         return;
@@ -392,7 +423,7 @@ export function Desktop() {
       current = false;
       opened?.close();
     };
-  }, [folder, signedIn, linked]);
+  }, [folder, signedIn, linked, syncOn]);
 
   // Pages still waiting to be written are written before the window
   // closes, and a window that comes back syncs, and connects live when
@@ -478,14 +509,9 @@ export function Desktop() {
     setSignedIn(false);
   };
 
-  const link = async () => {
-    if (!folder) return;
+  const turnOnSync = async () => {
     await session?.store.flush();
-    const project = await server.createProject(folderName(folder), "linked");
-    await invoke("link_save", { dir: folder, projectId: project.id, state: "" }).catch(
-      fail,
-    );
-    setLinked((n) => n + 1);
+    setSyncOn(true);
   };
 
   const unlink = async () => {
@@ -500,6 +526,8 @@ export function Desktop() {
       unique: true,
     }).catch(fail);
     await invoke("link_save", { dir, projectId: project.id, state: "" }).catch(fail);
+    // A project opened from the account is one to sync.
+    setSyncOn(true);
     await openProject(dir);
     setLinked((n) => n + 1);
     setDialog(null);
@@ -514,7 +542,7 @@ export function Desktop() {
     } else if (!session?.sync || !session.projectId) {
       setDialog({
         ask: "sync",
-        note: t("To publish this project, sync it to your account first."),
+        note: t("To publish this project, turn on syncing first."),
       });
     } else setDialog("publish");
   };
@@ -528,7 +556,7 @@ export function Desktop() {
     } else if (!session?.projectId || !session.info) {
       setDialog({
         ask: "sync",
-        note: t("To share this project, sync it to your account first."),
+        note: t("To share this project, turn on syncing first."),
       });
     } else setDialog("share");
   };
@@ -578,14 +606,15 @@ export function Desktop() {
       onSignIn={async (create) => {
         await signIn(create);
         // Signed in, and nothing left to ask: the project syncs already.
-        if (dialog.ask === "sign-in" || (dialog.ask === "sync" && session?.projectId)) {
+        if (dialog.ask === "sign-in" || (dialog.ask === "sync" && syncOn)) {
           setDialog(null);
         }
       }}
       onCancelSignIn={() => void invoke("account_cancel_sign_in")}
       onLink={async () => {
-        await link();
-        setDialog(null);
+        await turnOnSync();
+        // On the start screen, it was asked to open a project from the account.
+        setDialog(folder ? null : { ask: "projects" });
       }}
       listProjects={() => server.projects()}
       onOpenProject={openFromAccount}
@@ -598,12 +627,24 @@ export function Desktop() {
       <>
         <ProjectPicker
           onOpen={openProject}
-          onOpenFromAccount={() => setDialog({ ask: "projects" })}
+          onOpenFromAccount={() =>
+            setDialog(
+              signedIn && !syncOn
+                ? {
+                    ask: "sync",
+                    note: t(
+                      "To open projects from your account, turn on syncing first.",
+                    ),
+                  }
+                : { ask: "projects" },
+            )
+          }
           account={
             signedIn ? (
               <AccountMenu
                 account={account}
                 loadUsage={loadUsage}
+                sync={sync}
                 onManage={() => openAccountPage("/account")}
                 onUpgrade={openAccountPage}
                 openLink={openExternal}
@@ -659,6 +700,7 @@ export function Desktop() {
           status={status}
           presence={live ? presence : undefined}
           assistant={assistant}
+          sync={sync}
           accountSettings={
             signedIn === null ? undefined : (
               <AccountMenu
@@ -667,9 +709,7 @@ export function Desktop() {
                 onSignIn={() => setDialog({ ask: "sign-in" })}
                 account={account}
                 loadUsage={loadUsage}
-                linked={Boolean(session.projectId)}
-                onLink={link}
-                onUnlink={unlink}
+                sync={sync}
                 onManage={() => openAccountPage("/account")}
                 onUpgrade={openAccountPage}
                 openLink={openExternal}
@@ -694,9 +734,7 @@ export function Desktop() {
                 <AccountMenu
                   account={account}
                   loadUsage={loadUsage}
-                  linked={Boolean(session.projectId)}
-                  onLink={link}
-                  onUnlink={unlink}
+                  sync={sync}
                   onManage={() => openAccountPage("/account")}
                   onUpgrade={openAccountPage}
                   openLink={openExternal}

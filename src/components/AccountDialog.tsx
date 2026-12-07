@@ -73,7 +73,7 @@ export function AccountDialog({
     ? t("Sign in to Scholarkit")
     : ask === "projects"
       ? t("Open from your account")
-      : t("Sync this project");
+      : t("Turn on syncing");
 
   return (
     <Dialog title={title} onClose={onClose}>
@@ -156,7 +156,7 @@ export function AccountDialog({
         <>
           <p className="mt-1.5 text-[13px] text-muted-foreground">
             {t(
-              "A synced project is in your account too: you can open it on another computer or in a browser, and publish it as a site.",
+              "With syncing on, each project you open is kept in your account too: you can open it on another computer or in a browser, share it and publish it as a site. You can turn it off under Settings, Account.",
             )}
           </p>
           <div className="mt-4 flex justify-end gap-2">
@@ -169,7 +169,7 @@ export function AccountDialog({
               disabled={busy !== null}
               onClick={() => void run("work", onLink)}
             >
-              {t("Sync to your account")}
+              {t("Turn on syncing")}
             </button>
           </div>
         </>

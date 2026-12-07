@@ -1,4 +1,4 @@
-import { RefreshCw, RefreshCwOff } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import {
   AccountCard,
   AccountMenu as Menu,
@@ -11,8 +11,8 @@ import { t } from "@scholarkit/i18n";
 
 /**
  * The signed-in account at the end of the header, the same menu as in Binder, Polemic and on
- * the Scholarkit home page: who is signed in, the plan with its usage, whether the open project
- * syncs (in the desktop app), Upgrade, the account page and Sign out.
+ * the Scholarkit home page: who is signed in, the plan with its usage, whether projects
+ * sync (in the desktop app), Upgrade, the account page and Sign out.
  */
 export function AccountMenu({
   account,
@@ -20,9 +20,7 @@ export function AccountMenu({
   onSignIn,
   place = "header",
   loadUsage,
-  linked,
-  onLink,
-  onUnlink,
+  sync,
   onManage,
   onUpgrade,
   openLink,
@@ -38,10 +36,8 @@ export function AccountMenu({
   onSignIn?: () => void;
   /** GET /api/usage, each time the menu opens. */
   loadUsage?: () => Promise<Usage | null>;
-  /** Whether the open project syncs with the account; undefined in the browser, where it always does. */
-  linked?: boolean;
-  onLink?: () => Promise<void>;
-  onUnlink?: () => Promise<void>;
+  /** The switch that syncs the projects on this computer with the account; undefined in the browser, where they always are. */
+  sync?: { on: boolean; set: (on: boolean) => void };
   onManage: () => void;
   /** Opens the account page at this path: the plan, with what the upgrade dialog picked. */
   onUpgrade?: (path: string) => void;
@@ -56,32 +52,24 @@ export function AccountMenu({
     return null;
   }
 
-  const syncs = linked !== undefined && onLink && onUnlink;
-  const actions: MenuAction[] = !syncs
-    ? []
-    : linked
+  const actions: MenuAction[] =
+    sync && !sync.on
       ? [
           {
-            label: t("Stop syncing this project"),
-            icon: <RefreshCwOff aria-hidden />,
-            run: onUnlink,
+            label: t("Turn on syncing"),
+            icon: <RefreshCw aria-hidden />,
+            run: async () => sync.set(true),
           },
         ]
-      : [
-          {
-            label: t("Sync this project to your account"),
-            icon: <RefreshCw aria-hidden />,
-            run: onLink,
-          },
-        ];
+      : [];
   const card = {
     account: account && { ...account, photo: account.image },
     plan: account?.plan,
     loadUsage,
-    note: syncs
-      ? linked
-        ? t("This project syncs with your account.")
-        : t("This project is only on this computer.")
+    note: sync
+      ? sync.on
+        ? t("Your projects sync with your account, so they're in the browser too.")
+        : t("Syncing is off. Your projects are only on this computer.")
       : undefined,
     actions,
     onManage,

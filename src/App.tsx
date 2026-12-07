@@ -278,6 +278,7 @@ export default function App({
   onRenameProject,
   actions,
   accountSettings,
+  sync,
   status,
   presence,
   assistant,
@@ -300,6 +301,8 @@ export default function App({
   actions?: React.ReactNode | ((ask: React.ReactNode) => React.ReactNode);
   /** The Account section of the settings: the account's card, or signing in. */
   accountSettings?: React.ReactNode;
+  /** The switch that syncs the projects on this computer with the account: the desktop app's, signed in. */
+  sync?: { on: boolean; set: (on: boolean) => void };
   status?: Status;
   /** Who else has the project open, where the project lives in the account. */
   presence?: ProjectPresence;
@@ -1876,6 +1879,7 @@ export default function App({
       {settings !== null && (
         <SettingsDialog
           accountCard={accountSettings}
+          sync={sync}
           account={signedIn}
           memory={assistant?.memory}
           projectName={project.name}
