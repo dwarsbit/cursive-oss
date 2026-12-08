@@ -46,7 +46,10 @@ import { clampWidth, Sidebar, type DropPlace } from "@/components/Sidebar";
 import { Dialog, HEADER_BUTTON } from "@scholarkit/editor/components/Dialog";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { Backlinks } from "@scholarkit/editor/components/PageLinks";
-import { FindBar, SearchDialog } from "@/components/Search";
+import { FindBar } from "@/components/Search";
+import { SearchDialog } from "@scholarkit/editor/components/SearchDialog";
+import { MemorySearch } from "@scholarkit/editor/lib/memory-search";
+import { pageEntries } from "@scholarkit/editor/lib/page-entries";
 import { HistoryDialog } from "@/components/HistoryDialog";
 import { PageMap } from "@/components/PageMap";
 import { ProjectMap } from "@/components/ProjectMap";
@@ -349,6 +352,21 @@ export default function App({
     null,
   );
   const [searching, setSearching] = useState<string | null>(null);
+  // Search: the pages in an index kept in memory, kept up to date while the search is open.
+  const searchEngine = useMemo(() => new MemorySearch(), []);
+  const [searchVersion, setSearchVersion] = useState(0);
+  const searchOpen = searching !== null;
+  const pagesToSearch = searchOpen ? project?.pages : undefined;
+  useEffect(() => {
+    if (!pagesToSearch) return;
+    let current = true;
+    void searchEngine.set(pageEntries(pagesToSearch)).then(() => {
+      if (current) setSearchVersion((version) => version + 1);
+    });
+    return () => {
+      current = false;
+    };
+  }, [searchEngine, pagesToSearch]);
   const [showHistory, setShowHistory] = useState(false);
   const [mapOpen, setMapOpen] = useState(loadMapOpen);
   // The map of the whole project shows instead of the page.
@@ -1902,12 +1920,17 @@ export default function App({
       )}
       {searching !== null && (
         <SearchDialog
-          pages={project.pages}
+          engine={searchEngine}
+          version={searchVersion}
           initial={searching}
+          label={t("Search the project")}
+          placeholder={t("Pilot study")}
+          hint={t("Search the titles and text of every page. Words in any order.")}
+          none={(query) => t("No pages match “{query}”", { query })}
           onClose={() => setSearching(null)}
-          onOpen={(path, query) => {
+          onOpen={(group, _hit, query) => {
             setSearching(null);
-            if (path !== active) open(path);
+            if (group.item !== active) open(group.item);
             // The page opens first, then the find bar marks the query in it.
             requestAnimationFrame(() => openFind(query));
           }}

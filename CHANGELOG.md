@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.13.1 (unreleased)
+## 0.14.0 (unreleased)
 
+- **Search** finds words in any order, forgives a typo and finds other forms of a word, such as _students_ for _student_. Results come one per page, with the passages that match. Put words in “quotes” for a phrase, and type -word to leave a word out.
 - The desktop app reads only the BibTeX files you add under **Settings**, **Sources**, **BibTeX files**, and no longer follows a link from one of them to another file. A file you added before this version says it can't be read: click the arrows next to it and choose the file again, once.
 - An invite to a shared project now works only for the email address it was sent to. Signed in with another account, the invite page says whose invite it is and lets you switch accounts, so a link forwarded by mistake opens nothing.
 
