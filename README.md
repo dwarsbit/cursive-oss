@@ -303,6 +303,12 @@ pnpm build:web    # the browser app, into dist-web
 - `docker/web`: the image of the browser build, which Scholarkit's
   **Cursive web image** workflow pushes to
   `ghcr.io/dwarsbit/scholarkit-cursive-web`
+- `src-tauri/tauri.conf.json`: the desktop app's content security policy.
+  Scripts come only from the app itself. Images may come from any `https:`
+  address, because a page can show an image by its web address, as Markdown
+  does; fetching them through the app instead is a change we may make later.
+  Styles allow `'unsafe-inline'`, because the editor and its menus set styles
+  on elements, which a nonce can't cover.
 - [Releasing](docs/releasing.md): how a version is built and published
 - [Content style](CONTENT.md): the rules for all public text, from the
   Polemic design system. Change them there first.
