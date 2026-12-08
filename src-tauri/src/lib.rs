@@ -9,6 +9,7 @@ mod link;
 mod pdf;
 mod project;
 mod projects;
+mod search;
 mod zotero;
 
 /// Opens the system's print window for the app's window. An export
@@ -26,6 +27,7 @@ pub fn run() {
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .manage(std::sync::Arc::new(search_index::Indexes::default()))
         .manage(export::LastExport::default())
         .manage(assistant::Requests::default())
         .setup(|app| {
@@ -33,6 +35,9 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            search::search_index_hashes,
+            search::search_index_update,
+            search::search_index_query,
             crash::take_last_crash,
             project::project_load,
             project::project_write_page,

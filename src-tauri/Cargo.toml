@@ -29,6 +29,8 @@ url = "2"
 base64 = "0.22"
 getrandom = "0.3"
 sha2 = "0.10"
+# The search index, a workspace package. The mirror points this path at its own copy.
+search-index = { package = "scholarkit-search-index", path = "../packages/search-index" }
 percent-encoding = "2"
 tokio = { version = "1", features = ["sync", "time", "macros"] }
 

@@ -281,6 +281,7 @@ pub fn projects_trash(app: tauri::AppHandle, dir: String) -> Result<(), String> 
     }
     if Path::new(&dir).exists() {
         let _ = crate::link::remove(&crate::link::links_dir(&app)?, &dir);
+        let _ = crate::search::forget(&app, &dir);
         trash::delete(&dir).map_err(|e| format!("can't move the project to the trash: {e}"))?;
     }
     recent.retain(|entry| entry.path != dir);

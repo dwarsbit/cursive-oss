@@ -99,6 +99,16 @@ export function desktopStore(
     place: "disk",
     flush,
     history,
+    searchIndex: {
+      hashes: () => invoke<Record<string, string>>("search_index_hashes", { dir }),
+      update: (entries, removed) =>
+        invoke<void>("search_index_update", { dir, entries, removed }),
+      query: (query) =>
+        invoke<Array<{ id: string; score: number }>>("search_index_query", {
+          dir,
+          query,
+        }),
+    },
     // The folder as a sync run uses it: in line with the app's own changes.
     folder: {
       read: async () => {

@@ -12,6 +12,7 @@ import {
   pageOrder,
   type Project,
 } from "@scholarkit/editor/lib/paths";
+import type { SearchIndexBackend } from "@scholarkit/search/indexed";
 
 export * from "@scholarkit/editor/lib/paths";
 export { applyChanges } from "@scholarkit/editor/lib/project-doc";
@@ -30,6 +31,8 @@ export interface ProjectStore {
    */
   subscribe?(listener: (changes: PageChange[]) => void): () => void;
   load(): Promise<Project>;
+  /** The project's search index on this computer. Without it, search runs in memory. */
+  searchIndex?: SearchIndexBackend;
   writePage(path: string, source: string): Promise<void>;
   createFolder(path: string): Promise<void>;
   /** Moves a page, or a folder with everything in it. */

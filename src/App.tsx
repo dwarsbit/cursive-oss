@@ -48,7 +48,8 @@ import { SettingsDialog } from "@/components/SettingsDialog";
 import { Backlinks } from "@scholarkit/editor/components/PageLinks";
 import { FindBar } from "@/components/Search";
 import { SearchDialog } from "@scholarkit/editor/components/SearchDialog";
-import { MemorySearch } from "@scholarkit/editor/lib/memory-search";
+import { IndexSearch } from "@scholarkit/search/indexed";
+import { MemorySearch } from "@scholarkit/search/memory";
 import { pageEntries } from "@scholarkit/editor/lib/page-entries";
 import { HistoryDialog } from "@/components/HistoryDialog";
 import { PageMap } from "@/components/PageMap";
@@ -352,8 +353,12 @@ export default function App({
     null,
   );
   const [searching, setSearching] = useState<string | null>(null);
-  // Search: the pages in an index kept in memory, kept up to date while the search is open.
-  const searchEngine = useMemo(() => new MemorySearch(), []);
+  // Search: the pages in the index on disk in the desktop app, in memory in the
+  // browser, kept up to date while the search is open.
+  const searchEngine = useMemo(
+    () => (store.searchIndex ? new IndexSearch(store.searchIndex) : new MemorySearch()),
+    [store],
+  );
   const [searchVersion, setSearchVersion] = useState(0);
   const searchOpen = searching !== null;
   const pagesToSearch = searchOpen ? project?.pages : undefined;
