@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.14.0 (unreleased)
+## 0.14.0 (2026-12-08)
 
 - **Search** finds words in any order, forgives a typo and finds other forms of a word, such as _students_ for _student_. Results come one per page, with the passages that match. Put words in “quotes” for a phrase, and type -word to leave a word out.
 - In the desktop app, search keeps its index on your computer, so a large project is ready to search as soon as you open it. It also finds word forms in 17 languages, such as _Studenten_ for _Student_.
