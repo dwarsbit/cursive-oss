@@ -913,6 +913,7 @@
   "Older than 10 years": "Ouder dan 10 jaar",
   "Last {count} years": "Laatste {count} jaar",
   "Results": "Resultaten",
+  "Same meaning": "Zelfde betekenis",
   "{count} places": {
     "one": "{count} plek",
     "other": "{count} plekken"
@@ -921,6 +922,7 @@
     "one": "nog {count} plek",
     "other": "nog {count} plekken"
   },
+  "Getting ready to search by meaning. The first time takes a few minutes.": "Bezig met klaarmaken voor zoeken op betekenis. De eerste keer duurt dat een paar minuten.",
   "↑↓ to choose, ↵ to open": "↑↓ om te kiezen, ↵ om te openen",
   "“Quotes” for a phrase, -word to leave out": "“Aanhalingstekens” voor een zinsdeel, -woord om weg te laten",
   "Paste or type a link": "Plak of typ een link",

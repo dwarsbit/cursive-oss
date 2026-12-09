@@ -913,6 +913,7 @@
   "Older than 10 years": "Älter als 10 Jahre",
   "Last {count} years": "Letzte {count} Jahre",
   "Results": "Ergebnisse",
+  "Same meaning": "Gleiche Bedeutung",
   "{count} places": {
     "one": "{count} Stelle",
     "other": "{count} Stellen"
@@ -921,6 +922,7 @@
     "one": "{count} weitere Stelle",
     "other": "{count} weitere Stellen"
   },
+  "Getting ready to search by meaning. The first time takes a few minutes.": "Die Suche nach Bedeutung wird vorbereitet. Beim ersten Mal dauert das ein paar Minuten.",
   "↑↓ to choose, ↵ to open": "↑↓ zum Wählen, ↵ zum Öffnen",
   "“Quotes” for a phrase, -word to leave out": "„Anführungszeichen“ für eine Wortgruppe, -Wort zum Auslassen",
   "Paste or type a link": "Link einfügen oder tippen",

@@ -913,6 +913,7 @@
   "Older than 10 years": "Older than 10 years",
   "Last {count} years": "Last {count} years",
   "Results": "Results",
+  "Same meaning": "Same meaning",
   "{count} places": {
     "one": "{count} place",
     "other": "{count} places"
@@ -921,6 +922,7 @@
     "one": "{count} more place",
     "other": "{count} more places"
   },
+  "Getting ready to search by meaning. The first time takes a few minutes.": "Getting ready to search by meaning. The first time takes a few minutes.",
   "↑↓ to choose, ↵ to open": "↑↓ to choose, ↵ to open",
   "“Quotes” for a phrase, -word to leave out": "“Quotes” for a phrase, -word to leave out",
   "Paste or type a link": "Paste or type a link",

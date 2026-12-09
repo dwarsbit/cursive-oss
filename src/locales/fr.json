@@ -945,6 +945,7 @@
   "Older than 10 years": "Plus de 10 ans",
   "Last {count} years": "{count} dernières années",
   "Results": "Résultats",
+  "Same meaning": "Même sens",
   "{count} places": {
     "one": "{count} endroit",
     "many": "{count} endroits",
@@ -955,6 +956,7 @@
     "many": "{count} autres endroits",
     "other": "{count} autres endroits"
   },
+  "Getting ready to search by meaning. The first time takes a few minutes.": "Préparation de la recherche par le sens. La première fois, cela prend quelques minutes.",
   "↑↓ to choose, ↵ to open": "↑↓ pour choisir, ↵ pour ouvrir",
   "“Quotes” for a phrase, -word to leave out": "« Guillemets » pour une expression, -mot pour l’exclure",
   "Paste or type a link": "Collez ou tapez un lien",
