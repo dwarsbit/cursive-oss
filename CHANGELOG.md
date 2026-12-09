@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.0 (unreleased)
+## 0.16.0 (2026-12-09)
 
 - **Profile photos**: the people in a shared project show with their photo in the header and in **Share**, once they add one on their account page. Your sites page shows yours too. **Settings**, **Account** has a link to add or change it.
 
