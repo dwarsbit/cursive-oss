@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.15.0 (unreleased)
+## 0.15.0 (2026-12-09)
 
 - **Settings** show less text. Each setting's explanation is behind the info icon next to its name: point at it or click it to read it. The lines under the section titles are gone. What you need to see stays in view, such as where your text goes.
 - **Dialogs** show less text and close the same way: every dialog has an X in its corner, and a dialog with an action ends in **Cancel** and that action. **Share** is the invite row and the people, and **Export…** in the header has Binder's icon; in its dialog, **Print…** sits next to **Download**.
