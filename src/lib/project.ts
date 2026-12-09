@@ -13,6 +13,7 @@ import {
   type Project,
 } from "@scholarkit/editor/lib/paths";
 import type { SearchIndexBackend } from "@scholarkit/search/indexed";
+import { isExtractPath } from "@scholarkit/search/extract";
 
 export * from "@scholarkit/editor/lib/paths";
 export { applyChanges } from "@scholarkit/editor/lib/project-doc";
@@ -98,6 +99,8 @@ export function buildTree(project: Project): TreeNode[] {
     .sort()
     .forEach(folder);
   for (const [path, source] of Object.entries(project.pages)) {
+    // The text read from a picture belongs to the picture: it isn't a page.
+    if (isExtractPath(path)) continue;
     folder(parentOf(path)).push({
       kind: "page",
       path,

@@ -50,6 +50,18 @@ describe("buildTree", () => {
     expect(outline(tree)).toEqual(["+ a", "  + b", "    - c"]);
   });
 
+  it("leaves out the text read from a picture", () => {
+    const tree = buildTree({
+      name: "",
+      folders: [],
+      pages: {
+        "a.md": "",
+        "Board.jpg.scholarkit-text.md": "---\nkind: scholarkit-text\n---\n",
+      },
+    });
+    expect(outline(tree)).toEqual(["- a"]);
+  });
+
   it("counts the pages in a folder at any depth", () => {
     const thesis = buildTree(project).find((node) => node.label === "Thesis")!;
     expect(countPages(thesis)).toBe(3);
