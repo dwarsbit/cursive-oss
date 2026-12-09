@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.1 (unreleased)
+
+- The desktop app comes with newer versions of the libraries that read JSON, web addresses and cookies, which fix known security issues in them.
+
 ## 0.14.0 (2026-12-08)
 
 - **Search** finds words in any order, forgives a typo and finds other forms of a word, such as _students_ for _student_. Results come one per page, with the passages that match. Put words in “quotes” for a phrase, and type -word to leave a word out.
