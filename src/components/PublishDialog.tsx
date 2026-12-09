@@ -241,9 +241,7 @@ export function PublishDialog({
   return (
     <Dialog title={t("Publish this project")} onClose={onClose}>
       <p className="mt-1.5 text-[13px] text-muted-foreground">
-        {t(
-          "Your pages become a site that anyone with the address can read. Publish again to bring the site up to date. Pages with a quiz or an assignment make it a tutorial: readers check their answers and track their progress.",
-        )}
+        {t("Anyone with the address can read the site.")}
       </p>
 
       {state && (
@@ -411,7 +409,7 @@ export function PublishDialog({
         )}
         <span className="flex-1" />
         <button type="button" className={BUTTON} onClick={onClose}>
-          {t("Close")}
+          {t("Cancel")}
         </button>
         <button
           type="button"

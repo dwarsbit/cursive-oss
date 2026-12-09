@@ -1,4 +1,4 @@
-import { History, PanelLeft, Play, Waypoints } from "lucide-react";
+import { History, PanelLeft, Play, Upload, Waypoints } from "lucide-react";
 import {
   useDeferredValue,
   useEffect,
@@ -1653,7 +1653,8 @@ export default function App({
               title={t("Export (Cmd/Ctrl + P)")}
               onClick={() => setExporting(true)}
             >
-              {t("Export")}
+              <Upload className="size-3.5" aria-hidden />
+              {t("Export…")}
             </button>
           )}
           <Faces

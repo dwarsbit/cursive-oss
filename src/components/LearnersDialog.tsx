@@ -251,12 +251,6 @@ export function LearnersDialog({
 
   return (
     <Dialog title={t("Learners")} onClose={onClose}>
-      <p className="mt-1.5 text-[13px] text-muted-foreground">
-        {t(
-          "Readers who signed in to your published tutorial. Readers who don’t sign in keep their progress in their own browser and are not listed.",
-        )}
-      </p>
-
       {data && data.learners.length === 0 && (
         <p className="mt-3 text-[13px]">{t("Nobody has signed in yet.")}</p>
       )}
@@ -325,12 +319,6 @@ export function LearnersDialog({
           {problem}
         </p>
       )}
-
-      <div className="mt-4 flex justify-end gap-2">
-        <button type="button" className={BUTTON} onClick={onClose}>
-          {t("Close")}
-        </button>
-      </div>
     </Dialog>
   );
 }

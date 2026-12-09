@@ -481,11 +481,14 @@ export function ExportDialog({
                       : target)}
             </p>
 
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-3 flex items-center justify-end gap-2">
+              <button type="button" className={QUIET_BUTTON} onClick={onClose}>
+                {t("Cancel")}
+              </button>
               {format === "pdf" && (
                 <button
                   type="button"
-                  className={QUIET_BUTTON}
+                  className={BUTTON}
                   disabled={busy}
                   title={t("Print on paper, or save from the print window")}
                   onClick={() => start("print")}
@@ -493,10 +496,6 @@ export function ExportDialog({
                   {t("Print…")}
                 </button>
               )}
-              <span className="flex-1" />
-              <button type="button" className={QUIET_BUTTON} onClick={onClose}>
-                {t("Cancel")}
-              </button>
               <button
                 type="submit"
                 className={PRIMARY_BUTTON}

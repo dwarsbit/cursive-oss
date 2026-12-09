@@ -12,11 +12,6 @@ export function TemplateDialog({
 }) {
   return (
     <Dialog title={t("All templates")} onClose={onClose}>
-      <p className="mt-1 text-xs text-muted-foreground">
-        {t(
-          "A template fills a new project with pages to write in. Change or delete any of them.",
-        )}
-      </p>
       <div className="-mx-1 mt-2 max-h-[60vh] overflow-y-auto px-1">
         {TEMPLATE_KINDS.map((kind) => (
           <section key={kind.id} aria-label={kind.label}>
