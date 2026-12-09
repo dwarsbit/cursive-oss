@@ -108,7 +108,7 @@ import {
   type ProjectStore,
   type TreeNode,
 } from "@/lib/project";
-import { dragWindow } from "@scholarkit/editor/lib/platform";
+import { dragWindow, shortcut } from "@scholarkit/editor/lib/platform";
 import {
   backlinks,
   linkIndex,
@@ -235,7 +235,7 @@ const pageName = (path: string) =>
 const SAVED: Record<ProjectStore["place"], string> = {
   disk: t("Saved"),
   browser: t("Saved in this browser"),
-  account: t("Saved to your account"),
+  account: t("Saved in your account"),
 };
 
 /** What the app says about saving and syncing, when it has more to say than "Saved". */
@@ -1594,7 +1594,7 @@ export default function App({
                   key={item.id}
                   type="button"
                   aria-pressed={mode === item.id}
-                  title={t("{hint} (Cmd/Ctrl + /)", { hint: item.hint })}
+                  title={`${item.hint} (${shortcut("Mod+/")})`}
                   onClick={() => switchMode(item.id)}
                   className={cn(
                     "h-6 rounded-[5px] px-2.5 text-xs font-medium",
@@ -1650,7 +1650,7 @@ export default function App({
             <button
               type="button"
               className={HEADER_BUTTON}
-              title={t("Export (Cmd/Ctrl + P)")}
+              title={`${t("Export")} (${shortcut("Mod+P")})`}
               onClick={() => setExporting(true)}
             >
               <Upload className="size-3.5" aria-hidden />

@@ -170,7 +170,7 @@ function NewProject({ account }: { account: Account }) {
           autoFocus
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder={t("Project name")}
+          placeholder={t("Name, such as Lecture notes")}
           aria-label={t("Project name")}
           maxLength={120}
           className={START_INPUT}

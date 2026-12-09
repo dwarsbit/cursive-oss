@@ -117,9 +117,7 @@ export function PageMap({
 
       <div ref={box} className="page-map-canvas" style={{ height: HEIGHT }}>
         {alone ? (
-          <p className="page-map-empty">
-            {t("Nothing links here yet. Type [[ to link a page, or @ to cite a work.")}
-          </p>
+          <p className="page-map-empty">{t("Nothing links here yet")}</p>
         ) : (
           <svg
             width={width}

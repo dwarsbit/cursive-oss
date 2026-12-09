@@ -146,7 +146,7 @@ export function ProjectPicker({
             autoFocus
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder={t("Project name")}
+            placeholder={t("Name, such as Lecture notes")}
             aria-label={t("Project name")}
             maxLength={120}
             className={START_INPUT}
@@ -199,7 +199,7 @@ export function ProjectPicker({
             </p>
           ) : recent.length === 0 ? (
             <p className="px-1.5 py-1.5 text-sm text-muted-foreground">
-              {t("No projects yet. Create one above or open a folder.")}
+              {t("No projects yet")}
             </p>
           ) : (
             <ul className="-mx-1 space-y-0.5">

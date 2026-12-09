@@ -1,3 +1,4 @@
+import { EmptyState } from "@scholarkit/editor/components/EmptyState";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Database,
@@ -10,6 +11,7 @@ import {
   Plus,
   Quote,
   Search,
+  Waypoints,
 } from "lucide-react";
 import { t, tn } from "@scholarkit/i18n";
 import { cn } from "@scholarkit/editor/lib/cn";
@@ -614,9 +616,13 @@ export function ProjectMap({
         }}
       >
         {drawn.dots.length === 0 ? (
-          <p className="project-map-empty">
-            {t("Nothing to show yet. Type [[ to link a page, or @ to cite a work.")}
-          </p>
+          <div className="flex h-full">
+            <EmptyState
+              icon={<Waypoints aria-hidden />}
+              title={t("No links yet")}
+              help={t("Type [[ to link a page, or @ to cite a work.")}
+            />
+          </div>
         ) : (
           <svg
             ref={svg}

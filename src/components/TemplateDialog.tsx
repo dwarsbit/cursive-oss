@@ -15,7 +15,7 @@ export function TemplateDialog({
       <div className="-mx-1 mt-2 max-h-[60vh] overflow-y-auto px-1">
         {TEMPLATE_KINDS.map((kind) => (
           <section key={kind.id} aria-label={kind.label}>
-            <h3 className="mt-3 mb-1 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
+            <h3 className="mt-3 mb-1 text-2xs font-semibold text-muted-foreground">
               {kind.label}
             </h3>
             <ul className="space-y-0.5">

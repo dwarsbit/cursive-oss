@@ -13,9 +13,9 @@ import {
   Settings,
 } from "lucide-react";
 import { createContext, useContext, useRef, useState } from "react";
-import { HelpMenu } from "@scholarkit/account-menu";
+import { HelpButton } from "@scholarkit/editor/components/HelpButton";
 import { cn } from "@scholarkit/editor/lib/cn";
-import { dragWindow } from "@scholarkit/editor/lib/platform";
+import { dragWindow, shortcut } from "@scholarkit/editor/lib/platform";
 import { scrollNearEdge, startPointerDrag } from "@scholarkit/editor/lib/pointer-drag";
 import { countPages, parentOf, type TreeNode } from "@/lib/project";
 import { entriesFolder } from "@scholarkit/editor/lib/database";
@@ -686,7 +686,7 @@ export function Sidebar(props: SidebarProps) {
         {props.onSearch && (
           <button
             type="button"
-            title={t("Search the project (Cmd/Ctrl + Shift + F)")}
+            title={`${t("Search the project")} (${shortcut("Mod+Shift+F")})`}
             onClick={props.onSearch}
             className="mr-auto inline-flex h-6 items-center gap-1.5 rounded-md px-1.5 hover:bg-accent hover:text-foreground"
           >
@@ -759,7 +759,7 @@ export function Sidebar(props: SidebarProps) {
         <TreeContext.Provider value={{ drag, press, openMenu }}>
           {props.tree.length === 0 ? (
             <p className="px-2 py-1 text-xs text-muted-foreground">
-              {t("Nothing here yet.")}
+              {t("Nothing here yet")}
             </p>
           ) : (
             <Rows {...props} nodes={props.tree} depth={0} />
@@ -775,11 +775,18 @@ export function Sidebar(props: SidebarProps) {
           <Settings className="size-3.5 flex-none text-muted-foreground" aria-hidden />
           <span className="min-w-0 flex-1 truncate">{t("Settings")}</span>
         </button>
-        <HelpMenu
+        <HelpButton
           guide={{
             label: t("Cursive on scholarkit.app"),
             url: "https://scholarkit.app/cursive",
           }}
+          shortcuts={[
+            ["Mod+F", t("Find in the page")],
+            ["Mod+Shift+F", t("Search the project")],
+            ["Mod+/", t("Switch between blocks and Markdown")],
+            ["Mod+P", t("Export")],
+            ["Mod+J", t("Ask the assistant")],
+          ]}
         />
       </div>
       {props.onResize && (
