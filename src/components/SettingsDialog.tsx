@@ -1,6 +1,5 @@
 import { languageCodes } from "@/lib/languages";
 import { Mark } from "./Mark";
-import { assistantIntro } from "./AssistantSettings";
 import { BinderSources } from "@scholarkit/editor/components/BinderSources";
 import { invoke } from "@tauri-apps/api/core";
 import {
@@ -183,14 +182,9 @@ function ZoteroSources() {
   const hasApp = sources.some((source) => source.kind === "app");
 
   return (
-    <div className="pt-2.5 pb-3">
-      <p className="text-xs text-muted-foreground">
-        {t(
-          "Type @ in a page to cite a work from these libraries. The page keeps its own copy of each work, so it reads without Zotero, and says when a work changed there.",
-        )}
-      </p>
+    <div className="pt-1.5 pb-3">
       {sources.length > 0 && (
-        <ul className="mt-2.5 divide-y border-y">
+        <ul className="divide-y border-b">
           {sources.map((source) => {
             const status: Status = source.enabled
               ? (statuses[source.id] ?? "checking")
@@ -611,21 +605,9 @@ function BibFiles() {
   };
 
   return (
-    <div className="pt-2.5 pb-3">
-      <p className="text-xs text-muted-foreground">
-        {t(
-          "Type @ in a page to cite a work from these files by its key, as LaTeX and Pandoc do.",
-        )}{" "}
-        {isDesktop
-          ? t(
-              "Each file is read again when you search, so an export that keeps itself up to date stays current.",
-            )
-          : t(
-              "This browser keeps a copy of each file. Replace it when the file changes.",
-            )}
-      </p>
+    <div className="pt-1.5 pb-3">
       {files.length > 0 && (
-        <ul className="mt-2.5 divide-y border-y">
+        <ul className="divide-y border-b">
           {files.map((file) => (
             <li key={file.id} className="flex items-center gap-2.5 py-2">
               <span className="grid size-7 flex-none place-items-center rounded-md bg-accent">
@@ -751,7 +733,6 @@ export function SettingsDialog({
       id: "general",
       label: t("General"),
       icon: <SlidersHorizontal />,
-      intro: t("The language of the interface, and what Cursive sends when it fails."),
       cards: [
         {
           title: t("Language"),
@@ -785,7 +766,6 @@ export function SettingsDialog({
       id: "appearance",
       label: t("Appearance"),
       icon: <Palette />,
-      intro: t("How Cursive looks on this device."),
       cards: [
         {
           title: t("Theme"),
@@ -809,7 +789,6 @@ export function SettingsDialog({
       id: "assistant",
       label: t("Assistant"),
       icon: <Sparkles />,
-      intro: assistantIntro(account),
       cards: [
         {
           title: t("Answers"),
@@ -860,12 +839,12 @@ export function SettingsDialog({
       id: "sources",
       label: t("Sources"),
       icon: <BookOpen />,
-      intro: t(
-        "Where citations come from: your binders, Zotero and BibTeX files. Type a DOI or an ISBN after @ to look a work up. Each page picks its citation style in its reference list.",
-      ),
       cards: [
         {
           title: t("Your binders"),
+          description: t(
+            "Type @ to cite a work from the binders in your Scholarkit account, and those shared with you. The page keeps its own copy of each work and says when it changed in Binder.",
+          ),
           rows: [
             {
               id: "binders",
@@ -878,6 +857,9 @@ export function SettingsDialog({
         },
         {
           title: t("Zotero"),
+          description: t(
+            "Type @ in a page to cite a work from these libraries. The page keeps its own copy of each work, so it reads without Zotero, and says when a work changed there.",
+          ),
           rows: [
             {
               id: "zotero",
@@ -890,6 +872,20 @@ export function SettingsDialog({
         },
         {
           title: t("BibTeX files"),
+          description: (
+            <>
+              {t(
+                "Type @ in a page to cite a work from these files by its key, as LaTeX and Pandoc do.",
+              )}{" "}
+              {isDesktop
+                ? t(
+                    "Each file is read again when you search, so an export that keeps itself up to date stays current.",
+                  )
+                : t(
+                    "This browser keeps a copy of each file. Replace it when the file changes.",
+                  )}
+            </>
+          ),
           rows: [
             {
               id: "bibtex",
@@ -907,9 +903,6 @@ export function SettingsDialog({
       hidden: !accountCard,
       label: t("Account"),
       icon: <UserRound />,
-      intro: t(
-        "Your Scholarkit account: your plan, what you've used, and what Cursive keeps in it.",
-      ),
       cards: [
         {
           title: t("Scholarkit account"),
@@ -953,7 +946,6 @@ export function SettingsDialog({
       hidden: !updater,
       label: t("Updates"),
       icon: <RefreshCw />,
-      intro: t("New versions of Cursive, and when it looks for them."),
       cards: [
         {
           title: t("Updates"),
