@@ -4,6 +4,7 @@
 
 - **Settings** show less text. Each setting's explanation is behind the info icon next to its name: point at it or click it to read it. The lines under the section titles are gone. What you need to see stays in view, such as where your text goes.
 - **Dialogs** show less text and close the same way: every dialog has an X in its corner, and a dialog with an action ends in **Cancel** and that action. **Share** is the invite row and the people, and **Export…** in the header has Binder's icon; in its dialog, **Print…** sits next to **Download**.
+- **Dates** in databases and assignments use our own date field, in the language of the interface ("Dec 9, 2026"). The status bar shows a page's path only for a project on this computer.
 - The desktop app comes with newer versions of the libraries that read JSON, web addresses and cookies, which fix known security issues in them.
 - The desktop app still finds a new version when our server can't be reached: it then looks at the releases on GitHub.
 - **Less text**: empty views show a short line, key hints show the keys of your own system (⌘P on a Mac, Ctrl+P elsewhere), and the help menu lists **Keyboard shortcuts**.

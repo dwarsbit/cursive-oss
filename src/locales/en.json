@@ -826,6 +826,8 @@
     "other": "{count} entries"
   },
   "{shown} of {total} entries": "{shown} of {total} entries",
+  "No date": "No date",
+  "Pick a day": "Pick a day",
   "Heading {level}": "Heading {level}",
   "Toggle": "Toggle",
   "Caption": "Caption",

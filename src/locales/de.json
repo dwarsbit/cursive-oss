@@ -826,6 +826,8 @@
     "other": "{count} Einträge"
   },
   "{shown} of {total} entries": "{shown} von {total} Einträgen",
+  "No date": "Kein Datum",
+  "Pick a day": "Tag wählen",
   "Heading {level}": "Überschrift {level}",
   "Toggle": "Aufklappbereich",
   "Caption": "Beschriftung",

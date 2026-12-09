@@ -857,6 +857,8 @@
     "other": "{count} entradas"
   },
   "{shown} of {total} entries": "{shown} de {total} entradas",
+  "No date": "Sin fecha",
+  "Pick a day": "Elegir un día",
   "Heading {level}": "Encabezado {level}",
   "Toggle": "Desplegable",
   "Caption": "Pie",

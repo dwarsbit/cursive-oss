@@ -1829,7 +1829,8 @@ export default function App({
                   : (live?.text ?? status?.text ?? SAVED[store.place])}
             </span>
           </span>
-          {active && !mapView && (
+          {/* The file's path helps where the project is a folder on this computer. */}
+          {active && !mapView && store.place === "disk" && (
             <span className="path truncate font-mono">{active}</span>
           )}
           <span className="flex-1" />

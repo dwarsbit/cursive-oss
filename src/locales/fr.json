@@ -857,6 +857,8 @@
     "other": "{count} entrées"
   },
   "{shown} of {total} entries": "{shown} sur {total} entrées",
+  "No date": "Aucune date",
+  "Pick a day": "Choisir un jour",
   "Heading {level}": "Titre {level}",
   "Toggle": "Bloc dépliable",
   "Caption": "Légende",

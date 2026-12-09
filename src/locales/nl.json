@@ -826,6 +826,8 @@
     "other": "{count} items"
   },
   "{shown} of {total} entries": "{shown} van {total} items",
+  "No date": "Geen datum",
+  "Pick a day": "Kies een dag",
   "Heading {level}": "Kop {level}",
   "Toggle": "Uitklapblok",
   "Caption": "Bijschrift",
