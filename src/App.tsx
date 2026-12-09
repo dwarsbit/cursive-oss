@@ -532,6 +532,7 @@ export default function App({
           id: peer.user.id,
           name: peer.user.name,
           where: peer.page,
+          photo: peer.user.photo,
         })),
         me,
       ),

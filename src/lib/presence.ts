@@ -13,7 +13,7 @@ export type PageView = "visual" | "markdown";
 /** Someone else's window on the project. */
 export interface Peer {
   clientId: number;
-  user: { id: string; name: string };
+  user: { id: string; name: string; photo?: string | null };
   /** The page they have open; null on none. */
   page: string | null;
   /** The view their caret is in; positions in one view mean nothing in the other. */
