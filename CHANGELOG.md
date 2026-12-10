@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.17.0 (unreleased)
+## 0.17.0 (2026-12-10)
 
 - **In your browser**, Cursive has its own address: [cursive.scholarkit.app](https://cursive.scholarkit.app), with each project at cursive.scholarkit.app/projects/… instead of app.scholarkit.app/cursive/projects/…. Signing in and your account page are at account.scholarkit.app, and app.scholarkit.app lists everything you have in every app. Sign in once more after the move. After that, one sign-in covers every app.
 - **The desktop app** signs in and syncs through api.scholarkit.app, and opens your account page at account.scholarkit.app.
