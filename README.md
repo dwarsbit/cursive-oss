@@ -160,7 +160,7 @@ now you run it from the source, as described under [Develop](#develop).
   travel both ways, also the ones you made offline, and two changes to the
   same page are both kept.
 - **In the browser** (Polemic account): open and edit the projects in your
-  account at `/cursive` on the Polemic server.
+  account at cursive.scholarkit.app.
 - **Working together**: in a project you share with others, you see their
   faces, carets and changes as they type, in the browser and in the
   desktop app. The desktop app still saves every page in the folder.
@@ -254,7 +254,7 @@ the next update.
 pnpm install
 pnpm tauri dev    # the desktop app
 pnpm dev          # a demo in the browser, at http://localhost:1430
-pnpm dev:web      # the browser app as the server serves it, at /cursive/
+pnpm dev:web      # the browser app as the server serves it, at the root of cursive.<domain>
 ```
 
 `pnpm dev` keeps a sample project in the browser's own storage.

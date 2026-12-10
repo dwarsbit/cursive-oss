@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 (unreleased)
+
+- **In your browser**, Cursive has its own address: [cursive.scholarkit.app](https://cursive.scholarkit.app), with each project at cursive.scholarkit.app/projects/… instead of app.scholarkit.app/cursive/projects/…. Signing in and your account page are at account.scholarkit.app, and app.scholarkit.app lists everything you have in every app. Sign in once more after the move. After that, one sign-in covers every app.
+
 ## 0.16.0 (2026-12-09)
 
 - **Profile photos**: the people in a shared project show with their photo in the header and in **Share**, once they add one on their account page. Your sites page shows yours too. **Settings**, **Account** has a link to add or change it.

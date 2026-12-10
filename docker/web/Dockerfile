@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 
-# Cursive's browser build (pnpm build:web), served at /cursive by Caddy.
+# Cursive's browser build (pnpm build:web), served at the root of cursive.<domain> by Caddy.
 # CI pushes this image to ghcr.io; the services' Compose stack runs it behind
-# its own Caddy, on the account app's origin. Build from the repository root:
+# its own Caddy, on the app's own host. Build from the repository root:
 #   docker build -f apps/cursive/docker/web/Dockerfile .
 
 FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS build
@@ -52,5 +52,5 @@ RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN \
 
 FROM caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 COPY apps/cursive/docker/web/Caddyfile /etc/caddy/Caddyfile
-COPY --from=build /repo/apps/cursive/dist-web /srv/cursive
+COPY --from=build /repo/apps/cursive/dist-web /srv
 EXPOSE 80

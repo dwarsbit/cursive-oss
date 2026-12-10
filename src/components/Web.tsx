@@ -29,6 +29,12 @@ import { AccountMenu } from "./AccountMenu";
 import { serverTurn } from "@scholarkit/assistant";
 import { AppLoading, HomeMark } from "@scholarkit/editor/components/AppShell";
 import { webAddresses } from "@/lib/web-address";
+import {
+  accountPage,
+  dashboardPage,
+  pageAddress,
+  signInPage,
+} from "@scholarkit/account-menu/addresses";
 import { BLANK, StartTemplates } from "./StartTemplates";
 import {
   START_INPUT,
@@ -54,7 +60,7 @@ const loadUsage = () => server.usage();
 /** The assistant on our model, through the account's session. */
 const ASSISTANT = { turn: serverTurn({ app: "cursive" }), usage: loadUsage };
 
-/** The app's addresses: a new project at /cursive/projects, one project at /cursive/projects/<id>. */
+/** The app's addresses on its own host: the list at /projects, one at /projects/<id>. */
 const ADDRESS = webAddresses(import.meta.env.BASE_URL);
 
 const subscribeToAddress = (listener: () => void) => {
@@ -76,11 +82,11 @@ const accountMenu = (account: Account, place?: "settings") => (
     account={account}
     loadUsage={loadUsage}
     external={false}
-    onManage={() => window.location.assign("/account")}
-    onUpgrade={(path) => window.location.assign(path)}
+    onManage={() => window.location.assign(accountPage("/account"))}
+    onUpgrade={(path) => window.location.assign(accountPage(path))}
     onSignOut={async () => {
       await server.signOut();
-      window.location.assign("/sign-in");
+      window.location.assign(signInPage());
     }}
   />
 );
@@ -141,7 +147,7 @@ function NewProject({ account }: { account: Account }) {
       mark={<Mark className="size-11" />}
       title={t("New Cursive project")}
       corner={
-        <HomeMark href="/" label={t("Scholarkit home")}>
+        <HomeMark href={dashboardPage()} label={t("Scholarkit home")}>
           <Mark className="size-[22px]" />
         </HomeMark>
       }
@@ -149,7 +155,7 @@ function NewProject({ account }: { account: Account }) {
       below={rich("Your projects are on <0>the Scholarkit home</0>.", [
         (text) => (
           <a
-            href="/"
+            href={dashboardPage()}
             className="text-foreground underline underline-offset-2 hover:no-underline"
           >
             {text}
@@ -223,7 +229,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
     () => ({
       ...ASSISTANT,
       memory: memoryAt(server, "Cursive", { project: id }),
-      onPlans: () => window.location.assign("/account#plan"),
+      onPlans: () => window.location.assign(accountPage("/account#plan")),
     }),
     [id],
   );
@@ -334,7 +340,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
           project={info}
           me={account}
           onLeft={() => go(ADDRESS.list)}
-          openPlans={() => openUrl("/account#plan")}
+          openPlans={() => openUrl(accountPage("/account#plan"))}
           onClose={() => setSharing(false)}
         />
       )}
@@ -343,8 +349,8 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
           server={server}
           projectId={id}
           openUrl={openUrl}
-          openAccount={() => openUrl("/account")}
-          openPlans={() => openUrl("/account#plan")}
+          openAccount={() => openUrl(accountPage("/account"))}
+          openPlans={() => openUrl(accountPage("/account#plan"))}
           saveFile={browserSaveFile}
           onClose={() => setPublishing(false)}
         />
@@ -355,7 +361,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
 
 /**
  * Cursive in the browser, on the Scholarkit server: a new project at
- * /cursive/projects, one project at /cursive/projects/<id>. Signed out, it
+ * /projects, one project at /projects/<id>. Signed out, it
  * goes to the server's sign-in page and comes back.
  */
 export function Web() {
@@ -365,11 +371,13 @@ export function Web() {
     setWorkLookup((kind, id) => server.lookUpWork(kind, id));
     setPaperSearch(
       (q) => server.searchPapers(q),
-      () => window.location.assign("/account#plan"),
+      () => window.location.assign(accountPage("/account#plan")),
     );
     // The browser app needs an account: the binders are there to cite from.
     setBinderSource(
-      accountBinderSource(server, (page) => window.open(page, "_blank", "noopener")),
+      accountBinderSource(server, (page) =>
+        window.open(pageAddress(page), "_blank", "noopener"),
+      ),
     );
     return () => {
       setWorkLookup(null);
@@ -398,8 +406,7 @@ export function Web() {
       (me) => {
         if (me) setAccount(me);
         else {
-          const back = window.location.pathname + window.location.search;
-          window.location.assign(`/sign-in?next=${encodeURIComponent(back)}`);
+          window.location.assign(signInPage(window.location.href));
         }
       },
       (error: unknown) => setProblem(messageOf(error)),
@@ -438,7 +445,7 @@ export function Web() {
 
   const id = ADDRESS.idIn(path);
   return (
-    <UpgradeProvider onUpgrade={(page) => window.location.assign(page)}>
+    <UpgradeProvider onUpgrade={(page) => window.location.assign(accountPage(page))}>
       <SupportProvider
         app="cursive"
         account={account}

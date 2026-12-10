@@ -1,8 +1,8 @@
 /**
- * Cursive's addresses in the browser, under where the app is served ("/cursive/"): the list of
- * projects at /cursive/projects and one project at /cursive/projects/<id>.
+ * Cursive's addresses in the browser, on its own host (cursive.scholarkit.app): the list of projects
+ * at /projects and one project at /projects/<id>. `base` is where the app is served: "/".
  */
-export function webAddresses(base: string) {
+export function webAddresses(base = "/") {
   /** The list of projects. */
   const list = `${base}projects`;
 
@@ -21,17 +21,9 @@ export function webAddresses(base: string) {
     }
   }
 
-  /**
-   * The address to show in place of this one, or null when it is right. An address from before
-   * the move, /cursive/<id>, becomes the project's new one, so old links keep working. Anything
-   * else that names no project is the list.
-   */
+  /** The address to show in place of this one, or null when it is right: anything else is the list. */
   function better(path: string): string | null {
-    if (path === list || idIn(path) !== null) return null;
-    const old = path.startsWith(base)
-      ? path.slice(base.length).replace(/\/+$/, "")
-      : "";
-    return old !== "projects" && /^[A-Za-z0-9_-]+$/.test(old) ? of(old) : list;
+    return path === list || idIn(path) !== null ? null : list;
   }
 
   return { list, of, idIn, better };
