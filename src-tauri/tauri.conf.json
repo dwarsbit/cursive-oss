@@ -34,7 +34,7 @@
         "style-src": "'self' 'unsafe-inline'",
         "img-src": "'self' data: blob: https:",
         "font-src": "'self' data:",
-        "connect-src": "'self' ipc: http://ipc.localhost https://api.zotero.org https://app.scholarkit.app wss://app.scholarkit.app ws://localhost:* ws://127.0.0.1:*",
+        "connect-src": "'self' ipc: http://ipc.localhost https://api.zotero.org https://api.scholarkit.app wss://api.scholarkit.app ws://localhost:* ws://127.0.0.1:*",
         "object-src": "'none'",
         "frame-src": "'none'",
         "base-uri": "'none'",
@@ -47,7 +47,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDAzM0VDOEQ1N0Y4MDU5RkUKUldUK1dZQi8xY2crQXpsL213b3IrRmVuL0UvOUdXYmhoakVrd2dRbVd4MWhsZkpsZVJLeHNwWkMK",
       "endpoints": [
-        "https://app.scholarkit.app/api/updates/cursive/{{target}}/{{arch}}/{{bundle_type}}/{{current_version}}",
+        "https://api.scholarkit.app/api/updates/cursive/{{target}}/{{arch}}/{{bundle_type}}/{{current_version}}",
         "https://github.com/dwarsbit/cursive-oss/releases/latest/download/latest.json"
       ],
       "windows": {
