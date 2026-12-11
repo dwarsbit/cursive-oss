@@ -134,6 +134,17 @@ now you run it from the source, as described under [Develop](#develop).
   slide's layout in a `slide` code block and its notes in a `notes` code
   block. Other Markdown tools show the whole talk as one document.
 
+- **Posters**: a poster is a page you lay out on one big sheet: A0 to A3
+  or 36 × 48 inches, upright or on its side, in two to four columns. A
+  heading 2 starts a section, and a divider (`---`) starts the next column.
+  The title, authors, institution and conference sit in its header.
+- **Fit and size**: a column that runs past the bottom of the sheet says
+  so, and you make the text smaller, move its last block on or add a
+  column. The panel shows the smallest text in points and from how far
+  away it reads.
+- **One Markdown file**: the poster's size, color and header are in its
+  front matter, so other Markdown tools show it as one document.
+
 ### Teach
 
 - **Quizzes and assignments**: add a quiz with options, points, attempts
@@ -168,7 +179,7 @@ now you run it from the source, as described under [Develop](#develop).
   project's pages, at an address you choose. Publish again to bring the
   site up to date, or unpublish it.
 - **Themes**: give a site one of six themes: Cursive, Journal, Plum,
-  Blueprint, Midnight or Poster. A theme sets the colors, typefaces and
+  Blueprint, Midnight or Gallery. A theme sets the colors, typefaces and
   shapes of every page, slide and quiz.
 - **Site map**: turn on **Add a map** when you publish, and the site gets a
   Map page that shows how its pages link and which works they cite. Hover

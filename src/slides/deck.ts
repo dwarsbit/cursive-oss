@@ -150,14 +150,18 @@ function readSlide(source: string[]): Slide {
   return slide;
 }
 
-/** A presentation's body as its slides. There is always at least one. */
-export function readDeck(markdown: string): Slide[] {
+/**
+ * Some Markdown cut at its dividers (`---`) outside code blocks, as
+ * lines. A presentation's slides and a poster's columns sit between
+ * them. There is always at least one part.
+ */
+export function splitAtDividers(markdown: string): string[][] {
   const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
   const fenced = new Set<number>();
   for (const block of fences(lines)) {
     for (let line = block.from; line < block.to; line++) fenced.add(line);
   }
-  const slides: Slide[] = [];
+  const parts: string[][] = [];
   let from = 0;
   lines.forEach((line, index) => {
     // A rule under a line of text is that line's underline, a heading.
@@ -166,11 +170,19 @@ export function readDeck(markdown: string): Slide[] {
       DIVIDER.test(line) &&
       (index === 0 || lines[index - 1].trim() === "" || line.trim()[0] !== "-");
     if (!divides) return;
-    slides.push(readSlide(lines.slice(from, index)));
+    parts.push(lines.slice(from, index));
     from = index + 1;
   });
-  slides.push(readSlide(lines.slice(from)));
-  return slides;
+  parts.push(lines.slice(from));
+  return parts;
+}
+
+/** Lines without the blank ones at their ends, as one text. */
+export const trimLines = (lines: string[]) => trimBlank(lines).join("\n");
+
+/** A presentation's body as its slides. There is always at least one. */
+export function readDeck(markdown: string): Slide[] {
+  return splitAtDividers(markdown).map(readSlide);
 }
 
 /** A fence around `text` that no line of the text can close. */

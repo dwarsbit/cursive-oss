@@ -5,6 +5,7 @@ import {
   Folder,
   FolderOpen,
   FolderPlus,
+  LayoutPanelTop,
   Plus,
   Presentation,
   Trash2,
@@ -68,6 +69,8 @@ export interface SidebarProps {
   onNewPage: (folder: string) => void;
   /** The presentations by path: what each of their slides is called. */
   decks?: ReadonlyMap<string, string[]>;
+  /** The pages that are posters. */
+  posters?: ReadonlySet<string>;
   /** The slide being worked on, in the open presentation. */
   slide?: number;
   onOpenSlide?: (path: string, index: number) => void;
@@ -76,6 +79,7 @@ export interface SidebarProps {
   onDeleteSlide?: (index: number) => void;
   onMoveSlide?: (from: number, to: number) => void;
   onNewPresentation?: (folder: string) => void;
+  onNewPoster?: (folder: string) => void;
   /** Adds a database in a folder ("" for the top). */
   onNewDatabase?: (folder: string) => void;
   onNewFolder: () => void;
@@ -177,6 +181,9 @@ function rowMenu(node: TreeNode, props: SidebarProps): MenuEntry[] {
           },
         ]
       : []),
+    ...(props.onNewPoster
+      ? [{ label: t("Add poster"), onSelect: () => props.onNewPoster?.(folder) }]
+      : []),
     "separator",
     { label: t("Rename"), onSelect: () => props.onRename(node.path) },
     { label: t("Delete"), destructive: true, onSelect: () => props.onDelete(node) },
@@ -201,7 +208,13 @@ function Rows({
         const open = opens && !props.closed.has(node.path);
         const current = node.path === props.active;
         const pad = { paddingLeft: 4 + depth * 16 };
-        const PageIcon = slides ? Presentation : node.database ? Database : FileText;
+        const PageIcon = slides
+          ? Presentation
+          : props.posters?.has(node.path)
+            ? LayoutPanelTop
+            : node.database
+              ? Database
+              : FileText;
         const caret = (
           <button
             type="button"
@@ -644,6 +657,9 @@ export function Sidebar(props: SidebarProps) {
           },
         ]
       : []),
+    ...(props.onNewPoster
+      ? [{ label: t("Add poster"), onSelect: () => props.onNewPoster?.(folder) }]
+      : []),
     ...(props.onNewDatabase
       ? [{ label: t("Add database"), onSelect: () => props.onNewDatabase?.(folder) }]
       : []),
@@ -738,6 +754,17 @@ export function Sidebar(props: SidebarProps) {
             className="grid size-6 place-items-center rounded-md hover:bg-accent hover:text-foreground"
           >
             <Presentation className="size-3.5" aria-hidden />
+          </button>
+        )}
+        {props.onNewPoster && (
+          <button
+            type="button"
+            aria-label={t("Add poster")}
+            title={t("Add poster")}
+            onClick={() => props.onNewPoster?.("")}
+            className="grid size-6 place-items-center rounded-md hover:bg-accent hover:text-foreground"
+          >
+            <LayoutPanelTop className="size-3.5" aria-hidden />
           </button>
         )}
         <button

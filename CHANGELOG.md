@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.0 (unreleased)
+
+- **Posters**: add a poster from the sidebar's **+** menu, or start from the new **Conference poster** template. A poster is one sheet, A0 to A3 or 36 × 48 inches, upright or on its side, in two to four columns and one of six colors. Each `---` starts a column and each heading 2 a section. A column that runs past the bottom says so, with a way to fix it, and the panel shows the smallest text in points and from how far away it reads.
+- The site theme **Poster** is now called **Gallery**. Sites that use it keep it.
+
 ## 0.17.0 (2026-12-10)
 
 - **In your browser**, Cursive has its own address: [cursive.scholarkit.app](https://cursive.scholarkit.app), with each project at cursive.scholarkit.app/projects/… instead of app.scholarkit.app/cursive/projects/…. Signing in and your account page are at account.scholarkit.app, and app.scholarkit.app lists everything you have in every app. Sign in once more after the move. After that, one sign-in covers every app.

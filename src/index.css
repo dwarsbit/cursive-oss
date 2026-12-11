@@ -419,6 +419,253 @@
   background: var(--warning);
 }
 
+/* ---------- Poster ----------
+   A poster is laid out with 841 units on its short side (an A0 sheet
+   in millimetres) and scaled to the canvas. The sheet is paper: white,
+   in the light colors, whatever the app's theme. */
+.poster-stage {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+.poster-canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: color-mix(in srgb, var(--muted) 70%, var(--card));
+}
+.poster-canvas-bar {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+}
+.poster-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 56px 32px 32px;
+}
+.poster-fit {
+  position: relative;
+  margin: 0 auto;
+}
+.poster-sheet {
+  --background: oklch(1 0 0);
+  --foreground: oklch(14.5% 0.008 326);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(14.5% 0.008 326);
+  --muted: oklch(96% 0.003 325.6);
+  --muted-foreground: oklch(54.2% 0.034 322.5);
+  --border: oklch(92.2% 0.005 325.62);
+  --tint: var(--poster-accent);
+  --tint-foreground: var(--poster-accent);
+  --tint-soft: color-mix(in srgb, var(--poster-accent) 10%, transparent);
+  --tint-edge: color-mix(in srgb, var(--poster-accent) 30%, transparent);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--background);
+  color: var(--foreground);
+  color-scheme: light;
+  box-shadow:
+    0 1px 3px oklch(14.5% 0.008 326 / 10%),
+    0 12px 40px oklch(14.5% 0.008 326 / 12%);
+}
+.poster-head {
+  flex: none;
+  padding: 34px 40px 30px;
+  background: var(--poster-accent);
+  color: #fff;
+}
+.poster-head [contenteditable] {
+  outline: none;
+  border-radius: 3px;
+}
+.poster-head [contenteditable]:focus-visible {
+  box-shadow: 0 0 0 2px oklch(1 0 0 / 55%);
+}
+.poster-head [data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.55;
+}
+.poster-title {
+  font-size: 46px;
+  line-height: 1.1;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.poster-authors {
+  margin-top: 14px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.poster-where {
+  margin-top: 4px;
+  font-size: 14px;
+  opacity: 0.88;
+}
+.poster-columns {
+  display: flex;
+  flex: 1;
+  gap: 28px;
+  min-height: 0;
+  padding: 28px 36px 36px;
+}
+.poster-column {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.poster-column .doc {
+  min-height: 100%;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.poster-small .poster-column .doc {
+  font-size: 9.35px;
+}
+.poster-column .doc > * {
+  margin-block: 5px;
+}
+.poster-column .doc h1,
+.poster-column .doc h2 {
+  margin: 18px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--poster-accent);
+  font-size: 1.85em;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--poster-accent);
+}
+.poster-column .doc h3 {
+  margin: 10px 0 2px;
+  font-size: 1.2em;
+}
+.poster-column .doc > :first-child {
+  margin-top: 0;
+}
+.poster-column .doc li::marker {
+  color: var(--poster-accent);
+}
+/* A quote is the poster's callout: the question, or the one finding. */
+.poster-column .doc blockquote {
+  margin-block: 10px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--poster-accent) 9%, #fff);
+  color: color-mix(in srgb, var(--poster-accent) 70%, #000);
+  font-size: 1.35em;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.poster-column .doc .figure-caption,
+.poster-column .doc .bibliography,
+.poster-column .footnotes {
+  font-size: 0.73em;
+}
+.poster-column .doc table {
+  font-size: 0.9em;
+}
+.poster-column-over::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 60px;
+  border-bottom: 3px dashed var(--warning);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--warning) 22%, transparent)
+  );
+  pointer-events: none;
+}
+.poster-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 272px;
+  padding: 14px 16px 16px;
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+  background: var(--background);
+}
+.poster-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.poster-field {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.poster-segments {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.poster-segments button {
+  flex: 1;
+  height: 24px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.poster-segments button:hover {
+  color: var(--foreground);
+}
+.poster-segments button.on {
+  background: var(--tint-soft);
+  color: var(--tint-foreground);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--tint-edge);
+}
+.poster-swatches {
+  display: flex;
+  gap: 8px;
+}
+.poster-swatches button {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+.poster-swatches button.on {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+.poster-warn {
+  margin-top: 16px;
+  padding: 10px 11px;
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warning) 10%, var(--card));
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.poster-warn b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+
 /* Presenting: one slide on a black screen. */
 .presenter {
   position: fixed;

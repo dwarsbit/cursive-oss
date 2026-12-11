@@ -3,6 +3,7 @@ import { findLinks, linkIndex } from "@scholarkit/editor/lib/links";
 import { readPage } from "@scholarkit/editor/lib/page-file";
 import { citedKeys, pageReferences } from "@scholarkit/editor/references/reference";
 import { isPresentation, readDeck } from "@/slides/deck";
+import { isPoster, readColumns } from "@/posters/poster";
 import { readAssignment, readQuiz } from "@scholarkit/editor/tutorial/blocks";
 import { TEMPLATES, templatePages } from "./index";
 
@@ -66,8 +67,13 @@ describe("project templates", () => {
     for (const template of TEMPLATES) {
       const pages = Object.values(templatePages(template.id));
       if (template.kind === "presentation") {
-        const deck = pages.map(readPage).find(isPresentation);
-        expect(readDeck(deck?.markdown ?? "").length, template.id).toBeGreaterThan(5);
+        const poster = pages.map(readPage).find(isPoster);
+        if (poster) {
+          expect(readColumns(poster.markdown).length, template.id).toBeGreaterThan(1);
+        } else {
+          const deck = pages.map(readPage).find(isPresentation);
+          expect(readDeck(deck?.markdown ?? "").length, template.id).toBeGreaterThan(5);
+        }
       }
       if (template.kind === "tutorial") {
         const all = pages.join("\n");

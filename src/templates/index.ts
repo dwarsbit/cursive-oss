@@ -79,6 +79,14 @@ export const TEMPLATES: Template[] = [
     ),
   },
   {
+    id: "conference-poster",
+    name: "Conference poster",
+    kind: "presentation",
+    description: t(
+      "An A0 poster in three columns: background, question, method, result and what it means.",
+    ),
+  },
+  {
     id: "lecture-slides",
     name: "Lecture slides",
     kind: "presentation",

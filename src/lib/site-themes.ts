@@ -82,7 +82,7 @@ export const SITE_THEMES: SiteThemeInfo[] = [
   },
   {
     id: "poster",
-    name: "Poster",
+    name: "Gallery",
     hint: t("Bold, for tutorials and talks"),
     ground: "#ffd84d",
     ink: "#111111",

@@ -141,6 +141,8 @@ import {
 } from "@/slides/deck";
 import { Presenter } from "@/slides/Presenter";
 import { SlideStage } from "@/slides/SlideStage";
+import { PosterStage } from "@/posters/PosterStage";
+import { isPoster, NEW_POSTER } from "@/posters/poster";
 import { useDeck } from "@/slides/use-deck";
 import { formatNumber, t, tn } from "@scholarkit/i18n";
 import type { SendTurn } from "@scholarkit/assistant";
@@ -434,7 +436,8 @@ export default function App({
       if (active && active in next.pages) {
         const now = next.pages[active]!;
         if (now === project.pages[active]) return;
-        if (mode === "visual" && isPresentation(readPage(now))) {
+        const shown = readPage(now);
+        if (mode === "visual" && (isPresentation(shown) || isPoster(shown))) {
           setOpened((n) => n + 1);
           return;
         }
@@ -547,16 +550,19 @@ export default function App({
     : null;
 
   const tree = useMemo(() => (project ? buildTree(project) : []), [project]);
-  // The presentations, each with what its slides are called.
-  const decks = useMemo(() => {
+  // The presentations, each with what its slides are called, and the posters.
+  const { decks, posters } = useMemo(() => {
     const found = new Map<string, string[]>();
+    const sheets = new Set<string>();
     for (const [path, file] of Object.entries(project?.pages ?? {})) {
       const page = readPage(file);
       if (isPresentation(page)) {
         found.set(path, readDeck(page.markdown).map(slideTitle));
+      } else if (isPoster(page)) {
+        sheets.add(path);
       }
     }
-    return found;
+    return { decks: found, posters: sheets };
   }, [project]);
   const source = project && active ? (project.pages[active] ?? null) : null;
   const page = useMemo(() => (source === null ? null : readPage(source)), [source]);
@@ -823,6 +829,8 @@ export default function App({
     void persist(store.writePage(path, file));
     // A page's title is typed on the page, a presentation's in the sidebar.
     if (file === NEW_PRESENTATION) setRenaming(path);
+    // A poster's title is typed on the poster, which puts the caret there.
+    else if (file === NEW_POSTER) return;
     else if (title) requestAnimationFrame(() => focusEditor.current?.());
     else requestAnimationFrame(() => titleInput.current?.focus());
   };
@@ -1003,6 +1011,7 @@ export default function App({
 
   const deck = useDeck(page, active, update, startSlide);
   const isDeck = deck !== null;
+  const poster = page !== null && !isDeck && isPoster(page);
 
   // ---------- databases ----------
   const database = useMemo(
@@ -1505,6 +1514,8 @@ export default function App({
         onDeleteSlide={deck?.remove}
         onMoveSlide={deck?.move}
         onNewPresentation={(folder) => newPage(folder, NEW_PRESENTATION)}
+        onNewPoster={(folder) => newPage(folder, NEW_POSTER)}
+        posters={posters}
         onNewDatabase={(folder) => setNewDatabaseIn(folder)}
         onMovePage={movePage}
         width={sidebarWidth}
@@ -1698,7 +1709,7 @@ export default function App({
             // A click under the last block puts the caret on the last line.
             onMouseDown={(event) => {
               const target = event.target as HTMLElement;
-              if (event.button !== 0 || mode !== "visual" || deck) return;
+              if (event.button !== 0 || mode !== "visual" || deck || poster) return;
               if (target !== event.currentTarget && !target.classList.contains("page"))
                 return;
               const doc = event.currentTarget.querySelector(".doc");
@@ -1724,6 +1735,13 @@ export default function App({
               </div>
             ) : deck && mode === "visual" ? (
               <SlideStage deck={deck} opened={opened} />
+            ) : poster && mode === "visual" ? (
+              <PosterStage
+                page={page}
+                opened={opened}
+                update={update}
+                onTitleDone={() => void syncFileName()}
+              />
             ) : mode === "visual" ? (
               <>
                 <article
