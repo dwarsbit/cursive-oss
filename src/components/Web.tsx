@@ -12,6 +12,7 @@ import {
   messageOf,
   PRIMARY_BUTTON,
 } from "@scholarkit/editor/components/Dialog";
+import { usePosterSite } from "@/posters/use-site";
 import { PublishDialog } from "@/components/PublishDialog";
 import { ShareDialog } from "@scholarkit/editor/components/ShareDialog";
 import { usePresence } from "@/lib/presence";
@@ -223,6 +224,8 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
   const [info, setInfo] = useState<ServerProject | null>(null);
   const [saved, setSaved] = useState(true);
   const [publishing, setPublishing] = useState(false);
+  // A poster's QR code opens its page on the project's site; loaded again after publishing.
+  const posterSite = usePosterSite(server, id, publishing);
   const [sharing, setSharing] = useState(false);
   const presence = usePresence(store.withPresence, account.id);
   const assistant = useMemo(
@@ -295,6 +298,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
     <>
       <App
         store={store}
+        posterSite={posterSite}
         onSwitchProject={() => go(ADDRESS.list)}
         homeHref="/"
         onRenameProject={

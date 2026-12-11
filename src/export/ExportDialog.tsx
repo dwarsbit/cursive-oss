@@ -39,6 +39,7 @@ import { t, tn } from "@scholarkit/i18n";
 import { Check, Info } from "lucide-react";
 import { courseSummary } from "./questions";
 import { PosterExport } from "@/posters/PosterExport";
+import type { PosterSite } from "@/posters/qr";
 
 /** Opens the system's print window, where the reader saves the PDF. */
 const print = (): Promise<void> =>
@@ -214,18 +215,31 @@ function Segmented<T extends string>({
  * Exports the open page or the whole project. An open poster has its own
  * dialog, which can hand over to this one for the whole project.
  */
-export function ExportDialog(props: {
+export function ExportDialog({
+  posterSite = null,
+  ...props
+}: {
   project: Project;
   active: string | null;
   presentation: boolean;
+  /** The project's site, for a poster's QR code. */
+  posterSite?: PosterSite | null;
   onClose: () => void;
 }) {
   const { project, active, onClose } = props;
-  const poster = useMemo(() => posterJob(project, active), [project, active]);
+  const poster = useMemo(
+    () => posterJob(project, active, posterSite),
+    [project, active, posterSite],
+  );
   const [whole, setWhole] = useState(false);
   if (poster && !whole)
     return (
-      <PosterExport job={poster} onClose={onClose} onProject={() => setWhole(true)} />
+      <PosterExport
+        job={poster}
+        site={posterSite}
+        onClose={onClose}
+        onProject={() => setWhole(true)}
+      />
     );
   return <PagesExport {...props} initialScope={poster ? "project" : undefined} />;
 }

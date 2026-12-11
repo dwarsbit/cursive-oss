@@ -25,6 +25,7 @@ size: a1
 orientation: landscape
 color: plum
 text: small
+qr: true
 authors: Marit Visser, Aylin Kaya
 affiliation: "Utrecht University: Nursing Science"
 event: ENC 2027, Lisbon
@@ -72,6 +73,7 @@ describe("posters", () => {
       landscape: true,
       color: "plum",
       small: true,
+      qr: true,
       authors: "Marit Visser, Aylin Kaya",
       affiliation: "Utrecht University: Nursing Science",
       event: "ENC 2027, Lisbon",

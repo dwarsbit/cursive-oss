@@ -1,3 +1,4 @@
+import { qrCells } from "@/posters/qr";
 import type PptxGenJS from "pptxgenjs";
 import {
   base64,
@@ -582,17 +583,52 @@ export async function makePosterPptx(
     for (const line of lines) {
       const lineStyle = getComputedStyle(line);
       const size = parseFloat(lineStyle.fontSize) || 14;
+      const bold = (Number(lineStyle.fontWeight) || 400) >= 600;
       const place = placeOf(line, page);
-      slide.addText(line.textContent ?? "", {
+      const text = line.textContent ?? "";
+      // A little room, as Arial sets some lines wider than the app's typeface.
+      const w = place.w + 0.3;
+      // A line that is one line in the app, and would wrap in Arial, is set a little smaller.
+      const box = line as HTMLElement;
+      const scale = box.offsetWidth
+        ? box.getBoundingClientRect().width / box.offsetWidth
+        : 1;
+      const oneLine =
+        box.offsetHeight < (parseFloat(lineStyle.lineHeight) || size * 1.2) * 1.5;
+      const wide = oneLine ? (arialWidth(text, size, bold) * scale) / look.inch : 0;
+      slide.addText(text, {
         ...TEXT_BOX,
         ...place,
-        // A little room, as Arial sets some lines wider than the app's typeface.
-        w: place.w + 0.3,
+        w,
         fontFace: FONT,
-        fontSize: pt(size),
-        bold: (Number(lineStyle.fontWeight) || 400) >= 600,
+        fontSize: pt(size) * (wide > w ? (w / wide) * 0.98 : 1),
+        bold,
         color: hex(lineStyle.color) ?? "ffffff",
       });
+    }
+    const qr = head.querySelector(".poster-qr");
+    if (qr && part.qr) {
+      const tile = getComputedStyle(qr);
+      slide.addShape(pptx.ShapeType.roundRect, {
+        ...placeOf(qr, page),
+        fill: { color: hex(tile.backgroundColor) ?? "ffffff" },
+        line: { type: "none" },
+        rectRadius: (parseFloat(tile.borderTopLeftRadius) || 0) / look.inch,
+      });
+      const code = qr.querySelector("svg");
+      if (code) slide.addImage({ ...placeOf(code, page), data: qrPng(part.qr) });
+      const caption = qr.querySelector(".poster-qr-caption");
+      if (caption) {
+        const captionStyle = getComputedStyle(caption);
+        slide.addText(caption.textContent ?? "", {
+          ...TEXT_BOX,
+          ...placeOf(caption, page),
+          align: "center",
+          fontFace: FONT,
+          fontSize: pt(parseFloat(captionStyle.fontSize) || 8),
+          color: hex(captionStyle.color) ?? look.ink,
+        });
+      }
     }
   }
 
@@ -617,4 +653,28 @@ export async function makePosterPptx(
     }
   }
   return (await pptx.write({ outputType: "uint8array" })) as Uint8Array;
+}
+
+/** A QR code as a PNG data address, sharp at any print size it gets. */
+function qrPng(link: string): string {
+  const { size, cells } = qrCells(link);
+  const scale = 16;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size * scale;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("No canvas to draw the QR code on.");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#000000";
+  for (const [col, row] of cells)
+    context.fillRect(col * scale, row * scale, scale, scale);
+  return canvas.toDataURL("image/png");
+}
+
+/** How wide a line is in Arial, in CSS pixels. */
+function arialWidth(text: string, size: number, bold: boolean): number {
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context) return 0;
+  context.font = `${bold ? "bold " : ""}${size}px Arial, "Liberation Sans", Helvetica, sans-serif`;
+  return context.measureText(text).width;
 }

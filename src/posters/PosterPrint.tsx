@@ -3,6 +3,7 @@ import { PrintDoc } from "@/export/PrintDoc";
 import type { Part } from "@/export/job";
 import { POSTER_COLORS, posterLayout } from "./poster";
 import { fitOnSheet } from "./print";
+import { PosterQr } from "./qr";
 
 /**
  * A poster as it goes out: its sheet with the header and the columns,
@@ -47,14 +48,19 @@ export function PosterPrint({
         }
       >
         <header className="poster-head">
-          <div className="poster-title">{part.title}</div>
-          {settings.authors && <div className="poster-authors">{settings.authors}</div>}
-          {(settings.affiliation || settings.event) && (
-            <div className="poster-where">
-              {settings.affiliation && <div>{settings.affiliation}</div>}
-              {settings.event && <div>{settings.event}</div>}
-            </div>
-          )}
+          <div className="poster-head-text">
+            <div className="poster-title">{part.title}</div>
+            {settings.authors && (
+              <div className="poster-authors">{settings.authors}</div>
+            )}
+            {(settings.affiliation || settings.event) && (
+              <div className="poster-where">
+                {settings.affiliation && <div>{settings.affiliation}</div>}
+                {settings.event && <div>{settings.event}</div>}
+              </div>
+            )}
+          </div>
+          {part.qr && <PosterQr link={part.qr} />}
         </header>
         <div className="poster-columns">
           {part.columns.map((column, index) => (

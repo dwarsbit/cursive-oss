@@ -24,6 +24,7 @@ import { savePdf, shrinkImages } from "@/export/pdf";
 import { PrintView } from "@/export/PrintView";
 import { revealExport, saveExport } from "@/export/save";
 import { readableFrom } from "./poster";
+import { shortLink, type PosterSite } from "./qr";
 import {
   dpiOf,
   LOW_DPI,
@@ -92,10 +93,13 @@ const baseName = (path: string) => path.split("/").pop() || path;
  */
 export function PosterExport({
   job,
+  site = null,
   onClose,
   onProject,
 }: {
   job: ExportJob;
+  /** The project's site, which the poster's QR code opens. */
+  site?: PosterSite | null;
   onClose: () => void;
   /** Export the whole project instead, in the usual dialog. */
   onProject: () => void;
@@ -263,6 +267,22 @@ export function PosterExport({
         ),
       });
     }
+  }
+
+  if (part?.kind === "poster" && part.qr) {
+    checks.push(
+      site?.published
+        ? {
+            ok: true,
+            text: t("The QR code opens this poster on {address}.", {
+              address: shortLink(site.url),
+            }),
+          }
+        : {
+            ok: false,
+            text: t("Publish the project, or the QR code leads nowhere."),
+          },
+    );
   }
 
   return (

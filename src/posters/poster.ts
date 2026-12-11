@@ -32,6 +32,8 @@ export interface PosterSettings {
   color: PosterColor;
   /** Smaller text, for a poster that holds a lot. */
   small: boolean;
+  /** A QR code in the header that opens the poster's page on the project's site. */
+  qr: boolean;
   authors: string;
   affiliation: string;
   event: string;
@@ -66,6 +68,7 @@ export const DEFAULT_POSTER: PosterSettings = {
   landscape: false,
   color: "rust",
   small: false,
+  qr: false,
   authors: "",
   affiliation: "",
   event: "",
@@ -119,16 +122,20 @@ export function readProperty(properties: string, key: string): string {
   return "";
 }
 
-/** The front matter with a property set, or taken out when `value` is null. Other lines stay. */
+/**
+ * The front matter with a property set, or taken out when `value` is null. Other lines stay.
+ * A `plain` value, such as `true`, goes in as it is.
+ */
 export function setProperty(
   properties: string,
   key: string,
   value: string | null,
+  plain = false,
 ): string {
   const lines = properties ? properties.split("\n") : [];
   const at = lines.findIndex((line) => lineOf(key).test(line));
-  const text =
-    value === null ? null : `${key}: ${quote(value.replace(/\s+/g, " ").trim())}`;
+  const one = value?.replace(/\s+/g, " ").trim() ?? "";
+  const text = value === null ? null : `${key}: ${plain ? one : quote(one)}`;
   if (at >= 0) {
     if (text === null) lines.splice(at, 1);
     else lines[at] = text;
@@ -150,6 +157,7 @@ export function readPosterSettings(properties: string): PosterSettings {
     landscape: read("orientation").toLowerCase() === "landscape",
     color: colorOf(read("color").toLowerCase()),
     small: read("text").toLowerCase() === "small",
+    qr: read("qr").toLowerCase() === "true",
     authors: read("authors"),
     affiliation: read("affiliation"),
     event: read("event"),
@@ -162,13 +170,14 @@ export function writePosterSettings(
   settings: PosterSettings,
 ): string {
   let next = properties;
-  const set = (key: string, value: string | null) => {
-    next = setProperty(next, key, value);
+  const set = (key: string, value: string | null, plain = false) => {
+    next = setProperty(next, key, value, plain);
   };
   set("size", settings.size === DEFAULT_POSTER.size ? null : settings.size);
   set("orientation", settings.landscape ? "landscape" : null);
   set("color", settings.color === DEFAULT_POSTER.color ? null : settings.color);
   set("text", settings.small ? "small" : null);
+  set("qr", settings.qr ? "true" : null, true);
   for (const key of ["authors", "affiliation", "event"] as const) {
     const value = settings[key].trim();
     set(key, value ? value : null);

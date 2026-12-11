@@ -480,9 +480,40 @@
 }
 .poster-head {
   flex: none;
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
   padding: 34px 40px 30px;
   background: var(--poster-accent);
   color: #fff;
+}
+.poster-head-text {
+  flex: 1;
+  min-width: 0;
+}
+/* The QR code stays black on white, in dark mode too: scanners want it so. */
+.poster-qr {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 128px;
+  padding: 8px 8px 7px;
+  border-radius: 6px;
+  background: #fff;
+  color: #1b141a;
+}
+.poster-qr svg {
+  display: block;
+  width: 112px;
+  height: 112px;
+}
+.poster-qr-caption {
+  font-size: 9px;
+  line-height: 1.2;
+  font-weight: 600;
+  text-align: center;
 }
 .poster-head [contenteditable] {
   outline: none;

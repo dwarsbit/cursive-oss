@@ -10,6 +10,7 @@ import {
   readPosterSettings,
   type PosterSettings,
 } from "@/posters/poster";
+import { posterLink, type PosterSite } from "@/posters/qr";
 import { t } from "@scholarkit/i18n";
 
 /** What goes into the export: the open page, or every page of the project. */
@@ -56,6 +57,8 @@ export type Part =
       settings: PosterSettings;
       columns: string[];
       style: string;
+      /** The address the poster's QR code opens; null without one. */
+      qr: string | null;
     };
 
 /** A line of the contents list on the first sheet of a project. */
@@ -110,12 +113,17 @@ function part(path: string, source: string): Part {
  * The open page as a poster: one sheet, for a PDF, PowerPoint or a
  * picture. Null when the open page isn't a poster.
  */
-export function posterJob(project: Project, active: string | null): ExportJob | null {
+export function posterJob(
+  project: Project,
+  active: string | null,
+  site: PosterSite | null = null,
+): ExportJob | null {
   if (!active || !(active in project.pages)) return null;
   const source = project.pages[active];
   const page = readPage(source);
   if (!isPoster(page)) return null;
   const title = pageLabel(active, source);
+  const settings = readPosterSettings(page.properties);
   return {
     name: title,
     format: "poster",
@@ -125,9 +133,10 @@ export function posterJob(project: Project, active: string | null): ExportJob | 
         kind: "poster",
         path: active,
         title,
-        settings: readPosterSettings(page.properties),
+        settings,
         columns: readColumns(page.markdown),
         style: styleOfProperties(page.properties).id,
+        qr: site && settings.qr ? posterLink(site, active) : null,
       },
     ],
     contents: null,

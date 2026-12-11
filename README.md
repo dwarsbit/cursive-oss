@@ -146,6 +146,9 @@ now you run it from the source, as described under [Develop](#develop).
   sheet for a test print, a small PDF to share, one large PowerPoint slide
   or a PNG picture. Before you print, the export names the images that
   will look blurry: those below 150 dpi on paper.
+- **QR code**: a poster can carry a QR code in its header that opens the
+  poster on your site, where it reads as a web page on a phone. Print
+  it after you publish, and keep the poster's file name.
 - **One Markdown file**: the poster's size, color and header are in its
   front matter, so other Markdown tools show it as one document.
 

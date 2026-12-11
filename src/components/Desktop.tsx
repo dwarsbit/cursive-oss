@@ -9,6 +9,7 @@ import { Mark } from "@/components/Mark";
 import { AppLoading } from "@scholarkit/editor/components/AppShell";
 import { HEADER_BUTTON } from "@scholarkit/editor/components/Dialog";
 import { ProjectPicker } from "@/components/ProjectPicker";
+import { usePosterSite } from "@/posters/use-site";
 import { PublishDialog } from "@/components/PublishDialog";
 import { ShareDialog } from "@scholarkit/editor/components/ShareDialog";
 import { desktopStore } from "@/lib/desktop-store";
@@ -336,6 +337,12 @@ export function Desktop() {
   const [dialog, setDialog] = useState<
     { ask: AccountAsk; note?: string } | "publish" | "share" | null
   >(null);
+  // A poster's QR code opens its page on the project's site; loaded again after publishing.
+  const posterSite = usePosterSite(
+    signedIn ? server : null,
+    session?.projectId ?? null,
+    dialog === "publish",
+  );
 
   // The macOS window buttons sit over the app's top left corner, which
   // makes room for them. A full-screen window has none.
@@ -696,6 +703,7 @@ export function Desktop() {
         <App
           key={session.id}
           store={session.appStore}
+          posterSite={posterSite}
           onSwitchProject={closeProject}
           onRenameProject={renameProject}
           status={status}

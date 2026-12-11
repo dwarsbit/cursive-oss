@@ -6,6 +6,7 @@ import { Select } from "@scholarkit/editor/components/Select";
 import { cn } from "@scholarkit/editor/lib/cn";
 import { tidyMarkdown, type Page } from "@scholarkit/editor/lib/page-file";
 import { t } from "@scholarkit/i18n";
+import { PosterQr, posterLink, shortLink, type PosterSite } from "./qr";
 import {
   MAX_COLUMNS,
   MIN_COLUMNS,
@@ -116,6 +117,8 @@ export function PosterStage({
   opened,
   update,
   onTitleDone,
+  path,
+  site = null,
 }: {
   page: Page;
   /** Counts the times the page was opened or changed elsewhere: the editors start again. */
@@ -123,8 +126,13 @@ export function PosterStage({
   update: (change: (current: Page) => Page) => void;
   /** The title was typed: the page's file takes its name. */
   onTitleDone?: () => void;
+  /** The page's file in the project, which the QR code's address names. */
+  path: string;
+  /** The project's site, for the QR code; null where there is none. */
+  site?: PosterSite | null;
 }) {
   const settings = readPosterSettings(page.properties);
+  const link = site && settings.qr ? posterLink(site, path) : null;
   const columns = readColumns(page.markdown);
   const layout = posterLayout(settings);
   const sheet = posterSheet(settings);
@@ -308,38 +316,41 @@ export function PosterStage({
               }
             >
               <header className="poster-head" key={`head:${opened}`}>
-                <HeaderLine
-                  className="poster-title"
-                  label={t("Poster title")}
-                  placeholder={t("Title of the poster")}
-                  value={page.title}
-                  autoFocus={empty}
-                  onChange={(title) => update((current) => ({ ...current, title }))}
-                  onDone={onTitleDone}
-                />
-                <HeaderLine
-                  className="poster-authors"
-                  label={t("Authors")}
-                  placeholder={t("Authors")}
-                  value={settings.authors}
-                  onChange={(authors) => setSettings({ authors })}
-                />
-                <div className="poster-where">
+                <div className="poster-head-text">
                   <HeaderLine
-                    className="poster-affiliation"
-                    label={t("Affiliation")}
-                    placeholder={t("Affiliation")}
-                    value={settings.affiliation}
-                    onChange={(affiliation) => setSettings({ affiliation })}
+                    className="poster-title"
+                    label={t("Poster title")}
+                    placeholder={t("Title of the poster")}
+                    value={page.title}
+                    autoFocus={empty}
+                    onChange={(title) => update((current) => ({ ...current, title }))}
+                    onDone={onTitleDone}
                   />
                   <HeaderLine
-                    className="poster-event"
-                    label={t("Conference")}
-                    placeholder={t("Conference, place and date")}
-                    value={settings.event}
-                    onChange={(event) => setSettings({ event })}
+                    className="poster-authors"
+                    label={t("Authors")}
+                    placeholder={t("Authors")}
+                    value={settings.authors}
+                    onChange={(authors) => setSettings({ authors })}
                   />
+                  <div className="poster-where">
+                    <HeaderLine
+                      className="poster-affiliation"
+                      label={t("Affiliation")}
+                      placeholder={t("Affiliation")}
+                      value={settings.affiliation}
+                      onChange={(affiliation) => setSettings({ affiliation })}
+                    />
+                    <HeaderLine
+                      className="poster-event"
+                      label={t("Conference")}
+                      placeholder={t("Conference, place and date")}
+                      value={settings.event}
+                      onChange={(event) => setSettings({ event })}
+                    />
+                  </div>
                 </div>
+                {link && <PosterQr link={link} />}
               </header>
               <div ref={columnsRoot} className="poster-columns">
                 {columns.map((column, index) => (
@@ -447,6 +458,30 @@ export function PosterStage({
             {settings.small ? t("Normal text") : t("Smaller text")}
           </button>
         </div>
+
+        {site && (
+          <>
+            <div className="poster-field">{t("QR code")}</div>
+            <label className="flex items-center gap-2 text-[13px]">
+              <input
+                type="checkbox"
+                className="size-3.5 accent-[var(--tint)]"
+                checked={settings.qr}
+                onChange={(event) => setSettings({ qr: event.target.checked })}
+              />
+              {t("Show a QR code")}
+            </label>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              {site.published
+                ? t("It opens this poster on your site, {address}.", {
+                    address: shortLink(site.url),
+                  })
+                : t(
+                    "It opens this poster on your site. Publish the project to make the link work.",
+                  )}
+            </p>
+          </>
+        )}
 
         {first !== undefined && (
           <div className="poster-warn" role="status">

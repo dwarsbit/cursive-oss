@@ -254,6 +254,22 @@ describe("a poster", () => {
     expect(part.columns).toEqual(["## Background", "## Results"]);
   });
 
+  it("has a QR code only when the poster asks for one and there is a site", () => {
+    const site = { url: "https://scholark.it/@devries/talks/", published: true };
+    const first = posterJob(withPoster, "Poster.md", site)?.parts[0];
+    expect(first?.kind === "poster" && first.qr).toBeNull();
+    const withQr: Project = {
+      ...withPoster,
+      pages: { "Poster.md": poster.replace("type: poster", "type: poster\nqr: true") },
+    };
+    const part = posterJob(withQr, "Poster.md", site)?.parts[0];
+    expect(part?.kind === "poster" && part.qr).toBe(
+      "https://scholark.it/@devries/talks/_page/Poster.md",
+    );
+    const none = posterJob(withQr, "Poster.md", null)?.parts[0];
+    expect(none?.kind === "poster" && none.qr).toBeNull();
+  });
+
   it("is only a poster when the page is one", () => {
     expect(posterJob(project, Object.keys(project.pages)[0])).toBeNull();
     expect(posterJob(withPoster, null)).toBeNull();

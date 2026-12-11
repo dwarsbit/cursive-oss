@@ -141,6 +141,7 @@ import {
 } from "@/slides/deck";
 import { Presenter } from "@/slides/Presenter";
 import { SlideStage } from "@/slides/SlideStage";
+import type { PosterSite } from "@/posters/qr";
 import { PosterStage } from "@/posters/PosterStage";
 import { isPoster, NEW_POSTER } from "@/posters/poster";
 import { useDeck } from "@/slides/use-deck";
@@ -288,8 +289,11 @@ export default function App({
   status,
   presence,
   assistant,
+  posterSite = null,
 }: {
   store: ProjectStore;
+  /** The project's site, for a poster's QR code; null where the project has none, as in the demo. */
+  posterSite?: PosterSite | null;
   /** The page a new visitor sees first. */
   firstOpen?: string;
   /** Opens another project, where the app can. */
@@ -1741,6 +1745,8 @@ export default function App({
                 opened={opened}
                 update={update}
                 onTitleDone={() => void syncFileName()}
+                path={active ?? ""}
+                site={posterSite}
               />
             ) : mode === "visual" ? (
               <>
@@ -1890,6 +1896,7 @@ export default function App({
           project={project}
           active={active}
           presentation={deck !== null}
+          posterSite={posterSite}
           onClose={() => setExporting(false)}
         />
       )}
