@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.18.0 (unreleased)
+## 0.18.0 (2026-12-11)
 
 - **Posters**: add a poster from the sidebar's **+** menu, or start from the new **Conference poster** template. A poster is one sheet, A0 to A3 or 36 × 48 inches, upright or on its side, in two to four columns and one of six colors. Each `---` starts a column and each heading 2 a section. A column that runs past the bottom says so, with a way to fix it, and the panel shows the smallest text in points and from how far away it reads.
 - **Export poster**: **Export…** on a poster saves a PDF for printing at the poster's size, or on a smaller sheet for a test print, a small PDF to share, one large PowerPoint slide, or a PNG picture. Before you print it shows the smallest text in points and names each image that will look blurry, below 150 dpi.
