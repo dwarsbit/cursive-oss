@@ -10,6 +10,7 @@
 - The site theme **Poster** is now called **Gallery**. Sites that use it keep it.
 - **Settings** in the browser opens on **Appearance** now, instead of an empty **General** section.
 - **The status line** at the bottom says **Saved**, then fades after two seconds. What needs your attention stays, such as working offline or someone else in the project.
+- **The upgrade dialog** lists Practice in Primer, our new app for practice and cards, among what Plus adds, in place of Quiz me.
 
 ## 0.17.0 (2026-12-10)
 
