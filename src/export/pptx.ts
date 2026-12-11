@@ -24,8 +24,10 @@ type TextProps = PptxGenJS.TextProps;
 const FONT = "Arial";
 const MONO = "Courier New";
 /** A slide is 960 by 540 pixels and 10 by 5.625 inches. */
-const INCH = 96;
-const pt = (px: number) => Math.round(px * 0.75 * 10) / 10;
+const SLIDE_INCH = 96;
+/** Sizes in points, from pixels at so many to the inch. */
+const pointsAt = (inch: number) => (px: number) =>
+  Math.round(((px * 72) / inch) * 10) / 10;
 
 interface Place {
   x: number;
@@ -34,16 +36,18 @@ interface Place {
   h: number;
 }
 
-/** Where an element sits on its slide, in inches. */
-const placeOf = (element: Element, page: DOMRect): Place => {
-  const r = element.getBoundingClientRect();
-  return {
-    x: (r.left - page.left) / INCH,
-    y: (r.top - page.top) / INCH,
-    w: Math.max(r.width, 1) / INCH,
-    h: Math.max(r.height, 1) / INCH,
+/** Where an element sits on its slide, in inches, at so many pixels to the inch. */
+const placesAt =
+  (INCH: number) =>
+  (element: Element, page: DOMRect): Place => {
+    const r = element.getBoundingClientRect();
+    return {
+      x: (r.left - page.left) / INCH,
+      y: (r.top - page.top) / INCH,
+      w: Math.max(r.width, 1) / INCH,
+      h: Math.max(r.height, 1) / INCH,
+    };
   };
-};
 
 /** One paragraph of a text box: its runs and how it is set. */
 interface Para {
@@ -103,7 +107,9 @@ function parasOf(element: Element, counter: FootnoteCounter, level = 0): Para[] 
 }
 
 /** Paragraphs as PowerPoint text. */
-function textOf(paras: Para[], tint: string): TextProps[] {
+function textOf(paras: Para[], look: Look): TextProps[] {
+  const { tint } = look;
+  const pt = pointsAt(look.inch);
   const out: TextProps[] = [];
   paras.forEach((para, index) => {
     const style = getComputedStyle(para.element);
@@ -173,6 +179,8 @@ const dataOf = (data: Uint8Array, type: string) =>
   `image/${type === "jpg" ? "jpeg" : type};base64,${base64(data)}`;
 
 interface Look {
+  /** Pixels to the inch: 96 on a slide; on a poster, as its sheet is large. */
+  inch: number;
   tint: string;
   line: string;
   ink: string;
@@ -187,6 +195,9 @@ async function block(
   counter: FootnoteCounter,
   look: Look,
 ): Promise<void> {
+  const INCH = look.inch;
+  const pt = pointsAt(INCH);
+  const placeOf = placesAt(INCH);
   const tag = element.tagName;
   const place = placeOf(element, page);
   const style = getComputedStyle(element);
@@ -208,7 +219,7 @@ async function block(
     }
     const caption = figure.querySelector("figcaption");
     if (caption) {
-      slide.addText(textOf(parasOf(caption, counter), look.tint), {
+      slide.addText(textOf(parasOf(caption, counter), look), {
         ...TEXT_BOX,
         ...placeOf(caption, page),
       });
@@ -295,7 +306,7 @@ async function block(
       rows.map((row) =>
         [...row.children].map((cell) => {
           const head = cell.tagName === "TH";
-          const text = textOf(parasOf(cell, counter), look.tint);
+          const text = textOf(parasOf(cell, counter), look);
           return {
             text: text.length ? text : "",
             options: {
@@ -349,7 +360,7 @@ async function block(
     const innerPlace = placeOf(inner, page);
     const padX = inner === element ? (parseFloat(style.paddingLeft) || 0) / INCH : 0;
     const padY = inner === element ? (parseFloat(style.paddingTop) || 0) / INCH : 0;
-    slide.addText(textOf(parasOf(inner, counter), look.tint), {
+    slide.addText(textOf(parasOf(inner, counter), look), {
       ...TEXT_BOX,
       x: innerPlace.x + padX,
       y: innerPlace.y + padY,
@@ -376,7 +387,7 @@ async function block(
     tag === "BLOCKQUOTE"
       ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.borderLeftWidth) || 0)
       : 0;
-  slide.addText(textOf(paras, look.tint), {
+  slide.addText(textOf(paras, look), {
     ...TEXT_BOX,
     x: place.x + inset / INCH,
     y: place.y,
@@ -387,7 +398,14 @@ async function block(
 }
 
 /** The short rule a title slide has above its text. */
-function titleRule(pptx: PptxGenJS, slide: Slide, doc: Element, page: DOMRect) {
+function titleRule(
+  pptx: PptxGenJS,
+  slide: Slide,
+  doc: Element,
+  page: DOMRect,
+  look: Look,
+) {
+  const INCH = look.inch;
   const rule = getComputedStyle(doc, "::before");
   if (rule.content === "none" || rule.content === "normal") return;
   const width = parseFloat(rule.width);
@@ -415,6 +433,9 @@ function titleRule(pptx: PptxGenJS, slide: Slide, doc: Element, page: DOMRect) {
 
 /** One slide of the export, drawn into PowerPoint's. */
 async function drawSlide(pptx: PptxGenJS, element: Element, notes: string, look: Look) {
+  const INCH = look.inch;
+  const pt = pointsAt(INCH);
+  const placeOf = placesAt(INCH);
   const slide = pptx.addSlide();
   const pageElement = element.querySelector(".slide-page");
   if (!pageElement) return;
@@ -429,7 +450,7 @@ async function drawSlide(pptx: PptxGenJS, element: Element, notes: string, look:
   const doc = pageElement.querySelector(".doc");
   const counter = new FootnoteCounter();
   if (doc) {
-    titleRule(pptx, slide, doc, page);
+    titleRule(pptx, slide, doc, page, look);
     for (const child of doc.children) {
       await block(pptx, slide, child, page, counter, look);
     }
@@ -448,7 +469,7 @@ async function drawSlide(pptx: PptxGenJS, element: Element, notes: string, look:
       runs: [{ text: `${index + 1}  ` }, ...inlineRuns(item)],
       element: item,
     }));
-    slide.addText(textOf(paras, look.tint), {
+    slide.addText(textOf(paras, look), {
       ...TEXT_BOX,
       x: place.x,
       y: place.y + (parseFloat(getComputedStyle(footnotes).paddingTop) || 0) / INCH,
@@ -485,6 +506,7 @@ export async function makePptx(
   const token = (name: string, fallback: string) =>
     hex(style.getPropertyValue(name).trim() || fallback) ?? fallback.slice(1);
   const look: Look = {
+    inch: SLIDE_INCH,
     tint: token("--tint", "#9a4a1c"),
     line: token("--border", "#e4e0e4"),
     ink: hex(style.color) ?? "1b141a",
@@ -506,4 +528,93 @@ export async function makePptx(
     files.push({ name: part.title, bytes });
   }
   return files;
+}
+
+/**
+ * A poster as one large slide at its sheet's size, for print shops that
+ * ask for PowerPoint: the header as a colored band, and each column's
+ * blocks where the poster has them, as text PowerPoint edits.
+ */
+export async function makePosterPptx(
+  root: HTMLElement,
+  job: ExportJob,
+  sheet: { width: number; height: number },
+): Promise<Uint8Array> {
+  const part = job.parts[0];
+  const element = root.querySelector(".poster-sheet");
+  if (part?.kind !== "poster" || !element) throw new Error("No poster to export.");
+  const { default: Pptx } = await import("pptxgenjs");
+  const pptx = new Pptx();
+  const width = sheet.width / 25.4;
+  const height = sheet.height / 25.4;
+  pptx.defineLayout({ name: "POSTER", width, height });
+  pptx.layout = "POSTER";
+  pptx.title = part.title;
+  pptx.company = "";
+  pptx.theme = { headFontFace: FONT, bodyFontFace: FONT };
+
+  const page = element.getBoundingClientRect();
+  const style = getComputedStyle(element);
+  const token = (name: string, fallback: string) =>
+    hex(style.getPropertyValue(name).trim() || fallback) ?? fallback.slice(1);
+  const look: Look = {
+    inch: page.width / width,
+    tint: token("--poster-accent", "#9a4a1c"),
+    line: token("--border", "#e4e0e4"),
+    ink: hex(style.color) ?? "1b141a",
+    muted: token("--muted-foreground", "#6e636c"),
+  };
+  const pt = pointsAt(look.inch);
+  const placeOf = placesAt(look.inch);
+  const slide = pptx.addSlide();
+  slide.background = { color: hex(style.backgroundColor) ?? "ffffff" };
+
+  const head = element.querySelector(".poster-head");
+  if (head) {
+    slide.addShape(pptx.ShapeType.rect, {
+      ...placeOf(head, page),
+      fill: { color: hex(getComputedStyle(head).backgroundColor) ?? look.tint },
+      line: { type: "none" },
+    });
+    const lines = head.querySelectorAll(
+      ".poster-title, .poster-authors, .poster-where > div",
+    );
+    for (const line of lines) {
+      const lineStyle = getComputedStyle(line);
+      const size = parseFloat(lineStyle.fontSize) || 14;
+      const place = placeOf(line, page);
+      slide.addText(line.textContent ?? "", {
+        ...TEXT_BOX,
+        ...place,
+        // A little room, as Arial sets some lines wider than the app's typeface.
+        w: place.w + 0.3,
+        fontFace: FONT,
+        fontSize: pt(size),
+        bold: (Number(lineStyle.fontWeight) || 400) >= 600,
+        color: hex(lineStyle.color) ?? "ffffff",
+      });
+    }
+  }
+
+  const counter = new FootnoteCounter();
+  for (const doc of element.querySelectorAll(".poster-column .doc")) {
+    for (const child of doc.children) {
+      await block(pptx, slide, child, page, counter, look);
+      // A section's heading has a rule under it.
+      const rule = getComputedStyle(child);
+      const thick = parseFloat(rule.borderBottomWidth) || 0;
+      if (/^H[12]$/.test(child.tagName) && thick > 0) {
+        const place = placeOf(child, page);
+        slide.addShape(pptx.ShapeType.rect, {
+          x: place.x,
+          y: place.y + place.h - thick / look.inch,
+          w: place.w,
+          h: thick / look.inch,
+          fill: { color: hex(rule.borderBottomColor) ?? look.tint },
+          line: { type: "none" },
+        });
+      }
+    }
+  }
+  return (await pptx.write({ outputType: "uint8array" })) as Uint8Array;
 }

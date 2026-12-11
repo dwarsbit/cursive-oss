@@ -19,6 +19,7 @@ import type { Project } from "@/lib/project";
 import {
   buildJob,
   countSlides,
+  posterJob,
   defaultPaper,
   fileName,
   FORMATS,
@@ -37,6 +38,7 @@ import { revealExport, saveExport, type ExportFile } from "./save";
 import { t, tn } from "@scholarkit/i18n";
 import { Check, Info } from "lucide-react";
 import { courseSummary } from "./questions";
+import { PosterExport } from "@/posters/PosterExport";
 
 /** Opens the system's print window, where the reader saves the PDF. */
 const print = (): Promise<void> =>
@@ -209,16 +211,37 @@ function Segmented<T extends string>({
 }
 
 /**
+ * Exports the open page or the whole project. An open poster has its own
+ * dialog, which can hand over to this one for the whole project.
+ */
+export function ExportDialog(props: {
+  project: Project;
+  active: string | null;
+  presentation: boolean;
+  onClose: () => void;
+}) {
+  const { project, active, onClose } = props;
+  const poster = useMemo(() => posterJob(project, active), [project, active]);
+  const [whole, setWhole] = useState(false);
+  if (poster && !whole)
+    return (
+      <PosterExport job={poster} onClose={onClose} onProject={() => setWhole(true)} />
+    );
+  return <PagesExport {...props} initialScope={poster ? "project" : undefined} />;
+}
+
+/**
  * Exports the open page, or the whole project, as PDF, PowerPoint, Word
  * or HTML. The pages are drawn out of sight, as the PDF prints them. The
  * PDF is saved as a file (see pdf.ts), or goes to the system's print
  * window for paper; the other formats are made from those pages and saved
  * as a file.
  */
-export function ExportDialog({
+function PagesExport({
   project,
   active,
   presentation,
+  initialScope,
   onClose,
 }: {
   project: Project;
@@ -226,6 +249,8 @@ export function ExportDialog({
   active: string | null;
   /** The open page is a presentation. */
   presentation: boolean;
+  /** What it starts on: the open page when there is one. */
+  initialScope?: Scope;
   onClose: () => void;
 }) {
   const [format, setFormat] = useState<Format>(() => {
@@ -237,7 +262,9 @@ export function ExportDialog({
     return isPaper(saved) ? saved : defaultPaper(navigator.language);
   });
   const [mode, setMode] = useState<PdfMode>("save");
-  const [scope, setScope] = useState<Scope>(active ? "page" : "project");
+  const [scope, setScope] = useState<Scope>(
+    initialScope ?? (active ? "page" : "project"),
+  );
   const [notes, setNotes] = useState(false);
   const [job, setJob] = useState<ExportJob | null>(null);
   const [phase, setPhase] = useState<Phase>("choose");

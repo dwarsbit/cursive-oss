@@ -142,6 +142,10 @@ now you run it from the source, as described under [Develop](#develop).
   so, and you make the text smaller, move its last block on or add a
   column. The panel shows the smallest text in points and from how far
   away it reads.
+- **Export a poster**: a PDF for printing at its size, or on a smaller
+  sheet for a test print, a small PDF to share, one large PowerPoint slide
+  or a PNG picture. Before you print, the export names the images that
+  will look blurry: those below 150 dpi on paper.
 - **One Markdown file**: the poster's size, color and header are in its
   front matter, so other Markdown tools show it as one document.
 

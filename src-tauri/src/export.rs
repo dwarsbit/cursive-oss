@@ -6,13 +6,14 @@ use tauri_plugin_dialog::DialogExt;
 
 /// The kinds of file an export may be saved as, with the name the save
 /// dialog gives each.
-const KINDS: [(&str, &str); 6] = [
+const KINDS: [(&str, &str); 7] = [
     ("csv", "CSV"),
     ("pptx", "PowerPoint"),
     ("docx", "Word"),
     ("html", "HTML"),
     ("zip", "ZIP"),
     ("imscc", "Common Cartridge"),
+    ("png", "PNG image"),
 ];
 
 /// The file an export saved last, for "Show in folder".

@@ -10,6 +10,7 @@ import { SlideView } from "@/slides/SlideView";
 import type { Slide } from "@/slides/deck";
 import { pageRule, type ExportJob, type Part } from "./job";
 import { PrintDoc } from "./PrintDoc";
+import { PosterPrint } from "@/posters/PosterPrint";
 
 function Slides({
   part,
@@ -41,7 +42,9 @@ function Slides({
 const partMarkdown = (part: Part): string =>
   part.kind === "slides"
     ? part.slides.map((slide) => slide.body).join("\n\n")
-    : part.markdown;
+    : part.kind === "poster"
+      ? part.columns.join("\n\n")
+      : part.markdown;
 
 /**
  * What an export draws: what the PDF prints, and what Word, PowerPoint
@@ -52,14 +55,19 @@ const partMarkdown = (part: Part): string =>
 export function PrintView({
   job,
   pageStyle,
+  sheet,
   onReady,
 }: {
   job: ExportJob;
   /** The page rule, when the export sets the sheet itself rather than the print window. */
   pageStyle?: string;
+  /** The sheet a poster prints on, in millimetres; without it, the poster's layout size. */
+  sheet?: { width: number; height: number };
   onReady: (root: HTMLElement) => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  // The poster is drawn again on another sheet.
+  const sheetSize = sheet ? `${sheet.width}×${sheet.height}` : "";
   const ready = useRef(onReady);
   useEffect(() => {
     ready.current = onReady;
@@ -95,7 +103,7 @@ export function PrintView({
     return () => {
       current = false;
     };
-  }, [job]);
+  }, [job, sheetSize]);
 
   return createPortal(
     <PrintPagesProvider value={job.pages ?? null}>
@@ -119,7 +127,11 @@ export function PrintView({
         )}
         {job.parts.map((part, index) => (
           <PagePathProvider key={part.path} value={part.path}>
-            {part.kind === "slides" && job.format === "slides" ? (
+            {part.kind === "poster" ? (
+              <ReferencesProvider markdown={partMarkdown(part)} style={part.style}>
+                <PosterPrint part={part} sheet={sheet} />
+              </ReferencesProvider>
+            ) : part.kind === "slides" && job.format === "slides" ? (
               <ReferencesProvider markdown={partMarkdown(part)} style={part.style}>
                 <Slides part={part} index={index} notes={false} />
               </ReferencesProvider>

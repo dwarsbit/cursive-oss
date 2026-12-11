@@ -21,8 +21,9 @@ pub struct Sheet {
 }
 
 impl Sheet {
+    /// From A6 to a 36 by 48 inch poster, and a little more.
     fn valid(&self) -> bool {
-        let size = |v: f64| v.is_finite() && (50.0..=1000.0).contains(&v);
+        let size = |v: f64| v.is_finite() && (50.0..=1300.0).contains(&v);
         let margin = |v: f64| v.is_finite() && (0.0..=50.0).contains(&v);
         size(self.width) && size(self.height) && self.margin.iter().all(|&m| margin(m))
     }
@@ -337,6 +338,12 @@ mod tests {
             margin: [18.0, 17.0, 18.0, 17.0],
         };
         assert!(a4.valid());
+        assert!(Sheet {
+            width: 914.4,
+            height: 1219.2,
+            margin: [0.0; 4],
+        }
+        .valid());
         assert!(!Sheet {
             width: f64::NAN,
             ..a4

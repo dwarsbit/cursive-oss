@@ -924,6 +924,26 @@
   color: color-mix(in srgb, var(--foreground) 80%, var(--muted-foreground));
 }
 
+/* A poster is one sheet, its layout scaled to the sheet's size. */
+.print-poster-sheet {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+.print-root .poster-sheet {
+  box-shadow: none;
+}
+.print-root .poster-column .doc {
+  font-size: 11px;
+  line-height: 1.45;
+}
+.print-root .poster-small .poster-column .doc {
+  font-size: 9.35px;
+}
+.confirm.poster-export {
+  width: min(46rem, calc(100vw - 2rem));
+}
+
 /* On paper nothing scrolls and nothing opens: show all of it. */
 .print-root .doc pre {
   white-space: pre-wrap;

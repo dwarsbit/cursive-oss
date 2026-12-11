@@ -104,7 +104,9 @@ export function courseSummary(job: ExportJob): CourseSummary {
     const markdown =
       part.kind === "page"
         ? part.markdown
-        : part.slides.map((slide) => slide.body).join("\n\n");
+        : part.kind === "poster"
+          ? part.columns.join("\n\n")
+          : part.slides.map((slide) => slide.body).join("\n\n");
     for (const match of markdown.matchAll(FENCE)) {
       const kind = match[2];
       if (questionOf(kind, match[3])) out.questions++;

@@ -4,6 +4,12 @@ import { isDatabase } from "@scholarkit/editor/lib/database";
 import { readPage } from "@scholarkit/editor/lib/page-file";
 import { buildTree, pageLabel, type Project, type TreeNode } from "@/lib/project";
 import { isPresentation, readDeck, type Slide } from "@/slides/deck";
+import {
+  isPoster,
+  readColumns,
+  readPosterSettings,
+  type PosterSettings,
+} from "@/posters/poster";
 import { t } from "@scholarkit/i18n";
 
 /** What goes into the export: the open page, or every page of the project. */
@@ -42,7 +48,15 @@ export type Part =
       /** A database's page: its first view follows its text. */
       database?: boolean;
     }
-  | { kind: "slides"; path: string; title: string; slides: Slide[]; style: string };
+  | { kind: "slides"; path: string; title: string; slides: Slide[]; style: string }
+  | {
+      kind: "poster";
+      path: string;
+      title: string;
+      settings: PosterSettings;
+      columns: string[];
+      style: string;
+    };
 
 /** A line of the contents list on the first sheet of a project. */
 export interface ContentsLine {
@@ -59,8 +73,9 @@ export interface ExportJob {
    * `slides`: every sheet is one slide, at the slide's own size.
    * `paper`: pages of text on the paper the reader chooses, with slides
    * drawn as pictures on them.
+   * `poster`: one poster, as one sheet.
    */
-  format: "slides" | "paper";
+  format: "slides" | "paper" | "poster";
   notes: boolean;
   parts: Part[];
   /** The contents list of a whole project; null for a single page. */
@@ -89,6 +104,35 @@ function part(path: string, source: string): Part {
         style,
         ...(isDatabase(source) ? { database: true } : {}),
       };
+}
+
+/**
+ * The open page as a poster: one sheet, for a PDF, PowerPoint or a
+ * picture. Null when the open page isn't a poster.
+ */
+export function posterJob(project: Project, active: string | null): ExportJob | null {
+  if (!active || !(active in project.pages)) return null;
+  const source = project.pages[active];
+  const page = readPage(source);
+  if (!isPoster(page)) return null;
+  const title = pageLabel(active, source);
+  return {
+    name: title,
+    format: "poster",
+    notes: false,
+    parts: [
+      {
+        kind: "poster",
+        path: active,
+        title,
+        settings: readPosterSettings(page.properties),
+        columns: readColumns(page.markdown),
+        style: styleOfProperties(page.properties).id,
+      },
+    ],
+    contents: null,
+    pages: project.pages,
+  };
 }
 
 /** The pages of a tree in the order the sidebar lists them. */
@@ -188,7 +232,9 @@ function slidesJob(project: Project, active: string | null, scope: Scope) {
 export const pageRule = (format: ExportJob["format"]) =>
   format === "slides"
     ? "@page { size: 10in 5.625in; margin: 0; }"
-    : "@page { margin: 18mm 17mm; }";
+    : format === "poster"
+      ? "@page { margin: 0; }"
+      : "@page { margin: 18mm 17mm; }";
 
 /** The paper a PDF of pages is saved on. With the print window, the reader picks it there. */
 export type Paper = "a4" | "letter";

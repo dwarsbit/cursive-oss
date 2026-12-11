@@ -68,3 +68,39 @@ export async function savePdf(
   const bytes = new Uint8Array(await response.arrayBuffer());
   return saveExport({ name, extension: "pdf", bytes });
 }
+
+/** The long side of an image in a PDF to share, in pixels. */
+const SHARE_SIDE = 1600;
+
+/**
+ * Makes the export's large images smaller, for a PDF to send around: at
+ * most SHARE_SIDE pixels on their long side. Drawings stay as they are,
+ * and so does an image this browser won't let a page read.
+ */
+export async function shrinkImages(root: HTMLElement, longest = SHARE_SIDE) {
+  for (const img of root.querySelectorAll("img")) {
+    const { naturalWidth: width, naturalHeight: height } = img;
+    if (!width || !height || Math.max(width, height) <= longest) continue;
+    const src = img.currentSrc || img.src;
+    if (/^data:image\/svg|\.svg(?:$|[?#])/i.test(src)) continue;
+    const scale = longest / Math.max(width, height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const context = canvas.getContext("2d");
+    if (!context) continue;
+    context.drawImage(img, 0, 0, canvas.width, canvas.height);
+    // Images that may be see-through stay PNG; photos become JPEG.
+    const clear = /^data:image\/(?:png|gif|webp)|\.(?:png|gif|webp)(?:$|[?#])/i.test(
+      img.dataset.file || src,
+    );
+    try {
+      img.src = clear
+        ? canvas.toDataURL("image/png")
+        : canvas.toDataURL("image/jpeg", 0.85);
+      await img.decode().catch(() => {});
+    } catch {
+      // An image from elsewhere can't be read back: it stays at its size.
+    }
+  }
+}

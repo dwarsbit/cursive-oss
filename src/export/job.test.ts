@@ -8,6 +8,7 @@ import {
   hasSlides,
   isFormat,
   pageRule,
+  posterJob,
   sheetOf,
   sheetRule,
 } from "./job";
@@ -217,5 +218,48 @@ describe("the sheet of a PDF saved without the print window", () => {
       "@page { size: 210mm 297mm; margin: 18mm 17mm 18mm 17mm; }",
     );
     expect(sheetRule(a4, false)).toBe("@page { size: 210mm 297mm; margin: 0; }");
+  });
+});
+
+describe("a poster", () => {
+  const poster = [
+    "---",
+    "title: Reading on paper",
+    "type: poster",
+    "size: a1",
+    "authors: A. de Vries",
+    "---",
+    "",
+    "## Background",
+    "",
+    "---",
+    "",
+    "## Results",
+  ].join("\n");
+  const withPoster: Project = {
+    name: "Talks",
+    folders: [],
+    pages: { "Poster.md": poster },
+  };
+
+  it("is one sheet with its settings and columns", () => {
+    const job = posterJob(withPoster, "Poster.md");
+    expect(job?.format).toBe("poster");
+    const part = job?.parts[0];
+    expect(part?.kind).toBe("poster");
+    if (part?.kind !== "poster") return;
+    expect(part.title).toBe("Reading on paper");
+    expect(part.settings.size).toBe("a1");
+    expect(part.settings.authors).toBe("A. de Vries");
+    expect(part.columns).toEqual(["## Background", "## Results"]);
+  });
+
+  it("is only a poster when the page is one", () => {
+    expect(posterJob(project, Object.keys(project.pages)[0])).toBeNull();
+    expect(posterJob(withPoster, null)).toBeNull();
+  });
+
+  it("prints with no margins", () => {
+    expect(pageRule("poster")).toBe("@page { margin: 0; }");
   });
 });

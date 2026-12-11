@@ -17,6 +17,7 @@ export const TYPES: Record<string, string> = {
   zip: "application/zip",
   imscc: "application/zip",
   pdf: "application/pdf",
+  png: "image/png",
 };
 
 /**

@@ -16,7 +16,7 @@ const dataUrl = (blob: Blob) =>
   });
 
 /** A file the page loads, as an address that holds its bytes; the address itself when it can't be read. */
-async function inlined(url: string): Promise<string> {
+export async function inlined(url: string): Promise<string> {
   if (url.startsWith("data:")) return url;
   try {
     const response = await fetch(url);
@@ -48,7 +48,7 @@ function loaded(rule: CSSFontFaceRule): boolean {
 }
 
 /** The app's styles, with the typefaces the export uses inside them. */
-async function styles(): Promise<string> {
+export async function styles(): Promise<string> {
   const out: string[] = [];
   for (const sheet of document.styleSheets) {
     let rules: CSSRuleList;
