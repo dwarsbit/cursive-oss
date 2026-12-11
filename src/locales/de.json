@@ -625,6 +625,12 @@
     "other": "{count} Artikel hinzufügen"
   },
   "Add papers": "Artikel hinzufügen",
+  "Pause": "Pausieren",
+  "Play": "Abspielen",
+  "This recording can't be played here.": "Diese Aufnahme kann hier nicht abgespielt werden.",
+  "Where in the recording": "Stelle in der Aufnahme",
+  "Back 5 seconds": "5 Sekunden zurück",
+  "Speed": "Geschwindigkeit",
   "Sign in to your Scholarkit account to cite from your binders.": "Melde dich bei deinem Scholarkit-Konto an, um aus deinen Bindern zu zitieren.",
   "No binders yet. A binder you sync with your account shows up here.": "Noch keine Binder. Ein Binder, den du mit deinem Konto synchronisierst, erscheint hier.",
   "{count} binders": {
@@ -897,6 +903,7 @@
   "ch. {chapter}": "Kap. {chapter}",
   "Kept page": "Gespeicherte Seite",
   "Picture": "Bild",
+  "Transcript": "Transkript",
   "Highlighted": "Markiert",
   "Topic": "Thema",
   "All": "Alle",

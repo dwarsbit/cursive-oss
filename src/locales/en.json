@@ -625,6 +625,12 @@
     "other": "Add {count} papers"
   },
   "Add papers": "Add papers",
+  "Pause": "Pause",
+  "Play": "Play",
+  "This recording can't be played here.": "This recording can't be played here.",
+  "Where in the recording": "Where in the recording",
+  "Back 5 seconds": "Back 5 seconds",
+  "Speed": "Speed",
   "Sign in to your Scholarkit account to cite from your binders.": "Sign in to your Scholarkit account to cite from your binders.",
   "No binders yet. A binder you sync with your account shows up here.": "No binders yet. A binder you sync with your account shows up here.",
   "{count} binders": {
@@ -897,6 +903,7 @@
   "ch. {chapter}": "ch. {chapter}",
   "Kept page": "Kept page",
   "Picture": "Picture",
+  "Transcript": "Transcript",
   "Highlighted": "Highlighted",
   "Topic": "Topic",
   "All": "All",
