@@ -88,7 +88,7 @@ const asFolderName = (name: string) =>
 
 const STATUS: Record<Exclude<SyncState["kind"], "error">, Status> = {
   syncing: { text: t("Saved. Syncing…") },
-  synced: { text: t("Saved and synced") },
+  synced: { text: t("Saved and synced"), done: true },
   offline: { text: t("Saved. Not synced: the server can't be reached"), warn: true },
   "signed-out": { text: t("Saved. Sign in to sync"), warn: true },
   gone: {

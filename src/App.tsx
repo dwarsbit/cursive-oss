@@ -68,6 +68,7 @@ import {
   type Reference,
 } from "@scholarkit/editor/references/reference";
 import { cn } from "@scholarkit/editor/lib/cn";
+import { useFaded } from "@scholarkit/editor/lib/fade";
 import type { ProjectPresence } from "@/lib/presence";
 import {
   plainText,
@@ -258,6 +259,8 @@ export interface Status {
   text: string;
   /** Something needs attention: shown with the warning dot. */
   warn?: boolean;
+  /** All saved and synced: the line fades after a moment, as "Saved" does. */
+  done?: boolean;
 }
 
 /** The works every page keeps in its references, once each, by key. */
@@ -564,6 +567,17 @@ export default function App({
         connection,
       })
     : null;
+
+  const statusText = problem
+    ? t("Not saved. {problem}", { problem })
+    : status?.warn
+      ? status.text
+      : (live?.text ?? status?.text ?? SAVED[store.place]);
+  // "Saved" and "Saved and synced" fade after a moment; what needs attention stays.
+  const savedFaded = useFaded(
+    statusText,
+    !problem && !live && (!status || status.done === true),
+  );
 
   const tree = useMemo(() => (project ? buildTree(project) : []), [project]);
   // The presentations, each with what its slides are called, and the posters.
@@ -1954,18 +1968,18 @@ export default function App({
         </div>
 
         <footer className="flex h-7 flex-none items-center gap-3.5 border-t px-3.5 text-2xs whitespace-nowrap text-muted-foreground tabular-nums">
-          <span className="inline-flex min-w-0 items-center gap-1.5" role="status">
+          <span
+            className={cn(
+              "inline-flex min-w-0 items-center gap-1.5 transition-opacity duration-500",
+              savedFaded && "opacity-0",
+            )}
+            role="status"
+          >
             <span
               aria-hidden
               className={`size-1.5 flex-none rounded-full ${problem || status?.warn || live?.tone === "warn" ? "bg-warning" : "bg-success"}`}
             />
-            <span className="truncate">
-              {problem
-                ? t("Not saved. {problem}", { problem })
-                : status?.warn
-                  ? status.text
-                  : (live?.text ?? status?.text ?? SAVED[store.place])}
-            </span>
+            <span className="truncate">{statusText}</span>
           </span>
           {/* The file's path helps where the project is a folder on this computer. */}
           {active && !mapView && store.place === "disk" && (

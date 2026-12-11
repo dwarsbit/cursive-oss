@@ -8,6 +8,8 @@
 - **QR code**: tick **Show a QR code** in a poster's panel to put a code in its header that opens the poster on your site. Export says where the code leads, or that the project isn't published yet.
 - **Draft talk or poster**: on a paper, the assistant drafts a talk (10, 15 or 20 minutes, with speaker notes) or a poster as a new page next to it, from the paper's own text, figures, tables and citations. Each slide and section says which part of the paper it comes from, and the draft names any number the paper doesn't have. **Undo draft** takes it away, **Keep** keeps it. With Plus and Pro, or your own model on any plan.
 - The site theme **Poster** is now called **Gallery**. Sites that use it keep it.
+- **Settings** in the browser opens on **Appearance** now, instead of an empty **General** section.
+- **The status line** at the bottom says **Saved**, then fades after two seconds. What needs your attention stays, such as working offline or someone else in the project.
 
 ## 0.17.0 (2026-12-10)
 
