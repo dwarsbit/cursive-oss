@@ -6,6 +6,7 @@
 - **Export poster**: **Export…** on a poster saves a PDF for printing at the poster's size, or on a smaller sheet for a test print, a small PDF to share, one large PowerPoint slide, or a PNG picture. Before you print it shows the smallest text in points and names each image that will look blurry, below 150 dpi.
 - **Posters on your site**: a published poster is a page of its own, with its header in the poster's color and its columns side by side, one under the other on a phone.
 - **QR code**: tick **Show a QR code** in a poster's panel to put a code in its header that opens the poster on your site. Export says where the code leads, or that the project isn't published yet.
+- **Draft talk or poster**: on a paper, the assistant drafts a talk (10, 15 or 20 minutes, with speaker notes) or a poster as a new page next to it, from the paper's own text, figures, tables and citations. Each slide and section says which part of the paper it comes from, and the draft names any number the paper doesn't have. **Undo draft** takes it away, **Keep** keeps it. With Plus and Pro, or your own model on any plan.
 - The site theme **Poster** is now called **Gallery**. Sites that use it keep it.
 
 ## 0.17.0 (2026-12-10)

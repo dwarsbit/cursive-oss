@@ -6,6 +6,7 @@ import { Select } from "@scholarkit/editor/components/Select";
 import { cn } from "@scholarkit/editor/lib/cn";
 import { tidyMarkdown, type Page } from "@scholarkit/editor/lib/page-file";
 import { t } from "@scholarkit/i18n";
+import { PosterMarks } from "@/drafts/DraftBanner";
 import { PosterQr, posterLink, shortLink, type PosterSite } from "./qr";
 import {
   MAX_COLUMNS,
@@ -78,7 +79,7 @@ function HeaderLine({
 }
 
 /** A choice of a few options side by side. */
-function Segments<T extends string | number>({
+export function Segments<T extends string | number>({
   label,
   value,
   options,
@@ -119,6 +120,7 @@ export function PosterStage({
   onTitleDone,
   path,
   site = null,
+  draft = null,
 }: {
   page: Page;
   /** Counts the times the page was opened or changed elsewhere: the editors start again. */
@@ -130,6 +132,8 @@ export function PosterStage({
   path: string;
   /** The project's site, for the QR code; null where there is none. */
   site?: PosterSite | null;
+  /** The paper's title and the sections' sources, while the poster is a draft from it. */
+  draft?: { paper: string; sources: Map<string, string> } | null;
 }) {
   const settings = readPosterSettings(page.properties);
   const link = site && settings.qr ? posterLink(site, path) : null;
@@ -230,6 +234,7 @@ export function PosterStage({
 
   // ---------- Fit: which columns run past the bottom of the sheet ----------
   const columnsRoot = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState<number[]>([]);
   useEffect(() => {
     const element = columnsRoot.current;
@@ -305,6 +310,7 @@ export function PosterStage({
             style={{ width: layout.width * scale, height: layout.height * scale }}
           >
             <div
+              ref={sheetRef}
               className={cn("poster-sheet", settings.small && "poster-small")}
               style={
                 {
@@ -371,6 +377,14 @@ export function PosterStage({
                   </div>
                 ))}
               </div>
+              {draft && draft.sources.size > 0 && (
+                <PosterMarks
+                  sheet={sheetRef}
+                  sources={draft.sources}
+                  paper={draft.paper}
+                  stamp={`${key}:${scale}:${columns.length}`}
+                />
+              )}
             </div>
           </div>
         </div>

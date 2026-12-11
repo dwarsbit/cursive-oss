@@ -149,6 +149,11 @@ now you run it from the source, as described under [Develop](#develop).
 - **QR code**: a poster can carry a QR code in its header that opens the
   poster on your site, where it reads as a web page on a phone. Print
   it after you publish, and keep the poster's file name.
+- **Draft talk or poster**: the assistant drafts a talk or a poster from a
+  paper, as a new page next to it, using only the paper's text, figures,
+  tables and citations. Each slide and section says where in the paper
+  it comes from, and the draft names any number the paper doesn't have.
+  Undo the draft, or keep it.
 - **One Markdown file**: the poster's size, color and header are in its
   front matter, so other Markdown tools show it as one document.
 

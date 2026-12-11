@@ -5,6 +5,7 @@ import { Editor } from "@scholarkit/editor/components/Editor";
 import { cn } from "@scholarkit/editor/lib/cn";
 import { tidyMarkdown } from "@scholarkit/editor/lib/page-file";
 import { LAYOUTS, splitBlocks, type Slide } from "./deck";
+import { FromMark } from "@/drafts/DraftBanner";
 import { SlideFrame } from "./SlideFrame";
 import type { Deck } from "./use-deck";
 import { t } from "@scholarkit/i18n";
@@ -82,7 +83,16 @@ function LayoutMenu({ deck }: { deck: Deck }) {
 }
 
 /** The slide being worked on, at full size: its blocks, its layout and its notes. */
-export function SlideStage({ deck, opened }: { deck: Deck; opened: number }) {
+export function SlideStage({
+  deck,
+  opened,
+  draftOf = null,
+}: {
+  deck: Deck;
+  opened: number;
+  /** The paper's title, while the presentation is a draft from it. */
+  draftOf?: string | null;
+}) {
   const slide = deck.slides[deck.index];
   const editor = useRef<TiptapEditor | null>(null);
   const focusEditor = useRef<(() => void) | null>(null);
@@ -148,6 +158,11 @@ export function SlideStage({ deck, opened }: { deck: Deck; opened: number }) {
             >
               {t("Normal text")}
             </button>
+          )}
+          {draftOf && slide.from && (
+            <span className="ml-auto min-w-0">
+              <FromMark paper={draftOf} section={slide.from} />
+            </span>
           )}
         </div>
 

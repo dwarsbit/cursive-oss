@@ -32,6 +32,8 @@ export interface Slide {
   body: string;
   /** Speaker notes, plain text. */
   notes: string;
+  /** The section of the paper a drafted slide came from, until the draft is kept. */
+  from?: string;
 }
 
 export const LAYOUTS: Array<{ id: Layout; label: string; hint: string }> = [
@@ -121,6 +123,19 @@ const trimBlank = (lines: string[]) => {
   return lines.slice(from, to);
 };
 
+/** A one-line YAML value without its quotes. */
+function unquoted(value: string): string {
+  const raw = value.trim();
+  if (raw.startsWith('"')) {
+    try {
+      return String(JSON.parse(raw));
+    } catch {
+      return raw.replace(/^"|"$/g, "");
+    }
+  }
+  return raw.replace(/^'(.*)'$/, "$1");
+}
+
 function readSlide(source: string[]): Slide {
   let lines = trimBlank(source);
   const slide = emptySlide();
@@ -131,6 +146,7 @@ function readSlide(source: string[]): Slide {
       const plain = value.replace(/^(["'])(.*)\1$/, "$2").toLowerCase();
       if (key === "layout" && isLayout(plain)) slide.layout = plain;
       if (key === "text") slide.small = plain === "small";
+      if (key === "from" && value.trim()) slide.from = unquoted(value);
     }
     lines = lines.slice(first.to);
   }
@@ -197,6 +213,7 @@ function writeSlide(slide: Slide): string {
   const settings: string[] = [];
   if (slide.layout !== "content") settings.push(`layout: ${slide.layout}`);
   if (slide.small) settings.push("text: small");
+  if (slide.from) settings.push(`from: ${JSON.stringify(slide.from)}`);
   if (settings.length) parts.push(fence("slide", settings.join("\n")));
   const body = slide.body.trim();
   if (body) parts.push(body);

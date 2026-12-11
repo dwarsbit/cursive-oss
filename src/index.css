@@ -1888,3 +1888,87 @@ main .assistant-floating {
 .project-map-select:hover {
   background: var(--muted);
 }
+
+/* ---------- Drafts from a paper ---------- */
+
+.confirm.draft-dialog {
+  width: min(36rem, calc(100vw - 2rem));
+}
+.draft-kind button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+}
+.draft-pieces {
+  display: flex;
+  flex-direction: column;
+  max-height: 13.5rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.draft-pieces li + li {
+  border-top: 1px solid var(--border);
+}
+.draft-pieces label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.draft-pieces label:hover {
+  background: var(--muted);
+}
+.draft-banner {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 12px 0;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--tint-edge);
+  border-radius: 8px;
+  background: var(--tint-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.draft-banner > button {
+  margin-top: -1px;
+}
+.draft-from {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: var(--tint-soft);
+  color: var(--tint-foreground);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* On the poster: over its section's heading, at the sheet's scale. */
+.poster-from {
+  position: absolute;
+  z-index: 1;
+  max-width: 60%;
+  transform: translateY(calc(-100% - 2px));
+  pointer-events: none;
+}
+.poster-from .draft-from {
+  height: 16px;
+  padding: 0 6px;
+  font-size: 8.5px;
+  gap: 3px;
+  background: color-mix(in srgb, var(--poster-accent) 12%, white);
+}
+@media (max-width: 1100px) {
+  .draft-label {
+    display: none;
+  }
+}

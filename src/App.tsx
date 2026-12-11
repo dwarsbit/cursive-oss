@@ -1,4 +1,4 @@
-import { History, PanelLeft, Play, Upload, Waypoints } from "lucide-react";
+import { History, PanelLeft, Play, Sparkles, Upload, Waypoints } from "lucide-react";
 import {
   useDeferredValue,
   useEffect,
@@ -143,6 +143,18 @@ import { Presenter } from "@/slides/Presenter";
 import { SlideStage } from "@/slides/SlideStage";
 import type { PosterSite } from "@/posters/qr";
 import { PosterStage } from "@/posters/PosterStage";
+import { DraftBanner } from "@/drafts/DraftBanner";
+import { DraftDialog } from "@/drafts/DraftDialog";
+import {
+  draftMessages,
+  draftOf,
+  draftSources,
+  keepDraft,
+  posterFile,
+  talkFile,
+  type DraftOptions,
+} from "@/drafts/draft";
+import { numbersNotIn, readPaper } from "@/drafts/paper";
 import { isPoster, NEW_POSTER } from "@/posters/poster";
 import { useDeck } from "@/slides/use-deck";
 import { formatNumber, t, tn } from "@scholarkit/i18n";
@@ -1017,6 +1029,29 @@ export default function App({
   const isDeck = deck !== null;
   const poster = page !== null && !isDeck && isPoster(page);
 
+  // ---------- drafts from a paper ----------
+  const [drafting, setDrafting] = useState(false);
+  const draftPaper = page ? draftOf(page.properties) : null;
+  const paperSource = draftPaper ? (project?.pages[draftPaper] ?? null) : null;
+  const paperTitle = draftPaper
+    ? (paperSource !== null ? readPage(paperSource).title.trim() : "") ||
+      pageName(draftPaper)
+    : null;
+  const pageMarkdown = page?.markdown ?? "";
+  const draftMissing = useMemo(
+    () =>
+      paperSource !== null && draftPaper
+        ? numbersNotIn(pageMarkdown, readPage(paperSource).markdown)
+        : [],
+    [pageMarkdown, paperSource, draftPaper],
+  );
+  const pageProperties = page?.properties ?? "";
+  const posterSources = useMemo(() => draftSources(pageProperties), [pageProperties]);
+  const paperToDraft = useMemo(
+    () => (drafting && page ? readPaper(page.markdown) : null),
+    [drafting, page],
+  );
+
   // ---------- databases ----------
   const database = useMemo(
     () => (page && !isDeck ? readDatabase(page.properties) : null),
@@ -1468,6 +1503,50 @@ export default function App({
     onSettings: () => setSettings("assistant"),
     onLayout: (layout) => saveAssistant({ ...assistantSettings, layout }),
   };
+  /** Asks the model for a talk or poster from the open page, and opens it as a new page next to it. */
+  const runDraft = async (options: DraftOptions, signal: AbortSignal) => {
+    const send = host.send();
+    if (!send || !active || !page || !project)
+      throw new Error(t("Set up the assistant in Settings to ask."));
+    // The paper's file takes its title's name first, as it would when the new page opens.
+    syncFileName();
+    const paperPath = page.title.trim()
+      ? freePath(project, parentOf(active), fileNameFor(page.title), ".md", active)
+      : active;
+    const source = page;
+    const title = source.title.trim() || pageName(paperPath);
+    const paper = readPaper(source.markdown);
+    const reply = await send(
+      draftMessages(title, paper, options, source.properties),
+      [],
+      () => {},
+      signal,
+    );
+    if (host.ours()) void chat.refreshUsage();
+    if (signal.aborted) return;
+    const answer = reply.content ?? "";
+    const made =
+      options.kind === "talk"
+        ? talkFile(answer, paper, paperPath, t("Talk"), options)
+        : posterFile(answer, paper, paperPath, source, options);
+    if (!made)
+      throw new Error(
+        t("The draft came back incomplete. Try again, or ask for a shorter one."),
+      );
+    setDrafting(false);
+    newPage(parentOf(paperPath), made.file, readPage(made.file).title);
+  };
+  /** The draft as the author keeps it: without the marks of where it came from. */
+  const keepTheDraft = () =>
+    update((current) => readPage(keepDraft(writePage(current))));
+  /** Takes the draft away, and goes back to its paper. */
+  const undoDraft = () => {
+    if (!active) return;
+    const back = draftPaper && paperSource !== null ? draftPaper : null;
+    remove({ kind: "page", path: active, label: "", children: [] });
+    if (back) open(back);
+  };
+
   const askButton = (
     <AskAssistantButton chat={chat} docked={docked} readSelection={readSelection} />
   );
@@ -1662,6 +1741,20 @@ export default function App({
               <History className="size-3.5" aria-hidden />
             </button>
           )}
+          {page && !deck && !poster && !database && !mapView && (
+            <button
+              type="button"
+              className={cn(HEADER_BUTTON, "draft-button")}
+              title={t("Draft a talk or a poster from this page")}
+              onClick={() => {
+                setDrafting(true);
+                void chat.refreshUsage();
+              }}
+            >
+              <Sparkles className="size-3.5" aria-hidden />
+              <span className="draft-label">{t("Draft talk or poster")}</span>
+            </button>
+          )}
           {page && !mapView && (
             <button
               type="button"
@@ -1706,6 +1799,17 @@ export default function App({
             onOpenFile={store.openFile ? workspace.openFile : undefined}
           />
         )}
+        {page && draftPaper && !mapView && (deck || poster) && (
+          <DraftBanner
+            kind={deck ? "talk" : "poster"}
+            count={deck?.slides.length ?? 0}
+            paper={paperTitle}
+            missing={draftMissing}
+            onOpenPaper={paperSource !== null ? () => open(draftPaper) : null}
+            onUndo={undoDraft}
+            onKeep={keepTheDraft}
+          />
+        )}
         <div className={cn("flex min-h-0 flex-1", mapView && "hidden")}>
           <div
             className="min-h-0 min-w-0 flex-1 overflow-y-auto"
@@ -1738,7 +1842,11 @@ export default function App({
                 </div>
               </div>
             ) : deck && mode === "visual" ? (
-              <SlideStage deck={deck} opened={opened} />
+              <SlideStage
+                deck={deck}
+                opened={opened}
+                draftOf={draftPaper ? paperTitle : null}
+              />
             ) : poster && mode === "visual" ? (
               <PosterStage
                 page={page}
@@ -1747,6 +1855,11 @@ export default function App({
                 onTitleDone={() => void syncFileName()}
                 path={active ?? ""}
                 site={posterSite}
+                draft={
+                  draftPaper && paperTitle
+                    ? { paper: paperTitle, sources: posterSources }
+                    : null
+                }
               />
             ) : mode === "visual" ? (
               <>
@@ -1891,6 +2004,19 @@ export default function App({
       />
 
       {deck?.presenting && <Presenter deck={deck} />}
+      {drafting && page && paperToDraft && (
+        <DraftDialog
+          title={page.title.trim() || pageName(active ?? "")}
+          paper={paperToDraft}
+          source={assistantProps.source}
+          onDraft={runDraft}
+          onSettings={() => {
+            setDrafting(false);
+            setSettings("assistant");
+          }}
+          onClose={() => setDrafting(false)}
+        />
+      )}
       {exporting && (
         <ExportDialog
           project={project}
