@@ -58,6 +58,8 @@ describe("Fill column", () => {
       "6 experiments, N = 1,260",
     );
     expect(send.mock.calls[0][1]).toEqual([]);
+    // A short, simple job: the small model will do.
+    expect(send.mock.calls[0][4]).toEqual({ small: true });
     expect(
       await fillValue(send, { key: "n", kind: "number" }, "", entry, source, signal),
     ).toBe(6);

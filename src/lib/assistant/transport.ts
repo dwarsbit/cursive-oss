@@ -158,7 +158,7 @@ export function ownTurn(settings: AssistantSettings): SendTurn {
  * account's token and streams the answer back. Its failures come as
  * "assistant:<code>:<message>", with the server's code.
  */
-export const desktopTurn: SendTurn = (messages, tools, onText, signal) =>
+export const desktopTurn: SendTurn = (messages, tools, onText, signal, options) =>
   cancellable(signal, async (requestId) => {
     const onEvent = new Channel<{ kind: "text"; delta: string }>();
     onEvent.onmessage = (event) => {
@@ -166,7 +166,7 @@ export const desktopTurn: SendTurn = (messages, tools, onText, signal) =>
     };
     try {
       return await invoke<AssistantReply>("assistant_turn", {
-        args: { messages, tools, requestId },
+        args: { messages, tools, requestId, small: options?.small ?? false },
         onEvent,
       });
     } catch (error) {

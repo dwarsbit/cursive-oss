@@ -19,6 +19,9 @@ pub struct AssistantTurnArgs {
     pub tools: Vec<Value>,
     /// Chosen by the webview; names the turn for `assistant_cancel`.
     pub request_id: u32,
+    /// A short, simple job (the Fill column): the server may use its small model.
+    #[serde(default)]
+    pub small: bool,
 }
 
 /// What streams to the webview while a turn runs.
@@ -137,6 +140,15 @@ pub async fn assistant_turn(
         .await
 }
 
+/// What a turn sends to the server.
+fn turn_body(args: &AssistantTurnArgs) -> Value {
+    let mut body = json!({ "app": "cursive", "messages": args.messages, "tools": args.tools });
+    if args.small {
+        body["size"] = json!("small");
+    }
+    body
+}
+
 async fn run(
     server: &str,
     token: &str,
@@ -146,7 +158,7 @@ async fn run(
     let mut response = client()?
         .post(format!("{server}/api/assistant/turn"))
         .bearer_auth(token)
-        .json(&json!({ "app": "cursive", "messages": args.messages, "tools": args.tools }))
+        .json(&turn_body(args))
         .send()
         .await
         .map_err(|_| notice("offline", ""))?;
@@ -232,5 +244,18 @@ mod tests {
         );
         assert_eq!(refused(502, "<html>"), "assistant:model_unavailable:");
         assert_eq!(refused(401, ""), "assistant:unauthorized:");
+    }
+
+    #[test]
+    fn asks_for_the_small_model_only_for_small_jobs() {
+        let args = |small| AssistantTurnArgs {
+            messages: vec![json!({ "role": "user", "content": "Sample?" })],
+            tools: vec![],
+            request_id: 1,
+            small,
+        };
+        assert_eq!(turn_body(&args(true))["size"], "small");
+        assert!(turn_body(&args(false)).get("size").is_none());
+        assert_eq!(turn_body(&args(false))["app"], "cursive");
     }
 }

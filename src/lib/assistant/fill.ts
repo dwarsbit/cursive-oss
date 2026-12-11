@@ -84,11 +84,13 @@ export async function fillValue(
   source: string,
   signal: AbortSignal,
 ): Promise<CellValue> {
+  // A short, simple job: our server answers it with its small model.
   const reply = await send(
     fillMessages(field, ask, entry, source),
     [],
     () => {},
     signal,
+    { small: true },
   );
   return valueFromAnswer(field, reply.content ?? "");
 }

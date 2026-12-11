@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.0 (unreleased)
+
+- **AI credits**: the assistant and every other AI feature on our model now use one monthly budget, shown as credits: Plus has 1 a month and Pro 3. The account menu and the assistant show what is left. When they are used, **Buy credits** opens your account page: extra credits are €9 each and kept for 12 months.
+- **The assistant** answers on Mistral Large, and repeats of the same document cost less. A database's **Fill** column uses a smaller model, so it uses fewer credits.
+- **Share** works on Plus too: a project can have up to 2 people besides you, open invites included. Pro has no limit, and the share dialog says how many there are.
+
 ## 0.18.0 (2026-12-11)
 
 - **Posters**: add a poster from the sidebar's **+** menu, or start from the new **Conference poster** template. A poster is one sheet, A0 to A3 or 36 × 48 inches, upright or on its side, in two to four columns and one of six colors. Each `---` starts a column and each heading 2 a section. A column that runs past the bottom says so, with a way to fix it, and the panel shows the smallest text in points and from how far away it reads.
