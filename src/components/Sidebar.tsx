@@ -803,6 +803,7 @@ export function Sidebar(props: SidebarProps) {
           <span className="min-w-0 flex-1 truncate">{t("Settings")}</span>
         </button>
         <HelpButton
+          start="https://scholarkit.app/docs/cursive/getting-started/"
           guide={{
             label: t("Cursive on scholarkit.app"),
             url: "https://scholarkit.app/cursive",

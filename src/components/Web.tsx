@@ -147,6 +147,7 @@ function NewProject({ account }: { account: Account }) {
     <StartPage
       mark={<Mark className="size-11" />}
       title={t("New Cursive project")}
+      guide="https://scholarkit.app/docs/cursive/getting-started/"
       corner={
         <HomeMark href={dashboardPage()} label={t("Scholarkit home")}>
           <Mark className="size-[22px]" />

@@ -132,6 +132,11 @@ export function ProjectPicker({
         title={t("New Cursive project")}
         onDrag={dragWindow}
         account={account}
+        guide={
+          recent?.length === 0
+            ? "https://scholarkit.app/docs/cursive/getting-started/"
+            : undefined
+        }
       >
         <form
           onSubmit={(event) => {
