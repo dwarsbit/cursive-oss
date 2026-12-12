@@ -206,7 +206,7 @@ const closing = new WeakMap<object, ReturnType<typeof setTimeout>>();
 
 /** One project of the account, open in the editor. */
 function OpenProject({ id, account }: { id: string; account: Account }) {
-  // `?page=<path>` opens that page, as Outline's Take notes links do; the address then drops it.
+  // `?page=<path>` opens that page, as Waypoint's Take notes links do; the address then drops it.
   useState(() => {
     const params = new URLSearchParams(window.location.search);
     const page = params.get("page");
