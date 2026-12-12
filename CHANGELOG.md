@@ -7,6 +7,7 @@
 - **The assistant** answers on Mistral Large, and repeats of the same document cost less. A database's **Fill** column uses a smaller model, so it uses fewer credits.
 - **Share** works on Plus too: a project can have up to 2 people besides you, open invites included. Pro has no limit, and the share dialog says how many there are.
 - **Getting started**: a ten-minute tutorial for Cursive is now in our docs. Open it from the **Help** menu or from the start page.
+- **Rate your experience**: tell us how Cursive is working for you, as Bad, Good or Great, with a message if you like. Pick **Rate your experience…** in the **Help** menu any time. After a week of use, Cursive also asks now and then in a small card in the corner, at most every three months.
 
 ## 0.18.0 (2026-12-11)
 

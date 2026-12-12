@@ -1,5 +1,6 @@
 import { Send, Users } from "lucide-react";
 import {
+  FeedbackProvider,
   SupportProvider,
   systemDetails,
   UpgradeProvider,
@@ -458,11 +459,19 @@ export function Web() {
         details={systemDetails(__APP_VERSION__, "web")}
         send={(message) => server.contactSupport(message)}
       >
-        {id ? (
-          <OpenProject key={id} id={id} account={account} />
-        ) : (
-          <NewProject account={account} />
-        )}
+        <FeedbackProvider
+          app="cursive"
+          account={account}
+          version={__APP_VERSION__}
+          send={(feedback) => server.rateExperience(feedback)}
+          shouldAsk={() => server.shouldAskRating("cursive")}
+        >
+          {id ? (
+            <OpenProject key={id} id={id} account={account} />
+          ) : (
+            <NewProject account={account} />
+          )}
+        </FeedbackProvider>
       </SupportProvider>
     </UpgradeProvider>
   );
