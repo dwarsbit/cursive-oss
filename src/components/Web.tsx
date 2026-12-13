@@ -289,6 +289,12 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
     return () => window.removeEventListener("beforeunload", onLeave);
   }, [store]);
 
+  // Cursive's first real step, counted for this project's pages.
+  const activation = useMemo(
+    () => ({ project: id, report: () => void server.reportActivation() }),
+    [id],
+  );
+
   const status: Status | undefined =
     info && !info.writable
       ? { text: t("You can read this project. Your changes aren't saved"), warn: true }
@@ -302,6 +308,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
         store={store}
         posterSite={posterSite}
         onSwitchProject={() => go(ADDRESS.list)}
+        activation={activation}
         homeHref="/"
         onRenameProject={
           info?.role === "owner"

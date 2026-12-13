@@ -69,6 +69,7 @@ import {
 } from "@scholarkit/editor/references/reference";
 import { cn } from "@scholarkit/editor/lib/cn";
 import { useFaded } from "@scholarkit/editor/lib/fade";
+import { rememberWritten } from "@scholarkit/editor/lib/activation";
 import type { ProjectPresence } from "@/lib/presence";
 import {
   plainText,
@@ -197,6 +198,10 @@ import { ownTurn } from "@/lib/assistant/transport";
 import { replaceIn } from "@/lib/assistant/tools";
 import { fillValue } from "@/lib/assistant/fill";
 
+/** Cursive's first real step (activation, for Insights): words of your own on this many pages. */
+const ACTIVATION_PAGES = 3;
+const ACTIVATION_WORDS = 20;
+
 const MODES: Array<{ id: Mode; label: string; hint: string }> = [
   { id: "visual", label: t("Visual"), hint: t("The page as blocks") },
   { id: "markdown", label: t("Markdown"), hint: t("The page as its Markdown file") },
@@ -305,8 +310,14 @@ export default function App({
   presence,
   assistant,
   posterSite = null,
+  activation,
 }: {
   store: ProjectStore;
+  /**
+   * Cursive's first real step, signed in: ACTIVATION_WORDS of your own typed on ACTIVATION_PAGES
+   * pages. `project` tells this project's pages from another's on this device.
+   */
+  activation?: { project: string; report: () => void };
   /** The project's site, for a poster's QR code; null where the project has none, as in the demo. */
   posterSite?: PosterSite | null;
   /** The page a new visitor sees first. */
@@ -600,6 +611,22 @@ export default function App({
     () => (page ? countWords(plainText(page.markdown)) : 0),
     [page],
   );
+
+  // Activation: the pages typed in this window, with their words when typing started, so a
+  // template's text isn't your own; and the pages already counted.
+  const typedFrom = useRef(new Map<string, number>());
+  const counted = useRef(new Set<string>());
+  const typed = () => {
+    if (active && !typedFrom.current.has(active)) typedFrom.current.set(active, words);
+  };
+  useEffect(() => {
+    if (!activation || !active || counted.current.has(active)) return;
+    const from = typedFrom.current.get(active);
+    if (from === undefined || words - from < ACTIVATION_WORDS) return;
+    counted.current.add(active);
+    const pages = rememberWritten("cursive", `${activation.project}/${active}`);
+    if (pages >= ACTIVATION_PAGES) activation.report();
+  }, [activation, active, words]);
 
   /**
    * Changes the open page. A function gets the page as it is now, so a
@@ -1928,9 +1955,10 @@ export default function App({
                   />
                   <Editor
                     markdown={page.markdown}
-                    onChange={(change: EditorChange) =>
-                      update((current) => ({ ...current, markdown: change.markdown }))
-                    }
+                    onChange={(change: EditorChange) => {
+                      typed();
+                      update((current) => ({ ...current, markdown: change.markdown }));
+                    }}
                     focusRef={focusEditor}
                     focusEndRef={focusEditorEnd}
                     editorRef={pageEditor}
@@ -1949,7 +1977,10 @@ export default function App({
               <MarkdownEditor
                 key={opened}
                 source={source ?? ""}
-                onChange={(file) => update(readPage(file))}
+                onChange={(file) => {
+                  typed();
+                  update(readPage(file));
+                }}
                 remote={remote}
                 others={sourceOthers}
                 onSelection={presence ? shareSourceSelection : undefined}

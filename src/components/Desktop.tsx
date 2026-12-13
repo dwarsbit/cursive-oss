@@ -53,6 +53,7 @@ import {
 import { pageAddress } from "@scholarkit/account-menu/addresses";
 
 const server = new Server(desktopTransport);
+const reportActivation = () => void server.reportActivation();
 
 /** The account's usage for the account menu. */
 const loadUsage = () => server.usage();
@@ -714,6 +715,9 @@ export function Desktop() {
             posterSite={posterSite}
             onSwitchProject={closeProject}
             onRenameProject={renameProject}
+            activation={
+              signedIn ? { project: session.dir, report: reportActivation } : undefined
+            }
             status={status}
             presence={live ? presence : undefined}
             assistant={assistant}
