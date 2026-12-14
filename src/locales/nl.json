@@ -947,8 +947,11 @@
   "Caption": "Bijschrift",
   "Type / for commands": "Typ / voor opdrachten",
   "Slide": "Dia",
+  "Turn into": "Omzetten naar",
   "Add block below": "Blok hieronder toevoegen",
-  "Drag to move": "Sleep om te verplaatsen",
+  "Move up": "Omhoog",
+  "Move down": "Omlaag",
+  "Drag to move, click for more": "Sleep om te verplaatsen, klik voor meer",
   "Footnote": "Voetnoot",
   "Enter to finish. Type @ to cite a work.": "Enter om af te ronden. Typ @ om een werk te citeren.",
   "Footnotes": "Voetnoten",
@@ -1045,7 +1048,6 @@
   "Inline code": "Inline code",
   "Highlight": "Markeren",
   "Ask": "Vragen",
-  "Turn into": "Omzetten naar",
   "Can edit": "Kan bewerken",
   "Can read": "Kan lezen",
   "Owner": "Eigenaar",
@@ -1096,8 +1098,6 @@
   "Add card": "Kaart toevoegen",
   "Remove card": "Kaart verwijderen",
   "Remove card {number}": "Kaart {number} verwijderen",
-  "Move up": "Omhoog",
-  "Move down": "Omlaag",
   "Learning goals": "Leerdoelen",
   "What a learner can do after this page": "Wat een lerende na deze pagina kan",
   "{count} goals": {
@@ -1559,5 +1559,8 @@
   "Search settings": "Instellingen doorzoeken",
   "Search results": "Zoekresultaten",
   "No settings match “{query}”.": "Geen instellingen gevonden voor “{query}”.",
-  "All settings": "Alle instellingen"
+  "All settings": "Alle instellingen",
+  "Cut": "Knippen",
+  "Paste": "Plakken",
+  "Select all": "Alles selecteren"
 }

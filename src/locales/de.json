@@ -947,8 +947,11 @@
   "Caption": "Beschriftung",
   "Type / for commands": "Tippe / für Befehle",
   "Slide": "Folie",
+  "Turn into": "Umwandeln in",
   "Add block below": "Block darunter hinzufügen",
-  "Drag to move": "Ziehen zum Verschieben",
+  "Move up": "Nach oben",
+  "Move down": "Nach unten",
+  "Drag to move, click for more": "Ziehen zum Verschieben, klicken für mehr",
   "Footnote": "Fußnote",
   "Enter to finish. Type @ to cite a work.": "Eingabe zum Abschließen. Tippe @, um ein Werk zu zitieren.",
   "Footnotes": "Fußnoten",
@@ -1045,7 +1048,6 @@
   "Inline code": "Inline-Code",
   "Highlight": "Hervorheben",
   "Ask": "Fragen",
-  "Turn into": "Umwandeln in",
   "Can edit": "Kann bearbeiten",
   "Can read": "Kann lesen",
   "Owner": "Eigentümer:in",
@@ -1096,8 +1098,6 @@
   "Add card": "Karte hinzufügen",
   "Remove card": "Karte entfernen",
   "Remove card {number}": "Karte {number} entfernen",
-  "Move up": "Nach oben",
-  "Move down": "Nach unten",
   "Learning goals": "Lernziele",
   "What a learner can do after this page": "Was Lernende nach dieser Seite können",
   "{count} goals": {
@@ -1559,5 +1559,8 @@
   "Search settings": "Einstellungen durchsuchen",
   "Search results": "Suchergebnisse",
   "No settings match “{query}”.": "Keine Einstellungen passen zu „{query}“.",
-  "All settings": "Alle Einstellungen"
+  "All settings": "Alle Einstellungen",
+  "Cut": "Ausschneiden",
+  "Paste": "Einfügen",
+  "Select all": "Alles auswählen"
 }

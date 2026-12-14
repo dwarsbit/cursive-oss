@@ -947,8 +947,11 @@
   "Caption": "Caption",
   "Type / for commands": "Type / for commands",
   "Slide": "Slide",
+  "Turn into": "Turn into",
   "Add block below": "Add block below",
-  "Drag to move": "Drag to move",
+  "Move up": "Move up",
+  "Move down": "Move down",
+  "Drag to move, click for more": "Drag to move, click for more",
   "Footnote": "Footnote",
   "Enter to finish. Type @ to cite a work.": "Enter to finish. Type @ to cite a work.",
   "Footnotes": "Footnotes",
@@ -1045,7 +1048,6 @@
   "Inline code": "Inline code",
   "Highlight": "Highlight",
   "Ask": "Ask",
-  "Turn into": "Turn into",
   "Can edit": "Can edit",
   "Can read": "Can read",
   "Owner": "Owner",
@@ -1096,8 +1098,6 @@
   "Add card": "Add card",
   "Remove card": "Remove card",
   "Remove card {number}": "Remove card {number}",
-  "Move up": "Move up",
-  "Move down": "Move down",
   "Learning goals": "Learning goals",
   "What a learner can do after this page": "What a learner can do after this page",
   "{count} goals": {
@@ -1559,5 +1559,8 @@
   "Search settings": "Search settings",
   "Search results": "Search results",
   "No settings match “{query}”.": "No settings match “{query}”.",
-  "All settings": "All settings"
+  "All settings": "All settings",
+  "Cut": "Cut",
+  "Paste": "Paste",
+  "Select all": "Select all"
 }

@@ -3,6 +3,8 @@
 ## 0.20.0 (unreleased)
 
 - **Drawings**: the start page with no projects yet and a project map without links show a drawing in Cursive's color, in light and dark mode.
+- **Right-click in text**: fields and the editor show our own menu, with Cut, Copy, Paste and Select all, in the browser and the desktop app. Shift+right-click shows your browser's menu, with its spelling suggestions.
+- **Block menu**: click the grip next to a block, or right-click it, to turn the block into another kind, add a block below, duplicate, copy, move it up or down, or delete it.
 
 ## 0.19.0 (2026-12-13)
 
