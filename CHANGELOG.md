@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0 (unreleased)
+
+- **Drawings**: the start page with no projects yet and a project map without links show a drawing in Cursive's color, in light and dark mode.
+
 ## 0.19.0 (2026-12-13)
 
 - **New names**: Outline, our study planner, is now called Waypoint, and Mumble is now Rapport.

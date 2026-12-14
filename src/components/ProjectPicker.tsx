@@ -20,6 +20,7 @@ import {
   StartSection,
 } from "@scholarkit/editor/components/StartPage";
 import { t } from "@scholarkit/i18n";
+import { Illustration } from "@scholarkit/illustrations";
 
 interface Recent {
   name: string;
@@ -203,9 +204,10 @@ export function ProjectPicker({
               {t("Loading…")}
             </p>
           ) : recent.length === 0 ? (
-            <p className="px-1.5 py-1.5 text-sm text-muted-foreground">
-              {t("No projects yet")}
-            </p>
+            <div className="flex flex-col items-center gap-1 py-4 text-center">
+              <Illustration name="pages" width={120} />
+              <p className="text-sm text-muted-foreground">{t("No projects yet")}</p>
+            </div>
           ) : (
             <ul className="-mx-1 space-y-0.5">
               {recent.map((project) => (

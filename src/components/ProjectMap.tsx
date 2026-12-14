@@ -11,7 +11,6 @@ import {
   Plus,
   Quote,
   Search,
-  Waypoints,
 } from "lucide-react";
 import { t, tn } from "@scholarkit/i18n";
 import { cn } from "@scholarkit/editor/lib/cn";
@@ -618,7 +617,7 @@ export function ProjectMap({
         {drawn.dots.length === 0 ? (
           <div className="flex h-full">
             <EmptyState
-              icon={<Waypoints aria-hidden />}
+              illustration="plug"
               title={t("No links yet")}
               help={t("Type [[ to link a page, or @ to cite a work.")}
             />
