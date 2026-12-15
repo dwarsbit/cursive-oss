@@ -16,6 +16,7 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY packages/tsconfig packages/tsconfig
 COPY packages/eslint-config/package.json packages/eslint-config/
 COPY packages/editor/package.json packages/editor/
+COPY packages/argdown/package.json packages/argdown/
 COPY packages/i18n/package.json packages/i18n/
 COPY packages/words/package.json packages/words/
 COPY packages/search/package.json packages/search/
@@ -30,6 +31,7 @@ COPY packages/assistant/package.json packages/assistant/
 COPY apps/cursive/package.json apps/cursive/
 RUN pnpm install --frozen-lockfile --ignore-scripts --filter @scholarkit/cursive...
 COPY packages/editor packages/editor
+COPY packages/argdown packages/argdown
 COPY packages/i18n packages/i18n
 COPY packages/words packages/words
 COPY packages/search packages/search
@@ -42,8 +44,9 @@ COPY packages/monitoring packages/monitoring
 COPY packages/collab packages/collab
 COPY packages/assistant packages/assistant
 COPY apps/cursive apps/cursive
-# The editor imports @scholarkit/words and @scholarkit/search from their build output (dist/).
-RUN pnpm --filter @scholarkit/words --filter @scholarkit/search build
+# The editor imports @scholarkit/words, @scholarkit/search and @scholarkit/argdown from their
+# build output (dist/).
+RUN pnpm --filter @scholarkit/words --filter @scholarkit/search --filter @scholarkit/argdown build
 # Error reports (src/lib/monitoring.ts); without it the build sends none.
 ARG VITE_SENTRY_DSN=""
 ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
