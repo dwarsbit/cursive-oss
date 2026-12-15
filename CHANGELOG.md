@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.21.0 (unreleased)
+## 0.21.0 (2026-12-15)
 
 - **Argument maps**: type `/argument` in a page to map an argument: a conclusion, the reasons for it, objections and replies, as boxes with arrows. Switch to **Standard form** to read it as numbered premises and conclusions. A citation on a claim shows in the page's style, and a published site shows the map and its standard form. Exports print the standard form. **Show full size** opens a map over the whole window, with room to work on a large one.
 - **Argument map sources**: **Link source** on a claim offers the page's works, to cite one with its page or chapter.
