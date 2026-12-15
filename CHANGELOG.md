@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 (unreleased)
+
+- **Customize your site**: **Customize site** in the Publish dialog opens the site's look over the whole window, with its home page next to it in light or dark, on a computer or a phone. On Plus and Pro, give the site its own name and logo, a browser tab icon and a picture for shared links, up to 6 links in its header and your own footer line, and hide the page list. On Pro, pick an accent color for any theme, with a shade made for dark pages, and typefaces for headings and text, and leave out “Published with Cursive”. The site takes the changes when you publish again.
+- **Your sites page**: under **On your sites page** in the Publish dialog, pin a site as a card at the top of your sites page, list it with your other sites, or leave it off. In your account, **Sites page** adds a headline, a few lines about you and your links such as ORCID, and sets the order of up to 4 pinned sites.
+
 ## 0.21.0 (2026-12-15)
 
 - **Argument maps**: type `/argument` in a page to map an argument: a conclusion, the reasons for it, objections and replies, as boxes with arrows. Switch to **Standard form** to read it as numbered premises and conclusions. A citation on a claim shows in the page's style, and a published site shows the map and its standard form. Exports print the standard form. **Show full size** opens a map over the whole window, with room to work on a large one.

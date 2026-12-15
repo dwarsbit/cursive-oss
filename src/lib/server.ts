@@ -32,7 +32,15 @@ export interface Site {
   theme?: string;
   /** The site has a Map page. A server from before maps leaves it out. */
   map?: boolean;
+  /** Where the owner's sites page shows the site. A server from before pins leaves it out. */
+  placement?: SitePlacement;
 }
+
+/** On the owner's sites page: pinned as a card, in the list, or left off. */
+export type SitePlacement = "pin" | "list" | "off";
+
+/** The most sites pinned on a sites page. */
+export const MAX_PINNED_SITES = 4;
 
 export interface SiteState {
   site: Site | null;
@@ -47,6 +55,53 @@ export interface SiteState {
   ownerPageUrl?: string;
   /** The themes the owner's plan gives (a SiteTheme each). A server from before plan themes leaves it out: every theme. */
   themes?: string[];
+  /** How many of the owner's other sites are pinned. A server from before pins leaves it out. */
+  pinned?: number;
+}
+
+/** A file of the project a site's look uses (uploaded first with uploadAsset). */
+export interface SiteStyleFile {
+  hash: string;
+  name: string;
+}
+
+/** A link in a site's header: a page of the site, by its file, or a web address. */
+export interface SiteHeaderLink {
+  label: string;
+  page?: string;
+  url?: string;
+}
+
+/** A site's own look. Unset options keep the theme's. */
+export interface SiteStyle {
+  name?: string;
+  logo?: SiteStyleFile | null;
+  icon?: SiteStyleFile | null;
+  shareImage?: SiteStyleFile | null;
+  links?: SiteHeaderLink[];
+  pageList?: boolean;
+  footer?: string;
+  accent?: string | null;
+  headingFont?: SiteFont | null;
+  textFont?: SiteFont | null;
+  whiteLabel?: boolean;
+}
+
+export type SiteFont =
+  | "source-serif-4"
+  | "literata"
+  | "newsreader"
+  | "inter"
+  | "ibm-plex-sans"
+  | "atkinson-hyperlegible"
+  | "dm-sans";
+
+export interface SiteStyleState {
+  style: SiteStyle;
+  /** What the owner's plan gives: `brand` on Plus and Pro, `look` on Pro. */
+  allowed: { brand: boolean; look: boolean };
+  /** The pages the site would have, for header links. */
+  pages?: Array<{ path: string; title: string }>;
 }
 
 /** What a learner handed in for an assignment of a published tutorial. */
@@ -142,14 +197,47 @@ export class Server extends AccountServer {
   }
 
   /** Publishes the project's pages as the server has them now. */
-  publish(id: string, slug?: string, theme?: string, map?: boolean): Promise<Site> {
+  publish(
+    id: string,
+    slug?: string,
+    theme?: string,
+    map?: boolean,
+    placement?: SitePlacement,
+  ): Promise<Site> {
     return this.call("POST", `/api/projects/${encodeURIComponent(id)}/site`, {
       json: {
         ...(slug ? { slug } : {}),
         ...(theme ? { theme } : {}),
         ...(map === undefined ? {} : { map }),
+        ...(placement ? { placement } : {}),
       },
     });
+  }
+
+  /** The look the owner set for the project's site; it is kept before the first publish too. */
+  siteStyle(id: string): Promise<SiteStyleState> {
+    return this.call("GET", `/api/projects/${encodeURIComponent(id)}/site/style`);
+  }
+
+  saveSiteStyle(id: string, style: SiteStyle): Promise<SiteStyleState> {
+    return this.call("PUT", `/api/projects/${encodeURIComponent(id)}/site/style`, {
+      json: style,
+    });
+  }
+
+  /** The site's home page with this look, as one document for a sandboxed frame. */
+  async previewSite(
+    id: string,
+    style: SiteStyle,
+    theme: string,
+    scheme: "light" | "dark",
+  ): Promise<string> {
+    const answer = await this.call<{ html: string }>(
+      "POST",
+      `/api/projects/${encodeURIComponent(id)}/site/preview`,
+      { json: { style, theme, scheme } },
+    );
+    return answer.html;
   }
 
   unpublish(id: string): Promise<void> {
