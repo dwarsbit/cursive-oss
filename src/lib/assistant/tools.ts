@@ -18,8 +18,10 @@ import {
 import {
   familyName,
   pageReferences,
+  writeCitation,
   type Reference,
 } from "@scholarkit/editor/references/reference";
+import { draftMap, writeArgdown, type DraftClaim } from "@scholarkit/argdown";
 import { t } from "@scholarkit/i18n";
 
 /**
@@ -59,6 +61,20 @@ export type CursiveCard = { state?: CardState; note?: string | null } & (
       before: string;
       after: string;
       replacements: Array<{ find: string; replace: string }>;
+    }
+  | {
+      type: "argument";
+      id: number;
+      path: string;
+      title: string;
+      /** The map, in Argdown, and the page as it would be with it. */
+      argdown: string;
+      before: string;
+      after: string;
+      replacements: Array<{ find: string; replace: string }>;
+      /** How many stated claims cite one of the page's works, of how many. */
+      linked: number;
+      stated: number;
     }
   | {
       type: "papers";
@@ -452,6 +468,137 @@ export function cursiveKit(
           ? t("Couldn't propose a change to “{title}”", { title: titleOf(args) })
           : t("Proposed a change to “{title}”", { title: titleOf(args) }),
     },
+    {
+      name: "propose_argument_map",
+      description:
+        "Proposes an argument map in a page, as a card the user inserts or discards: the conclusion, the reasons for it, objections to them and replies, after the paragraph that argues it. Use it when the user asks to map an argument. A claim can cite one of the page's references by its key; a key the page doesn't have is left out. Add premises the argument needs but doesn't state, marked unstated. Never change a map the user made; to comment on one, answer in words.",
+      parameters: objectOf(
+        {
+          path: str("The page's path."),
+          title: str(
+            "The map's title: the question the argument answers, in a few words.",
+          ),
+          after: str(
+            "A few words copied exactly from the paragraph the map goes after; leave out to add it at the end.",
+          ),
+          claims: {
+            type: "array",
+            description: "The claims. Exactly one, the conclusion, has no parent.",
+            items: {
+              type: "object",
+              properties: {
+                id: str('A short id, such as "c", "r1", "o1".'),
+                parent: str(
+                  "The id of the claim it speaks to. Leave out for the conclusion.",
+                ),
+                relation: {
+                  type: "string",
+                  enum: ["reason", "objection"],
+                  description:
+                    "reason: it supports its parent. objection: it speaks against it; an objection to an objection is a reply.",
+                },
+                text: str("The claim in one plain sentence, in the page's language."),
+                key: str("The citation key of the page's reference it comes from."),
+                locator: str('Where in the work, such as "p. 4" or "ch. 2".'),
+                unstated: {
+                  type: "boolean",
+                  description: "A premise the text leaves out.",
+                },
+              },
+              required: ["id", "text"],
+            },
+          },
+        },
+        ["path", "claims"],
+      ),
+      kind: "propose",
+      run: async (args) => {
+        const { path, page, title } = pageAt(args);
+        const keys = new Set(pageReferences(page.markdown).map((ref) => ref.key));
+        const asked = Array.isArray(args.claims)
+          ? (args.claims as Array<Record<string, unknown>>)
+          : [];
+        const claims: DraftClaim[] = [];
+        let stated = 0;
+        let linked = 0;
+        for (const entry of asked) {
+          const text = typeof entry.text === "string" ? entry.text.trim() : "";
+          const id = typeof entry.id === "string" ? entry.id.trim() : "";
+          if (!text || !id || claims.some((claim) => claim.id === id)) continue;
+          const unstated = entry.unstated === true;
+          const key =
+            typeof entry.key === "string" ? entry.key.trim().replace(/^@/, "") : "";
+          const locator = typeof entry.locator === "string" ? entry.locator.trim() : "";
+          let source: string | null = null;
+          if (!unstated) {
+            stated++;
+            if (key && keys.has(key)) {
+              source = writeCitation([{ key, locator }]);
+              linked++;
+            }
+          }
+          claims.push({
+            id,
+            parent:
+              typeof entry.parent === "string" && entry.parent.trim()
+                ? entry.parent.trim()
+                : null,
+            relation: entry.relation === "objection" ? "objection" : "reason",
+            text,
+            unstated,
+            source,
+          });
+        }
+        const map = draftMap(stringArg(args, "title") ?? "", claims);
+        if (!map) return "Error: the map has no claims.";
+        const argdown = writeArgdown(map);
+        const block = `\`\`\`argdown\n${argdown}\n\`\`\``;
+        // After the paragraph the words are in, or at the end of the page.
+        const markdown = page.markdown;
+        const words = (stringArg(args, "after") ?? "").trim();
+        let replacements: Array<{ find: string; replace: string }>;
+        if (words) {
+          if (occurrences(markdown, words) !== 1)
+            return `Error: "${words.slice(0, 80)}" isn't in the page once. Copy a few words exactly from read_page.`;
+          const at = markdown.indexOf(words);
+          const end = markdown.indexOf("\n\n", at + words.length);
+          const paragraph = markdown.slice(at, end < 0 ? markdown.length : end);
+          replacements = [{ find: paragraph, replace: `${paragraph}\n\n${block}` }];
+        } else {
+          const last = markdown.trimEnd().slice(-60);
+          replacements =
+            last && occurrences(markdown, last) === 1
+              ? [{ find: last, replace: `${last}\n\n${block}` }]
+              : [];
+        }
+        const after = replacements.length
+          ? replaceIn(markdown, replacements)
+          : `${markdown.trimEnd()}${markdown.trim() ? "\n\n" : ""}${block}\n`;
+        const id = card();
+        const missed = stated - linked;
+        return {
+          result:
+            `Proposed as card ${id}. ${linked} of ${stated} stated claims cite the page's references.` +
+            (missed
+              ? ` ${missed} cite nothing: no key, or one the page doesn't have.`
+              : ""),
+          attachment: {
+            type: "argument",
+            id,
+            path,
+            title: map.title || title,
+            argdown,
+            before: markdown,
+            after,
+            replacements,
+            linked,
+            stated,
+          },
+        };
+      },
+      describe: (args) =>
+        t("Proposed an argument map in “{title}”", { title: titleOf(args) }),
+    },
   ];
 
   if (host.searchPapers) {
@@ -597,6 +744,7 @@ export function systemPrompt(papers: boolean): string {
 
 How you work:
 - You change nothing yourself. A change to a page is a card from propose_edit that the user applies; say in one sentence what it does. Read the page first and copy each \`find\` exactly.
+- To map an argument, read the page, then propose_argument_map. When the user asks you to check a map, answer with remarks only: a premise that doesn't support its conclusion, a missing premise, an objection the text answers. Don't propose a new map or an edit to it unless they ask.
 - When you rewrite (shorter, clearer, a translation, spelling), keep what the text says: don't add claims, and keep its citations, links and footnotes where they belong.
 - When you answer from the project, check each quote with the quote tool and cite it as [n] right after the statement it backs, with the number the tool gave. Never make up a number.${papers ? "\n- To find a source for a claim use find_papers; the user cites a paper from its card. Never write a citation key yourself for a paper the page doesn't have. To check a reference, use check_reference." : "\n- Finding papers and checking references needs a Scholarkit account; when asked, say so."}
 - Write plainly, in short sentences, in the user's language. Keep answers short: a few sentences or a short list.`;

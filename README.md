@@ -101,6 +101,13 @@ now you run it from the source, as described under [Develop](#develop).
   listed under the page, or at the bottom of a slide. A footnote is written
   `^[The note.]` where it is cited, as Pandoc and Obsidian read it. Numbered
   notes (`[^1]`) from other tools are read too.
+- **Argument maps**: add an **Argument map** from the `/` menu to map an
+  argument: a conclusion, the reasons for it, objections and replies, as
+  boxes with arrows, or as numbered premises in **Standard form**. A claim
+  can cite one of the page's works. The assistant drafts a map when you ask
+  and checks one with **Check**, but never changes it. A map is written as
+  an `argdown` code block, which Binder reads too, and published sites and
+  exports show it.
 - **Images and files**: add an image or a file from the `/` menu, or drop
   or paste it on a page. It is copied into the project's `attachments`
   folder and written as a Markdown image or link.

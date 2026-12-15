@@ -1259,6 +1259,12 @@ main .assistant-floating {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.assistant-card-body {
+  max-height: 320px;
+  overflow: auto;
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
 .assistant-props {
   display: grid;
   gap: 4px;

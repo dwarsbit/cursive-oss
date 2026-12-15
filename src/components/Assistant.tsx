@@ -14,9 +14,11 @@ import {
   Languages,
   ListChecks,
   Minimize2,
+  Network,
   Search,
   SpellCheck,
 } from "lucide-react";
+import { ArgumentForm } from "@scholarkit/editor/components/ArgumentMap";
 import {
   AnswerActions,
   AskBar,
@@ -178,6 +180,52 @@ function CardView({
             onDiscard={() => chat.dismiss(card)}
           />
         </>
+      );
+    case "argument":
+      return (
+        <div className="assistant-card" data-state={state}>
+          <div className="assistant-card-head">
+            <Network className="size-3.5" aria-hidden />
+            <span className="assistant-card-title">
+              {card.title || t("Argument map")}
+            </span>
+          </div>
+          <div className="assistant-card-body assistant-argument">
+            <ArgumentForm source={card.argdown} untitled />
+            {card.stated > 0 && (
+              <p className="assistant-muted">
+                {card.linked === card.stated
+                  ? t("Each claim cites one of the page's works.")
+                  : t("{linked} of {stated} claims cite one of the page's works.", {
+                      linked: card.linked,
+                      stated: card.stated,
+                    })}
+              </p>
+            )}
+          </div>
+          <div className="assistant-card-foot">
+            {state === "open" ? (
+              <>
+                <span className="assistant-muted assistant-grow">{card.note}</span>
+                <AnswerActions
+                  actions={[
+                    { label: t("Discard"), onClick: () => chat.dismiss(card) },
+                    {
+                      label: t("Insert in page"),
+                      icon: "check",
+                      primary: true,
+                      onClick: () => void chat.accept(card),
+                    },
+                  ]}
+                />
+              </>
+            ) : (
+              <span className="assistant-muted assistant-grow">
+                {state === "applied" ? t("Inserted.") : t("Discarded.")}
+              </span>
+            )}
+          </div>
+        </div>
       );
     case "reference":
       return (

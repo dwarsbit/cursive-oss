@@ -1528,6 +1528,19 @@ export default function App({
   };
 
   const docked = assistantSettings.layout === "docked";
+  // Argument maps in pages; Check asks the assistant, when one is set up.
+  const canAssist = ours ? Boolean(assistant?.turn) : ownReady(assistantSettings);
+  const pageWorkspace = useMemo<Workspace>(
+    () => ({
+      ...workspace,
+      arguments: {
+        check: canAssist
+          ? (argdown) => void chat.checkArgument(argdown, docked)
+          : undefined,
+      },
+    }),
+    [workspace, canAssist, chat, docked],
+  );
   const assistantProps: AssistantProps = {
     chat,
     openPage: active && page ? { path: active, title: page.title.trim() } : null,
@@ -2144,7 +2157,7 @@ export default function App({
   );
 
   return (
-    <WorkspaceProvider value={workspace}>
+    <WorkspaceProvider value={pageWorkspace}>
       <ReferencesProvider
         markdown={page?.markdown ?? ""}
         style={page ? styleOfProperties(page.properties).id : undefined}

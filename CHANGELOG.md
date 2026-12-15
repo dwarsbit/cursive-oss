@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0 (unreleased)
+
+- **Argument maps**: type `/argument` in a page to map an argument: a conclusion, the reasons for it, objections and replies, as boxes with arrows. Switch to **Standard form** to read it as numbered premises and conclusions. A citation on a claim shows in the page's style, and a published site shows the map and its standard form. Exports print the standard form. **Show full size** opens a map over the whole window, with room to work on a large one.
+- **Argument map sources**: **Link source** on a claim offers the page's works, to cite one with its page or chapter.
+- **Draft and check argument maps**: ask the assistant to map an argument in a page. It proposes a map after the paragraph, citing the page's works, that you insert or discard. **Check** on a map asks the assistant for remarks. It never changes a map.
+
 ## 0.20.1 (2026-12-15)
 
 - **Opening in the browser**: a page that opens while we publish a new version reloads once to get it. If it still can't start, for example when you're offline, it says so and offers **Try again** instead of staying blank.

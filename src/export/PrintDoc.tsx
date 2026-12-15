@@ -14,6 +14,7 @@ import { withReferenceViews } from "@scholarkit/editor/components/ReferenceViews
 import { points } from "@scholarkit/editor/components/TutorialViews";
 import { documentExtensions } from "@scholarkit/editor/editor/extensions";
 import { inlineNumberedNotes } from "@scholarkit/editor/editor/footnote";
+import { ArgumentForm } from "@scholarkit/editor/components/ArgumentMap";
 import { readDatabaseBlock } from "@scholarkit/editor/lib/database";
 import {
   readAssignment,
@@ -277,16 +278,26 @@ function DatabaseBlockPrint(props: ReactNodeViewProps) {
   );
 }
 
-/** Code blocks as the document has them, and database blocks as their view. */
+/** An argument map on paper: its standard form, which flows from page to page. */
+function ArgumentBlockPrint(props: ReactNodeViewProps) {
+  return (
+    <NodeViewWrapper className="print-argument-block">
+      <ArgumentForm source={props.node.textContent} />
+    </NodeViewWrapper>
+  );
+}
+
+/** Code blocks as the document has them, database blocks as their view, maps in standard form. */
 const codePrint = (extension: TiptapNode) =>
   extension.extend({
     addNodeView() {
       const database = ReactNodeViewRenderer(DatabaseBlockPrint);
+      const argument = ReactNodeViewRenderer(ArgumentBlockPrint);
       return (props) => {
         const language = props.node.attrs.language as string | null;
-        if (language === "database") {
+        if (language === "database" || language === "argdown") {
           // The view stands for the block: its text stays out of the page.
-          const view = database(props);
+          const view = (language === "database" ? database : argument)(props);
           if ("contentDOM" in view && view.contentDOM) view.contentDOM.remove();
           return view;
         }

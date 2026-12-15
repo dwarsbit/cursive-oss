@@ -254,6 +254,16 @@ export class CursiveChat {
   }
 
   /** The Ask menu on a selection in the page. */
+  /** Asks for remarks on an argument map: its Check button. */
+  async checkArgument(argdown: string, docked: boolean) {
+    if (this.conversation.working) return;
+    this.show(docked);
+    this.notes.push(
+      `The map to check, in Argdown:\n\n\`\`\`argdown\n${argdown}\n\`\`\``,
+    );
+    await this.ask(t("Check this argument map."));
+  }
+
   openMenu(selection: Selection, anchor: MenuAnchor) {
     this.set({ selection, menu: anchor });
   }
@@ -282,6 +292,10 @@ export class CursiveChat {
         case "edit":
           await host.applyEdit(card);
           this.notes.push(`The user applied card ${card.id}.`);
+          break;
+        case "argument":
+          await host.applyEdit({ ...card, type: "edit", explanation: "" });
+          this.notes.push(`The user inserted the argument map of card ${card.id}.`);
           break;
         case "reference":
           await host.fixReference(card);

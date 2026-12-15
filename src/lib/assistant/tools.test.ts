@@ -138,6 +138,42 @@ describe("Cursive's tools", () => {
     expect(twice.attachment).toBeUndefined();
   });
 
+  it("propose an argument map after a paragraph, citing only the page's works", async () => {
+    const kit = cursiveKit(host(), newNumbering());
+    const { result, attachment } = await run(kit, "propose_argument_map", {
+      path: "Reading on screens.md",
+      title: "Paper or screen",
+      after: "remember more of the argument",
+      claims: [
+        { id: "c", text: "Assign course readings on paper." },
+        {
+          id: "r1",
+          parent: "c",
+          text: "Paper readers remember more of the argument.",
+          key: "@clinton2019",
+          locator: "p. 4",
+        },
+        { id: "r2", parent: "c", text: "Screens are faster.", key: "nobody2020" },
+      ],
+    });
+    expect(result).toContain("1 of 3 stated claims cite");
+    const card = attachment as Extract<CursiveCard, { type: "argument" }>;
+    expect(card).toMatchObject({
+      type: "argument",
+      title: "Paper or screen",
+      linked: 1,
+    });
+    expect(card.argdown).toContain(
+      "<+ [Paper readers remember more]: Paper readers remember more of the argument. [@clinton2019, p. 4]",
+    );
+    expect(card.argdown).toContain("<+ [Screens are faster]: Screens are faster.");
+    expect(card.argdown).not.toContain("nobody2020");
+    expect(card.after).toContain(
+      "the argument [@clinton2019].\n\n```argdown\n# Paper or screen\n",
+    );
+    expect(replaceIn(card.before, card.replacements)).toBe(card.after);
+  });
+
   it("offer papers and lookups only with an account", async () => {
     const kit = cursiveKit(host(), newNumbering());
     expect(kit.get("find_papers")).toBeUndefined();
