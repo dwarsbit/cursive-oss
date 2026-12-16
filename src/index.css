@@ -1980,3 +1980,24 @@ main .assistant-floating {
     display: none;
   }
 }
+
+/* ---------- Publish dialog: summary rows, each opening a page ---------- */
+.confirm.publish-dialog {
+  /* Outside the settings dialog the switch's off track needs its color set. */
+  --sk-settings-switch-off: color-mix(
+    in oklch,
+    var(--muted-foreground) 40%,
+    var(--muted)
+  );
+  width: min(28rem, calc(100vw - 2rem));
+}
+.dark .confirm.publish-dialog {
+  --sk-settings-switch-off: var(--input);
+}
+.publish-placement .sk-settings-segmented {
+  display: flex;
+}
+.publish-placement .sk-settings-segmented button {
+  flex: 1;
+  justify-content: center;
+}
