@@ -1,3 +1,4 @@
+import type { OwnDomainClient } from "@scholarkit/account-menu";
 import { invoke } from "@tauri-apps/api/core";
 import { toBase64 } from "@scholarkit/editor/lib/project-doc";
 import {
@@ -242,6 +243,19 @@ export class Server extends AccountServer {
 
   unpublish(id: string): Promise<void> {
     return this.call("DELETE", `/api/projects/${encodeURIComponent(id)}/site`);
+  }
+
+  /** The published site's own domain: the API's /api/projects/:id/site/domain routes. */
+  siteDomain(id: string): OwnDomainClient {
+    const path = `/api/projects/${encodeURIComponent(id)}/site/domain`;
+    return {
+      get: () => this.call("GET", path),
+      connect: (domain, redirect) =>
+        this.call("PUT", path, { json: { domain, redirect } }),
+      update: (redirect) => this.call("PATCH", path, { json: { redirect } }),
+      check: () => this.call("POST", `${path}/check`),
+      remove: () => this.call("DELETE", path),
+    };
   }
 
   /** Who signed in to the project's published tutorial, with their progress and work. */

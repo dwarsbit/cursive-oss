@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Brush } from "lucide-react";
+import { OwnDomain, ownDomainHint, type OwnDomainInfo } from "@scholarkit/account-menu";
 import {
   BUTTON,
   Dialog,
@@ -82,6 +83,8 @@ export function PublishDialog({
   const [problem, setProblem] = useState<string | null>(null);
   const [learners, setLearners] = useState(false);
   const [look, setLook] = useState<SiteStyleState | null>(null);
+  const [domain, setDomain] = useState<OwnDomainInfo | null>(null);
+  const domainClient = useMemo(() => server.siteDomain(projectId), [server, projectId]);
   const [customizing, setCustomizing] = useState(false);
   const savedLook = useCallback((state: SiteStyleState) => setLook(state), []);
 
@@ -221,7 +224,8 @@ export function PublishDialog({
             />
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            {t("3 to 40 lowercase letters, digits and hyphens.")}
+            {ownDomainHint(domain) ??
+              t("3 to 40 lowercase letters, digits and hyphens.")}
           </p>
           {state.username && (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -244,6 +248,16 @@ export function PublishDialog({
                 {t("Change username")}
               </button>
             </p>
+          )}
+
+          {site && (
+            <OwnDomain
+              client={domainClient}
+              kind="site"
+              oldAddress={shortUrl(`${state.baseUrl}${site.slug}`)}
+              openPlans={openPlans}
+              onChange={setDomain}
+            />
           )}
 
           {look ? (
