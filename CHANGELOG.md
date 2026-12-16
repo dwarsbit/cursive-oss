@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.22.0 (unreleased)
+## 0.22.0 (2026-12-16)
 
 - **Account menu**: shows this month's cloud compile on Free and this week's on Plus, with the date it starts again. What's unlimited on your plan, such as cloud compile on Pro and review links on Plus and Pro, has no row.
 - **A shorter Publish dialog**: each setting is now one row that shows what it is set to: address, own domain, look, sites page, Map page and learners. Click a row to change it. A published site shows its address at the top, with buttons to copy and open it. Rows you changed say so until you publish again.
