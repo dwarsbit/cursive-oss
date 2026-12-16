@@ -2,6 +2,7 @@
 
 ## 0.22.0 (unreleased)
 
+- **Account menu**: shows this month's cloud compile on Free and this week's on Plus, with the date it starts again. What's unlimited on your plan, such as cloud compile on Pro and review links on Plus and Pro, has no row.
 - **Customize your site**: **Customize site** in the Publish dialog opens the site's look over the whole window, with its home page next to it in light or dark, on a computer or a phone. On Plus and Pro, give the site its own name and logo, a browser tab icon and a picture for shared links, up to 6 links in its header and your own footer line, and hide the page list. On Pro, pick an accent color for any theme, with a shade made for dark pages, and typefaces for headings and text, and leave out “Published with Cursive”. The site takes the changes when you publish again.
 - **Your sites page**: under **On your sites page** in the Publish dialog, pin a site as a card at the top of your sites page, list it with your other sites, or leave it off. In your account, **Sites page** adds a headline, a few lines about you and your links such as ORCID, and sets the order of up to 4 pinned sites.
 
