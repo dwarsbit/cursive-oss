@@ -2,8 +2,10 @@
 
 ## 0.22.1 (unreleased)
 
+- **Help**: **Cursive documentation** in the help menu opens our new docs, with guides for writing with citations, turning a paper into a talk, keeping a reading list and teaching a course, a reference for every feature and a FAQ.
 - **Assistant**: a long name in the ask bar, such as a book's title, is cut short, so there's always room to type your question.
 - **Argument maps**: in a narrow place, such as the notes next to a source, the map's name and **Show full size** share the top row and the views sit under them.
+- **Slides**: a slide that holds more than fits says so again above it, with **Split into two slides** and **Smaller text**. It said “Fits the slide” whatever it held.
 
 ## 0.22.0 (2026-12-16)
 

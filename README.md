@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="https://scholarkit.app/docs/cursive/">Documentation</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/dwarsbit/cursive-oss/releases">Releases</a> ·
   <a href="https://github.com/dwarsbit/polemic-oss">Polemic</a>
@@ -32,198 +33,27 @@ slides for a talk, and tutorials with quizzes and assignments for a class.
 You write in blocks, and every page stays a Markdown file in a folder on
 your computer. Cursive is open source and the companion of
 [Polemic](https://github.com/dwarsbit/polemic-oss), the LaTeX editor. A free
-Polemic account adds online services: sync between your computers, editing
+Scholarkit account adds online services: sync between your computers, editing
 in the browser and publishing a project as a site.
 
-Cursive is in early development. Version 0.1.0 is not released yet, so for
-now you run it from the source, as described under [Develop](#develop).
+Download Cursive from [Releases](https://github.com/dwarsbit/cursive-oss/releases),
+or use it in the browser at cursive.scholarkit.app. To run it from the
+source, see [Develop](#develop).
 
 ## Features
 
-### Write
+Every feature is described in [the documentation](https://scholarkit.app/docs/cursive/),
+with guides for writing with citations, turning a paper into a talk,
+keeping a reading list and teaching a course.
 
-- **Blocks**: text, headings, to-do, bulleted and numbered lists, toggle,
-  quote, callout, table, code with syntax colors, equation and divider.
-  Type `/` to pick one, or hover a block to add one under it or drag it to
-  another place.
-- **Selection toolbar**: select text to make it bold, italic, underlined,
-  struck through, inline code, highlighted or a link, or to turn its block
-  into another one.
-- **Visual and Markdown mode**: switch with Cmd/Ctrl + /. Markdown mode
-  shows the page as its file, with the title in the front matter.
-- **Markdown underneath**: every block is read from and written to
-  Markdown, so a page opens in any other Markdown tool. Callouts are quotes
-  that open with `[!note]`, toggles are `<details>` elements and equations
-  are TeX between `$$`.
-- **Templates**: start a project from a template for lecture notes, a lab
-  report, a literature review, a research paper, a thesis outline, reading
-  notes, a conference talk, lecture slides, a thesis defense or a course
-  module.
-- **Notes and properties**: a project is notes and presentations in folders,
-  listed as a tree in the sidebar in the order you drag them into. The front
-  matter of a note shows under its title: text, lists such as tags, dates,
-  numbers, checkboxes and links.
-- **Databases**: a database collects pages as entries, such as the papers
-  of a literature review, the chapters of a thesis or the sessions of a
-  course, and shows them as a table, a board, a list, a gallery or a
-  calendar. Each view has its own filters, sort and grouping, and you can
-  add a view of a database to any page as a block. Start from a template
-  (reading list, course schedule, glossary, thesis chapters, research log or
-  data table), or add works from a binder as entries. On a published site a
-  database's page shows all its views; a property can stay off the site.
-- **Fill column**: the assistant reads each entry's page and proposes a
-  value for a property, such as the method or sample of each paper. You
-  accept or reject each suggestion, and nothing changes until you do.
-- **Summary row**: under a table, count the filled cells or the checked
-  boxes, or show the sum, average, median, smallest or largest of a number.
-- **Databases in Markdown**: a database is a page whose front matter
-  holds its properties and views under `database:`, and its entries are
-  the pages in the folder of the same name. Each entry's values are its
-  own front matter, so the files read anywhere else too.
-- **References**: type `@` to cite a work from the binders in your
-  Scholarkit account, the Zotero app on your computer, your library or group
-  libraries at zotero.org, a BibTeX file, or by its DOI, ISBN, arXiv ID or
-  PubMed ID, which your Scholarkit account looks up. The page keeps its own
-  copy of each work, so it reads without Binder or Zotero, and shows a
-  reference list in APA, Chicago, Harvard, IEEE, MLA or Vancouver style. When
-  a work changes in its binder or in Zotero, the page says so and you update
-  it or keep your copy. **Open in Binder** on a citation opens the work in its
-  binder. Citations are written `[@key]` and the
-  works sit in a `bibliography` block, as Pandoc and other Markdown tools
-  read them.
-- **Numbered figures, tables and equations**: give an image, a table or an
-  equation a number and a caption, and refer to it with `@` as "Figure 2".
-  The ids are written as Quarto writes them, `{#fig-scores}`, and the
-  numbers count themselves.
-- **Footnotes**: add one from the `/` menu, the selection toolbar or with
-  Cmd/Ctrl + Alt + F, and write the note in the field under its number. A note
-  takes bold, italic, links and citations. The notes are numbered for you and
-  listed under the page, or at the bottom of a slide. A footnote is written
-  `^[The note.]` where it is cited, as Pandoc and Obsidian read it. Numbered
-  notes (`[^1]`) from other tools are read too.
-- **Argument maps**: add an **Argument map** from the `/` menu to map an
-  argument: a conclusion, the reasons for it, objections and replies, as
-  boxes with arrows, or as numbered premises in **Standard form**. A claim
-  can cite one of the page's works. The assistant drafts a map when you ask
-  and checks one with **Check**, but never changes it. A map is written as
-  an `argdown` code block, which Binder reads too, and published sites and
-  exports show it.
-- **Images and files**: add an image or a file from the `/` menu, or drop
-  or paste it on a page. It is copied into the project's `attachments`
-  folder and written as a Markdown image or link.
-- **Links between pages**: type `[[` to link to another page. A link is
-  written `[[Page title]]`, as Obsidian reads it, and follows the page when
-  it gets another title or moves. Under each page you see the pages that
-  link to it, and **Map** shows the page among its links and the works it
-  cites.
-- **Map of the project**: the map button in the sidebar draws every page
-  and every work you cite as a dot, and links and citations as lines, as a
-  graph view does. Color the dots by folder or by a database field such as
-  Status, and point out what needs work, such as reading notes no other
-  page uses yet.
-- **Search and find**: search every page of a project with Cmd/Ctrl +
-  Shift + F, and find and replace in a page with Cmd/Ctrl + F.
-- **History**: Cursive keeps snapshots of each page while you write. Compare
-  one with the page now and restore it from the history button in the
-  header.
-
-### Present
-
-- **Slides**: a presentation is a page that is a set of slides. The sidebar
-  lists them under it, as it lists the pages in a folder, where you add,
-  delete and drag them.
-- **Layouts and speaker notes**: each slide is a 16:9 page of blocks with a
-  layout: title, title and content, big number or quote. A slide that holds
-  more than fits says so, and you split it in two or make its text smaller.
-- **Present**: show the slides full screen and move between them with the
-  arrow keys. On a published site a presentation is a slide player.
-- **One Markdown file**: slides sit between dividers (`---`), with a
-  slide's layout in a `slide` code block and its notes in a `notes` code
-  block. Other Markdown tools show the whole talk as one document.
-
-- **Posters**: a poster is a page you lay out on one big sheet: A0 to A3
-  or 36 × 48 inches, upright or on its side, in two to four columns. A
-  heading 2 starts a section, and a divider (`---`) starts the next column.
-  The title, authors, institution and conference sit in its header.
-- **Fit and size**: a column that runs past the bottom of the sheet says
-  so, and you make the text smaller, move its last block on or add a
-  column. The panel shows the smallest text in points and from how far
-  away it reads.
-- **Export a poster**: a PDF for printing at its size, or on a smaller
-  sheet for a test print, a small PDF to share, one large PowerPoint slide
-  or a PNG picture. Before you print, the export names the images that
-  will look blurry: those below 150 dpi on paper.
-- **QR code**: a poster can carry a QR code in its header that opens the
-  poster on your site, where it reads as a web page on a phone. Print
-  it after you publish, and keep the poster's file name.
-- **Draft talk or poster**: the assistant drafts a talk or a poster from a
-  paper, as a new page next to it, using only the paper's text, figures,
-  tables and citations. Each slide and section says where in the paper
-  it comes from, and the draft names any number the paper doesn't have.
-  Undo the draft, or keep it.
-- **One Markdown file**: the poster's size, color and header are in its
-  front matter, so other Markdown tools show it as one document.
-
-### Teach
-
-- **Quizzes and assignments**: add a quiz with options, points, attempts
-  and an explanation, or an assignment with instructions, a due date and a
-  rubric.
-- **Tutorial blocks**: learning goals, key terms, a video, before and
-  after, fill in the blanks, put in order, an exercise with a hint and a
-  model answer, and flashcards.
-- **Progress for readers**: on a published tutorial, readers check their
-  answers, see their points and mark pages as complete. The correct answers
-  stay on the server until a quiz is answered.
-- **Learners and grading** (Pro plan): readers sign in with a Scholarkit
-  account to keep their progress and hand in assignments as text or a file.
-  You see their work under **Publish → Learners**, give points per
-  criterion and write feedback.
-
-### Publish
-
-- **Desktop app**: a project is a folder in the Cursive folder in your home
-  folder, or any other folder you open. Each page
-  is a `.md` file in it, saved as you type, and a page or folder you delete
-  moves to the trash.
-- **Sync** (Polemic account): sync the folder to your account. Changes
-  travel both ways, also the ones you made offline, and two changes to the
-  same page are both kept.
-- **In the browser** (Polemic account): open and edit the projects in your
-  account at cursive.scholarkit.app.
-- **Working together**: in a project you share with others, you see their
-  faces, carets and changes as they type, in the browser and in the
-  desktop app. The desktop app still saves every page in the folder.
-- **Sites** (Polemic account): the **Publish** button makes a site of the
-  project's pages, at an address you choose. Publish again to bring the
-  site up to date, or unpublish it.
-- **Themes**: give a site one of six themes: Cursive, Journal, Plum,
-  Blueprint, Midnight or Gallery. A theme sets the colors, typefaces and
-  shapes of every page, slide and quiz.
-- **Site map**: turn on **Add a map** when you publish, and the site gets a
-  Map page that shows how its pages link and which works they cite. Hover
-  a dot to light up its lines, and click it to open the page.
-- **Export**: the **Export** button, or Cmd/Ctrl + P, exports a page, a
-  presentation or the whole project as PDF, PowerPoint, Word, HTML or a
-  course for a learning platform.
-  - **PDF**: **Save…** (in the browser, **Download**) saves the PDF with
-    no print window, on A4 or Letter. A presentation is one slide per
-    page, or the slides with their speaker notes under them. In the
-    browser the server makes the PDF, so you need to be signed in.
-    **Print…** opens the print window, to print on paper.
-  - **PowerPoint**: each slide becomes a slide with text you can edit, in
-    the same layout, with its speaker notes. Equations are pictures.
-  - **Word**: headings, lists, tables, images, footnotes and the reference
-    list in Word's own styles, to edit as a handout.
-  - **HTML**: one file that opens in any browser, with the images inside it.
-  - **Course**: a Common Cartridge 1.1 file that Canvas, Moodle and
-    Brightspace import. Each page becomes a page, and its quizzes, blanks
-    with one gap and exercises become a quiz after it that the platform
-    grades. Folders become sections or modules. Put in order, blanks with
-    several gaps and assignments stay on their page, as they print.
-
-Sync carries the pages and the images and files they show. An empty folder
-stays on the computer it was made on.
+- **[Write](https://scholarkit.app/docs/cursive/reference/blocks/)**: blocks from headings and to-do lists to callouts, tables, code and equations, with properties at the top of a page, templates, images and files, and `[[` links between pages.
+- **[Cite](https://scholarkit.app/docs/cursive/reference/citations/)**: type `@` to cite a work from your binders, Zotero, a BibTeX file or by its DOI, and get a reference list in APA, Chicago, Harvard, IEEE, MLA or Vancouver style. Add footnotes, number figures, tables and equations, and map arguments.
+- **[Organize](https://scholarkit.app/docs/cursive/reference/databases/)**: databases as a table, board, list, gallery or calendar, a map of how your pages link, search across the project and a history of each page.
+- **[Present](https://scholarkit.app/docs/cursive/reference/slides/)**: slides with layouts and speaker notes, conference posters that check they read from a distance, and a first draft of either from your paper.
+- **[Teach](https://scholarkit.app/docs/cursive/reference/quizzes-and-assignments/)**: quizzes, assignments with a rubric, exercises, fill in the blanks and flashcards. On a published site, learners hand in their work and you grade it (Pro).
+- **[Assistant](https://scholarkit.app/docs/cursive/reference/assistant/)**: ask about your pages, rewrite a passage or find a source to cite, with Scholarkit AI, your own provider or a model on your computer.
+- **[Share and publish](https://scholarkit.app/docs/cursive/reference/export/)**: export to PDF, PowerPoint, Word, HTML or a course for Canvas and Moodle, work on a project together, and publish it as a site, at your own domain if you like.
+- **[Your files](https://scholarkit.app/docs/cursive/reference/your-files/)**: every page is a Markdown file in a folder on your computer, which other Markdown tools read. A free Scholarkit account syncs it and opens it in the browser.
 
 ## Compared with Polemic, Notion and Obsidian
 

@@ -805,8 +805,8 @@ export function Sidebar(props: SidebarProps) {
         <HelpButton
           start="https://scholarkit.app/docs/cursive/getting-started/"
           guide={{
-            label: t("Cursive on scholarkit.app"),
-            url: "https://scholarkit.app/cursive",
+            label: t("Cursive documentation"),
+            url: "https://scholarkit.app/docs/cursive/",
           }}
           shortcuts={[
             ["Mod+F", t("Find in the page")],

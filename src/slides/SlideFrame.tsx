@@ -56,9 +56,14 @@ export function SlideFrame({
     const measure = () => {
       cancelAnimationFrame(frameId);
       frameId = requestAnimationFrame(() => {
+        // The slide's body clips what runs past it: compare the text's box with the body's, as
+        // the editor may wrap the text in boxes of its own that grow with it.
         const doc = element.querySelector(".doc");
-        const room = doc?.parentElement?.clientHeight ?? element.clientHeight;
-        const next = doc ? doc.scrollHeight > room + 1 : false;
+        const room = element.getBoundingClientRect();
+        const text = doc?.getBoundingClientRect();
+        const next = text
+          ? text.bottom > room.bottom + 1 || text.top < room.top - 1
+          : false;
         setOver(next);
         report.current?.(next);
       });
