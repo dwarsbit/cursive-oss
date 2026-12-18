@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.22.1 (unreleased)
+## 0.22.1 (2026-12-18)
 
 - **Help**: **Cursive documentation** in the help menu opens our new docs, with guides for writing with citations, turning a paper into a talk, keeping a reading list and teaching a course, a reference for every feature and a FAQ.
 - **Assistant**: a long name in the ask bar, such as a book's title, is cut short, so there's always room to type your question.
