@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.2 (unreleased)
+
+- **Published sites** list their pages in the order you gave them in Cursive's sidebar, and open on the first one, instead of by name.
+
 ## 0.22.1 (2026-12-18)
 
 - **Help**: **Cursive documentation** in the help menu opens our new docs, with guides for writing with citations, turning a paper into a talk, keeping a reading list and teaching a course, a reference for every feature and a FAQ.
