@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.22.2 (unreleased)
+## 0.22.2 (2026-12-18)
 
 - **Published sites** list their pages in the order you gave them in Cursive's sidebar, and open on the first one, instead of by name.
 
