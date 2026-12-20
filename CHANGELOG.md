@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.3 (unreleased)
+
+- **Browser**: a link to a project that was deleted, or isn't shared with the account you're signed in with, opens a page that says so. It shows the account, with **Switch account** to sign in with another one and come back, and your recent projects.
+
 ## 0.22.2 (2026-12-18)
 
 - **Published sites** list their pages in the order you gave them in Cursive's sidebar, and open on the first one, instead of by name.

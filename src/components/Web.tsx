@@ -36,7 +36,9 @@ import {
   dashboardPage,
   pageAddress,
   signInPage,
+  unavailablePage,
 } from "@scholarkit/account-menu/addresses";
+import { ServerError } from "@scholarkit/editor/lib/account";
 import { BLANK, StartTemplates } from "./StartTemplates";
 import {
   START_INPUT,
@@ -271,7 +273,11 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
     const read = () =>
       server.project(id).then(
         (project) => current && setInfo(project),
-        () => {},
+        (error: unknown) => {
+          // Deleted, or not shared with this account: the account's page says so.
+          if (current && error instanceof ServerError && error.status === 404)
+            window.location.replace(unavailablePage("cursive", id));
+        },
       );
     void read();
     store.onAccess(() => void read());
