@@ -593,6 +593,7 @@ export function Desktop() {
       ...ASSISTANT,
       memory: memoryAt(server, "Cursive", place),
       onPlans: () => openAccountPage("/account#plan"),
+      ai: session.info?.policies?.ai,
     };
   }, [signedIn, session]);
 
@@ -744,12 +745,13 @@ export function Desktop() {
                   <Users className="size-3.5" aria-hidden />
                   {t("Share")}
                 </button>
-                {(!session.info || session.info.role === "owner") && (
-                  <button type="button" className={HEADER_BUTTON} onClick={publish}>
-                    <Send className="size-3.5" aria-hidden />
-                    {t("Publish")}
-                  </button>
-                )}
+                {(!session.info || session.info.role === "owner") &&
+                  session.info?.policies?.publishing !== false && (
+                    <button type="button" className={HEADER_BUTTON} onClick={publish}>
+                      <Send className="size-3.5" aria-hidden />
+                      {t("Publish")}
+                    </button>
+                  )}
                 {ask}
                 {signedIn ? (
                   <AccountMenu

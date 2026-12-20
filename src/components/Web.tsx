@@ -235,10 +235,12 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
   const assistant = useMemo(
     () => ({
       ...ASSISTANT,
+      turn: serverTurn({ app: "cursive", project: () => id }),
       memory: memoryAt(server, "Cursive", { project: id }),
       onPlans: () => window.location.assign(accountPage("/account#plan")),
+      ai: info?.policies?.ai,
     }),
-    [id],
+    [id, info?.policies?.ai],
   );
 
   useEffect(() => {
@@ -336,7 +338,8 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
                 <Users className="size-3.5" aria-hidden />
                 {t("Share")}
               </button>
-              {info.role === "owner" && (
+              {/* A team that turned publishing off hides it; sites already up stay. */}
+              {info.role === "owner" && info.policies?.publishing !== false && (
                 <button
                   type="button"
                   className={HEADER_BUTTON}

@@ -160,7 +160,7 @@ import { numbersNotIn, readPaper } from "@/drafts/paper";
 import { isPoster, NEW_POSTER } from "@/posters/poster";
 import { useDeck } from "@/slides/use-deck";
 import { formatNumber, t, tn } from "@scholarkit/i18n";
-import type { SendTurn } from "@scholarkit/assistant";
+import type { SendTurn, TeamAi } from "@scholarkit/assistant";
 import type { MemoryHere } from "@scholarkit/editor/lib/memory";
 import type { Usage } from "@scholarkit/editor/lib/account";
 import { addReference } from "@scholarkit/editor/components/CiteMenu";
@@ -351,6 +351,8 @@ export default function App({
     usage: () => Promise<Usage | null>;
     memory?: MemoryHere;
     onPlans?: () => void;
+    /** What the project's team allows for AI; missing when no team shares it. */
+    ai?: TeamAi;
   };
 }) {
   const [project, setProject] = useState<Project | null>(null);
@@ -1549,6 +1551,7 @@ export default function App({
       signedIn,
       chatState.usage,
       ownReady(assistantSettings),
+      assistant?.ai,
     ),
     onOpenQuote: (card) => {
       if (card.path !== active) open(card.path);
