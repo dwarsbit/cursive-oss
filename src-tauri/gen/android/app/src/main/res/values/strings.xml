@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">"Cursive"</string>
+    <string name="main_activity_title">"Cursive"</string>
+    <string name="shortcut_quick_note">"Quick note"</string>
+</resources>

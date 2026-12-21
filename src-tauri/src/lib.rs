@@ -1,19 +1,33 @@
 mod account;
+mod assets;
+#[cfg(desktop)]
 mod assistant;
+#[cfg(desktop)]
 mod assistant_server;
 mod crash;
+#[cfg(desktop)]
 mod export;
+#[cfg(desktop)]
 mod files;
+#[cfg(desktop)]
 mod history;
+#[cfg(desktop)]
 mod link;
+#[cfg(desktop)]
 mod pdf;
+#[cfg(desktop)]
 mod project;
+#[cfg(desktop)]
 mod projects;
+#[cfg(desktop)]
 mod search;
+mod shortcut;
+#[cfg(desktop)]
 mod zotero;
 
 /// Opens the system's print window for the app's window. An export
 /// puts its pages there, and the print window saves them as a PDF.
+#[cfg(desktop)]
 #[tauri::command]
 fn print_window(window: tauri::WebviewWindow) -> Result<(), String> {
     window.print().map_err(|error| error.to_string())
@@ -21,19 +35,22 @@ fn print_window(window: tauri::WebviewWindow) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_opener::init());
+
+    // The desktop app keeps its window's size and place, updates itself, and works on folders:
+    // the search index, export, Zotero and the history. The phone app works on the account's
+    // projects through the server (the web app's store), is updated by the store, and sign-in
+    // comes back to it through its own link.
+    #[cfg(desktop)]
+    let builder = builder
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(std::sync::Arc::new(search_index::Indexes::default()))
         .manage(export::LastExport::default())
         .manage(assistant::Requests::default())
-        .setup(|app| {
-            crash::install(app.handle());
-            Ok(())
-        })
         .invoke_handler(tauri::generate_handler![
             search::search_index_hashes,
             search::search_index_update,
@@ -87,7 +104,33 @@ pub fn run() {
             export::export_save,
             export::export_reveal,
             pdf::export_pdf,
-        ])
+        ]);
+    #[cfg(mobile)]
+    let builder = builder
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_iap::init())
+        .invoke_handler(tauri::generate_handler![
+            crash::take_last_crash,
+            account::account_signed_in,
+            account::account_server,
+            account::account_sign_in,
+            account::account_cancel_sign_in,
+            account::account_sign_out,
+            account::open_in_browser,
+            account::server_request,
+            assets::asset_read,
+            shortcut::phone::shortcut_take,
+        ]);
+
+    builder
+        .setup(|app| {
+            crash::install(app.handle());
+            #[cfg(mobile)]
+            account::mobile::install(app.handle());
+            #[cfg(mobile)]
+            shortcut::phone::install(app.handle());
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running Cursive");
 }

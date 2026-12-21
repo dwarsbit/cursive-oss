@@ -653,3 +653,81 @@ export function AssistantMenuLayer({
     document.body,
   );
 }
+
+const PHONE_SUGGESTIONS = () => [
+  t("Summarize my notes in five points."),
+  t("Which pages are about this week's topic?"),
+  t("Make a list of the open questions in my notes."),
+];
+
+/**
+ * Ask on the phone (mock 11): the conversation about the project's pages on the whole tab, the
+ * composer above the tabs. Its cards change pages as on a computer.
+ */
+export function AssistantPhone(
+  props: Omit<AssistantProps, "onLayout" | "onSettings" | "openPage">,
+) {
+  const { chat, source } = props;
+  const { entries, working } = useChatEntries(chat);
+  const { draft, setDraft, send } = useDraft(chat);
+  const input = useFocusRequests(chat);
+  const full: AssistantProps = {
+    ...props,
+    openPage: null,
+    onSettings: () => {},
+    onLayout: () => {},
+  };
+  const { renderAttachment, onCite } = useRender(full, entries);
+  useEffect(() => {
+    if (chat.state.usage === null) void chat.refreshUsage();
+  }, [chat]);
+  return (
+    <div className="assistant-phone">
+      <div className="assistant-phone-conversation">
+        <ConversationView
+          plan={chat.state.usage?.plan}
+          entries={entries}
+          renderAttachment={renderAttachment}
+          onCite={onCite}
+          empty={
+            <EmptyState
+              title={t("Ask about your pages")}
+              text={
+                source.blocked ??
+                t(
+                  "The assistant reads this project's pages, finds sources to cite and rewrites what you ask. Every change is a card you apply, or not.",
+                )
+              }
+            >
+              {source.plus && <AssistantPlans />}
+              {source.blocked === null && (
+                <Suggestions
+                  items={PHONE_SUGGESTIONS().map((label) => ({
+                    label,
+                    onPick: () => void chat.ask(label),
+                  }))}
+                />
+              )}
+            </EmptyState>
+          }
+        />
+      </div>
+      <div className="assistant-phone-composer">
+        <Composer
+          value={draft}
+          onChange={setDraft}
+          onSend={send}
+          onStop={() => chat.stop()}
+          working={working}
+          placeholder={t("Ask about your pages")}
+          chips={[]}
+          onRemoveChip={() => {}}
+          model={source.label}
+          disabled={source.blocked !== null}
+          inputRef={input}
+        />
+        {source.usage && <UsageLine source={source.usage} />}
+      </div>
+    </div>
+  );
+}

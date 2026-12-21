@@ -36,7 +36,7 @@ function hub(writable = true) {
     status: 200,
     body: JSON.stringify({ id: "p1", name: "Notes", writable }),
   }));
-  return { remote, open: () => serverStore(server, "p1", connect) };
+  return { remote, open: () => serverStore(server, "p1", { connect }) };
 }
 
 describe("serverStore", () => {
@@ -75,7 +75,7 @@ describe("serverStore", () => {
       status: 200,
       body: JSON.stringify({ id: "p1", name: "Notes", writable: true }),
     }));
-    const store = serverStore(server, "p1", connect);
+    const store = serverStore(server, "p1", { connect });
     let calls = 0;
     store.onAccess(() => calls++);
     await store.load();

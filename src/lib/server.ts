@@ -193,6 +193,15 @@ export class Server extends AccountServer {
     super(send, "cursive", t("Sign in to your Scholarkit account first."));
   }
 
+  /** The oldest phone app version the server still works with: GET /api/mobile/min-version. */
+  async mobileMinVersion(): Promise<string> {
+    const answer = await this.call<{ min: string }>(
+      "GET",
+      "/api/mobile/min-version?app=cursive",
+    );
+    return answer.min;
+  }
+
   site(id: string): Promise<SiteState> {
     return this.call("GET", `/api/projects/${encodeURIComponent(id)}/site`);
   }

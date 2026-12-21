@@ -8,6 +8,9 @@
 @import "@scholarkit/account-menu/own-domain.css";
 @import "@scholarkit/collab/collab.css";
 @import "@scholarkit/assistant/assistant.css";
+@import "@scholarkit/mobile/mobile.css";
+/* The phone shell's own layout classes. */
+@source "../node_modules/@scholarkit/mobile/src";
 
 /* ---------- Shell: the sidebar on the backdrop, the page as a card ---------- */
 .app {
@@ -2000,4 +2003,495 @@ main .assistant-floating {
 .publish-placement .sk-settings-segmented button {
   flex: 1;
   justify-content: center;
+}
+
+/* ---------- The phone app (components/phone) ---------- */
+.cursive-phone-search {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 16px 0;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.cursive-phone-search svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.cursive-phone-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+}
+.cursive-phone-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.cursive-phone-clear {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  margin-right: -6px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--muted-foreground);
+  color: var(--background);
+}
+.cursive-phone-clear svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.cursive-phone-kind {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--tint-foreground);
+}
+.cursive-phone-caret {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--muted-foreground);
+}
+.cursive-phone-caret-button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  margin: 0 -5px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+/* The pages opened last, as cards to swipe through */
+.cursive-phone-recent {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0 16px 4px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+}
+.cursive-phone-recent > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.cursive-phone-recent-card {
+  display: flex;
+  width: 148px;
+  height: 92px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.cursive-phone-recent-card:active {
+  background: var(--muted);
+}
+.cursive-phone-recent-title {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cursive-phone-recent-when {
+  margin-top: -6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+/* The page tree and lists of pages, on a card */
+.cursive-phone-tree,
+.cursive-phone-list {
+  margin: 0 16px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  list-style: none;
+}
+.cursive-phone-list {
+  margin-top: 12px;
+}
+.cursive-phone-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cursive-phone-tree li + li,
+.cursive-phone-tree ul > li,
+.cursive-phone-list > li + li {
+  border-top: 1px solid var(--border);
+}
+.cursive-phone-row {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+}
+button.cursive-phone-row:active,
+.cursive-phone-row-open:active {
+  background: var(--muted);
+}
+.cursive-phone-row-open {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -14px 0 0;
+  padding: 0 14px 0 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.cursive-phone-row-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 10px 0;
+}
+.cursive-phone-row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cursive-phone-row-line {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cursive-phone-row-kind {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.cursive-phone-busy {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 99px;
+  background: var(--success);
+}
+
+/* A page: the bar, the page, and what the phone shows but leaves to the computer */
+.cursive-phone-bar {
+  display: flex;
+  height: 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cursive-phone-crumbs {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cursive-phone-bar .collab-faces {
+  flex: none;
+}
+.cursive-phone-page {
+  padding: 18px 20px 32px;
+}
+.cursive-phone-doc.page {
+  max-width: none;
+  margin: 0;
+  padding: 0 0 30vh;
+}
+.cursive-phone-page-title {
+  margin: 0 0 12px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.cursive-phone-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.cursive-phone-note svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.cursive-phone-shown {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.cursive-phone-shown-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--tint-soft);
+}
+.cursive-phone-shown-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  font-size: 15px;
+}
+.cursive-phone-shown-text > span {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.cursive-phone-view {
+  flex: none;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--tint-foreground);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cursive-phone-slide-preview {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+}
+
+/* Slides on the whole screen, turned sideways on a phone held upright */
+.cursive-phone-slides {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #000;
+  color: #fff;
+}
+.cursive-phone-slides-turn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  container-type: size;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px max(16px, env(safe-area-inset-right)) 16px
+    max(16px, env(safe-area-inset-left));
+}
+@media (orientation: portrait) {
+  .cursive-phone-slides-turn {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: 100dvh;
+    height: 100dvw;
+    padding: 16px max(16px, env(safe-area-inset-top));
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+.cursive-phone-slides-stage {
+  display: block;
+  /* As large as the screen allows at 16:9, with room for the line under it. */
+  width: min(100cqw - 32px, (100cqh - 88px) * 16 / 9);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.cursive-phone-slides-foot {
+  display: flex;
+  width: min(100cqw - 32px, (100cqh - 88px) * 16 / 9);
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.cursive-phone-slides-foot .phone-round {
+  color: #fff;
+}
+
+/* Writing on the phone: room under the text for the bar on the keyboard, and Add a block */
+.phone-shell:has(.phone-keybar) .cursive-phone-page {
+  padding-bottom: 72px;
+}
+.cursive-phone-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cursive-phone-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 14px;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.cursive-phone-tile:active {
+  background: var(--accent);
+}
+.cursive-phone-tile svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.75;
+  color: var(--tint);
+}
+.cursive-phone-tiles-note {
+  display: flex;
+  gap: 10px;
+  margin: 16px 2px 4px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cursive-phone-tiles-note svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+/* Quick note */
+.cursive-phone-pick {
+  position: relative;
+}
+.cursive-phone-pick-value {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.cursive-phone-pick-value svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+/* The system's own picker opens over the row; the row shows the choice. */
+.cursive-phone-pick select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  font-size: 16px;
+}
+.cursive-phone-note-title,
+.cursive-phone-note-text {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  outline: none;
+}
+.cursive-phone-note-title {
+  margin-top: 14px;
+  padding: 10px 2px 4px;
+  font-size: 20px;
+  font-weight: 650;
+}
+.cursive-phone-note-text {
+  padding: 6px 2px 8px;
+  font-size: 17px;
+  line-height: 1.5;
+  resize: none;
+}
+
+/* Settings on the phone */
+.cursive-phone-settings-account {
+  margin-bottom: 8px;
+}
+.cursive-phone-subtitle {
+  margin: -6px 20px 8px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+
+/* Ask on the phone: the conversation, and the composer above the tabs */
+.assistant-phone {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.assistant-phone-conversation {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+.assistant-phone-conversation > * {
+  min-height: 0;
+  flex: 1;
+}
+.assistant-phone-composer {
+  padding: 8px 12px 10px;
+}
+/* 16px or more, so iOS doesn't zoom into the field. */
+.assistant-phone textarea {
+  font-size: 16px;
 }

@@ -13,7 +13,7 @@ import {
   type AssetRef,
   type PageChange,
 } from "@scholarkit/editor/lib/project-doc";
-import { browserSaveFile, type Server } from "./server";
+import { browserSaveFile, type Server, type ServerProject } from "./server";
 import {
   connectToServer,
   sha256,
@@ -36,6 +36,27 @@ export {
 } from "@scholarkit/editor/lib/sync";
 
 /**
+ * Where the window shows a project's files from, by their hash. In the browser, the server's
+ * address, which the session cookie opens; on the phone, a copy the app fetched with the
+ * account's token and keeps (`components/Mobile.tsx`).
+ */
+export interface AssetSource {
+  /** An address the window can show the file from, or null when it can't be had now. */
+  url(ref: AssetRef): Promise<string | null>;
+}
+
+const assetPath = (id: string, ref: AssetRef) =>
+  `/api/projects/${encodeURIComponent(id)}/assets/${ref.hash}`;
+
+/** The server's own addresses: the browser sends the session cookie with them. */
+export const sameOriginAssets = (id: string): AssetSource => ({
+  url: async (ref) => assetPath(id, ref),
+});
+
+/** The project's name and whether this account can change it, as the server says. */
+export type ProjectInfo = Pick<ServerProject, "name" | "writable">;
+
+/**
  * A project in the account, open in the browser: the project's
  * document, kept in step with the server while the page is open. What
  * is typed here reaches other windows as it is typed, and their
@@ -44,7 +65,16 @@ export {
 export function serverStore(
   server: Server,
   id: string,
-  connect: Connect = connectToServer,
+  {
+    connect = connectToServer,
+    assets = sameOriginAssets(id),
+    info = () => server.project(id),
+  }: {
+    connect?: Connect;
+    assets?: AssetSource;
+    /** The project's name and role; the phone keeps the last answer for when it's offline. */
+    info?: () => Promise<ProjectInfo>;
+  } = {},
 ): ProjectStore & {
   /** Whether everything typed has reached the server. */
   saved(): boolean;
@@ -61,8 +91,6 @@ export function serverStore(
   const fileListeners = new Set<(files: string[]) => void>();
   // The files as the app last saw them.
   let seenFiles: Record<string, AssetRef> = {};
-  const assetUrl = (ref: AssetRef) =>
-    `/api/projects/${encodeURIComponent(id)}/assets/${ref.hash}`;
   let connection: Connection | null = null;
   let closed = false;
   // The pages as the app last saw them.
@@ -129,7 +157,7 @@ export function serverStore(
     place: "account",
     history,
     load: async (): Promise<Project> => {
-      const [info, opened] = await Promise.all([server.project(id), connect(id, doc)]);
+      const [project, opened] = await Promise.all([info(), connect(id, doc)]);
       if (closed) {
         opened.close();
         throw new Error(t("The project was closed."));
@@ -139,13 +167,13 @@ export function serverStore(
       opened.onAuthenticated?.(() => accessListeners.forEach((listener) => listener()));
       const presence = opened.presence;
       if (presence) presenceListeners.forEach((listener) => listener(presence));
-      if (info.writable && doc.getMap("meta").get("layout") === undefined) {
+      if (project.writable && doc.getMap("meta").get("layout") === undefined) {
         doc.transact(() => doc.getMap("meta").set("layout", LAYOUT), LOCAL);
       }
       seen = readPages(doc);
       seenFiles = readAssets(doc);
       return {
-        name: info.name,
+        name: project.name,
         folders,
         pages: { ...seen },
         files: Object.keys(seenFiles).sort(),
@@ -165,12 +193,15 @@ export function serverStore(
     },
     fileUrl: async (path) => {
       const ref = readAssets(doc)[path];
-      return ref ? assetUrl(ref) : null;
+      return ref ? assets.url(ref) : null;
     },
     openFile: async (path) => {
       const ref = readAssets(doc)[path];
       if (ref)
-        await browserSaveFile(assetUrl(ref), path.slice(path.lastIndexOf("/") + 1));
+        await browserSaveFile(
+          assetPath(id, ref),
+          path.slice(path.lastIndexOf("/") + 1),
+        );
     },
     subscribe: (listener) => {
       listeners.add(listener);

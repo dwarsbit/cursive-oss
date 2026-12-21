@@ -1,0 +1,375 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { serverTurn } from "@scholarkit/assistant";
+import { UpgradeProvider } from "@scholarkit/account-menu";
+import { transportFetch, type Account } from "@scholarkit/editor/lib/account";
+import { memoryAt } from "@scholarkit/editor/lib/memory";
+import { connectTo, type Connect } from "@scholarkit/editor/lib/sync";
+import { setPaperSearch, setWorkLookup } from "@scholarkit/editor/references/lookup";
+import {
+  accountBinderSource,
+  setBinderSource,
+} from "@scholarkit/editor/references/binders";
+import { t } from "@scholarkit/i18n";
+import {
+  PhoneApp,
+  StoreServer,
+  fileCache,
+  loadPhoneStore,
+  usePurchases,
+  type PhoneStore,
+  indexedDbCache,
+  indexedDbFiles,
+  offlineConnect,
+  type PhoneAccount,
+} from "@scholarkit/mobile";
+import { pageAddress, projectPage } from "@scholarkit/account-menu/addresses";
+import { Server, desktopTransport } from "@/lib/server";
+import { serverStore, type AssetSource, type ProjectInfo } from "@/lib/server-store";
+import { usePresence } from "@/lib/presence";
+import { AccountMenu } from "./AccountMenu";
+import { Mark } from "./Mark";
+import type { PhoneAssistant } from "./phone/PhoneAsk";
+import { PhoneProject } from "./phone/PhoneProject";
+
+/**
+ * Cursive on the phone: notes and writing in the account's projects. Signed in to the
+ * Scholarkit account, each project is kept on the phone, with the images opened on it, so it
+ * opens and changes without a connection. Publishing, export and folders stay on the computer.
+ */
+
+const server = new Server(desktopTransport);
+/** The assistant's turns go through the app, which adds the account's token. */
+const phoneFetch = transportFetch(desktopTransport);
+/** The phone's copies of the projects' documents. */
+const projects = indexedDbCache("cursive-offline", "projects");
+/** The phone's copies of the projects' files, such as images: the oldest opened go first. */
+const files = fileCache(indexedDbFiles("cursive-files"));
+const LAST = "cursive.phone.project";
+/** The app's name, which no language translates. */
+const APP_NAME = "Cursive";
+
+/** The sync service on the account's server: wss: for https:. */
+const syncAddress = async () =>
+  `${(await invoke<string>("account_server")).replace(/^http/, "ws")}/api/sync`;
+
+/** A live connection, signed in with a short ticket the account's token buys, anew on each reconnect. */
+const connectPhone: Connect = async (id, doc) =>
+  connectTo(await syncAddress(), async () => (await server.syncTicket(id)).ticket)(
+    id,
+    doc,
+  );
+
+/** The project's document from the phone's copy, kept in step with the server when it can be. */
+const connect = offlineConnect(connectPhone, projects, {
+  firstOpen: t("Connect to the internet to open this project for the first time."),
+});
+
+/** Where the project's name and role are kept for when the phone is offline. */
+const infoKey = (id: string) => `cursive.phone.info.${id}`;
+
+/** The project's name and role from the server, or the last answer when it can't be reached. */
+const projectInfo = (id: string) => async (): Promise<ProjectInfo> => {
+  try {
+    const { name, writable } = await server.project(id);
+    try {
+      localStorage.setItem(infoKey(id), JSON.stringify({ name, writable }));
+    } catch {
+      // Asked again next time.
+    }
+    return { name, writable };
+  } catch (error) {
+    let kept: ProjectInfo | null;
+    try {
+      kept = JSON.parse(
+        localStorage.getItem(infoKey(id)) ?? "null",
+      ) as ProjectInfo | null;
+    } catch {
+      kept = null;
+    }
+    if (kept) return kept;
+    throw error;
+  }
+};
+
+/** Addresses the window shows a file from, one per file while the app runs. */
+const shown = new Map<string, Promise<string | null>>();
+
+/**
+ * A project's files on the phone: from the phone's copy, or else through the app, which adds the
+ * account's token, and kept for next time.
+ */
+const phoneAssets = (id: string): AssetSource => ({
+  url: (ref) => {
+    let url = shown.get(ref.hash);
+    if (!url) {
+      url = files
+        .read(ref.hash, () =>
+          invoke<ArrayBuffer>("asset_read", { projectId: id, hash: ref.hash }),
+        )
+        .then((bytes) =>
+          bytes ? URL.createObjectURL(new Blob([bytes], { type: ref.type })) : null,
+        );
+      // A file that couldn't be read is tried again next time.
+      void url.then((found) => found || shown.delete(ref.hash));
+      shown.set(ref.hash, url);
+    }
+    return url;
+  },
+});
+
+/** Where an older app gets its update: Cursive's page, which links the stores. */
+const openStore = () =>
+  void invoke("open_in_browser", { url: "https://scholarkit.app/cursive" }).catch(
+    () => {},
+  );
+
+const openLink = (url: string) =>
+  void invoke("open_in_browser", { url }).catch(() => {});
+
+const openAccountPage = (path: string) =>
+  void invoke<string>("account_server").then((url) =>
+    invoke("open_in_browser", { url: pageAddress(path, url) }),
+  );
+
+/** A page of the project in the browser, where what the phone doesn't edit can be. */
+const openPageInBrowser = (id: string) => (path: string) =>
+  void invoke<string>("account_server").then((server) => {
+    const url = new URL(projectPage("cursive", id, server));
+    url.searchParams.set("page", path);
+    return invoke("open_in_browser", { url: url.toString() });
+  });
+
+/** The server's side of store purchases, and the phone's store, loaded once. */
+const storeServer = new StoreServer(desktopTransport, "cursive");
+const BUNDLE_ID = "com.dwarsbit.cursive";
+let phoneStore: Promise<PhoneStore | null> | null = null;
+const loadStore = () =>
+  (phoneStore ??= loadPhoneStore(
+    /Android/.test(navigator.userAgent) ? "android" : "ios",
+  ).catch(() => null));
+
+/**
+ * Whether the app icon's Quick note was tapped, as `src-tauri/src/shortcut.rs` keeps it, and
+ * how to say the note was taken: the app opens with a note.
+ */
+function useNoteWanted(): [boolean, () => void] {
+  const [wanted, setWanted] = useState(false);
+  useEffect(() => {
+    let current = true;
+    const take = () =>
+      void invoke<string | null>("shortcut_take").then(
+        (shortcut) => current && shortcut === "quick-note" && setWanted(true),
+        () => {},
+      );
+    // Opened by the shortcut, and tapped while it runs.
+    take();
+    const stop = listen("shortcut", take);
+    return () => {
+      current = false;
+      void stop.then((unlisten) => unlisten());
+    };
+  }, []);
+  return [wanted, useCallback(() => setWanted(false), [])];
+}
+
+/** Whether the phone has a connection, as the system says. */
+const subscribeOnline = (listener: () => void) => {
+  window.addEventListener("online", listener);
+  window.addEventListener("offline", listener);
+  return () => {
+    window.removeEventListener("online", listener);
+    window.removeEventListener("offline", listener);
+  };
+};
+const isOnline = () => navigator.onLine;
+
+const fail = (error: unknown): never => {
+  throw new Error(typeof error === "string" ? error : String(error));
+};
+
+function OpenProject({
+  id,
+  name,
+  account,
+  onHome,
+  onSignOut,
+  noteWanted,
+  onNoteTaken,
+}: {
+  id: string;
+  name: string;
+  account: Account;
+  onHome: () => void;
+  onSignOut: () => Promise<void>;
+  noteWanted: boolean;
+  onNoteTaken: () => void;
+}) {
+  const store = useMemo(
+    () =>
+      serverStore(server, id, {
+        connect,
+        assets: phoneAssets(id),
+        info: projectInfo(id),
+      }),
+    [id],
+  );
+  const [saved, setSaved] = useState(true);
+  const online = useSyncExternalStore(subscribeOnline, isOnline);
+  const [writable, setWritable] = useState(true);
+  const presence = usePresence(store.withPresence, account.id);
+  useEffect(() => {
+    let current = true;
+    void projectInfo(id)().then(
+      (info) => current && setWritable(info.writable),
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [id]);
+  // Closed a moment after unmount: React runs effects twice in development, and the second run
+  // keeps the same store, which must still be open.
+  const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    clearTimeout(closing.current);
+    store.onSaved(() => setSaved(store.saved()));
+    return () => {
+      closing.current = setTimeout(() => store.close());
+    };
+  }, [store]);
+  const assistant = useMemo<PhoneAssistant>(
+    () => ({
+      turn: serverTurn({ app: "cursive", project: () => id, fetch: phoneFetch }),
+      usage: () => server.usage(),
+      memory: memoryAt(server, "Cursive", { project: id }),
+    }),
+    [id],
+  );
+  const [purchaseStore, setPurchaseStore] = useState<PhoneStore | null>(null);
+  useEffect(() => {
+    void loadStore().then(setPurchaseStore);
+  }, []);
+  // The plan a purchase just gave, until the account is read again.
+  const [plan, setPlan] = useState<string | null>(null);
+  // Plans and AI credits are sold through the App Store or Google Play, as the stores require.
+  const purchases = usePurchases({
+    server: storeServer,
+    store: purchaseStore,
+    bundleId: BUNDLE_ID,
+    openLink,
+    openAccountPage,
+    onPlan: setPlan,
+  });
+  const shownAccount = plan ? { ...account, plan } : account;
+  const menu = (place: "header" | "settings") => (
+    <AccountMenu
+      place={place}
+      account={shownAccount}
+      loadUsage={() => server.usage()}
+      onManage={() => openAccountPage("/account")}
+      onUpgrade={purchases.open}
+      openLink={openLink}
+      onSignOut={onSignOut}
+    />
+  );
+  return (
+    <UpgradeProvider
+      onUpgrade={purchases.open}
+      openLink={openLink}
+      plan={shownAccount.plan ?? null}
+    >
+      <PhoneProject
+        id={id}
+        store={store}
+        name={name}
+        readOnly={!writable}
+        offline={!online}
+        saved={saved}
+        account={menu("header")}
+        presence={presence}
+        onProjects={onHome}
+        openInBrowser={openPageInBrowser(id)}
+        assistant={assistant}
+        settings={
+          <>
+            {menu("settings")}
+            {purchases.rows}
+          </>
+        }
+        version={__APP_VERSION__}
+        noteWanted={noteWanted}
+        onNoteTaken={onNoteTaken}
+      />
+      {purchases.sheets}
+    </UpgradeProvider>
+  );
+}
+
+/** Cursive's side of the phone shell: its Rust sign-in and its server. */
+const account: PhoneAccount = {
+  signedIn: () => invoke<boolean>("account_signed_in"),
+  me: () => server.me(),
+  signIn: (create) => invoke<Account>("account_sign_in", { create }).catch(fail),
+  cancelSignIn: () => void invoke("account_cancel_sign_in"),
+  signOut: () => invoke<void>("account_sign_out").catch(fail),
+  projects: () => server.projects(),
+  minVersion: () => server.mobileMinVersion(),
+};
+
+export function Mobile() {
+  const [noteWanted, noteTaken] = useNoteWanted();
+  // DOIs, ISBNs, arXiv and PubMed IDs are looked up on our server, never at the source, and
+  // so are papers by their title or authors. The account's binders are there to cite from.
+  useEffect(() => {
+    setWorkLookup((kind, id) => server.lookUpWork(kind, id));
+    setPaperSearch((q) => server.searchPapers(q));
+    setBinderSource(accountBinderSource(server, openAccountPage));
+    return () => {
+      setWorkLookup(null);
+      setPaperSearch(null);
+      setBinderSource(null);
+    };
+  }, []);
+  return (
+    <PhoneApp
+      name={APP_NAME}
+      icon={<Mark className="size-7" />}
+      loadingIcon={<Mark className="size-[22px]" />}
+      version={__APP_VERSION__}
+      account={account}
+      openStore={openStore}
+      rememberKey={LAST}
+      words={{
+        tagline: t("Your notes and writing, on your phone."),
+        accountLine: t("One Scholarkit account for Cursive, Binder and Waypoint."),
+        opening: t("Opening Cursive…"),
+        openingList: t("Opening your projects…"),
+        listTitle: t("Your projects"),
+        empty: t(
+          "Make a project in the browser or the desktop app, and it shows here.",
+        ),
+      }}
+    >
+      {({ project, account: signedIn, onHome, onSignOut }) => (
+        <OpenProject
+          id={project.id}
+          name={project.name}
+          account={signedIn}
+          onHome={onHome}
+          onSignOut={onSignOut}
+          noteWanted={noteWanted}
+          onNoteTaken={noteTaken}
+        />
+      )}
+    </PhoneApp>
+  );
+}

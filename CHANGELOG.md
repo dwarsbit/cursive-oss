@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.25.0 (unreleased)
+
+- **Phone app**: Cursive on your iPhone or Android phone, for your notes and writing on the go. Read your pages and write in them with a bar above the keyboard, add photos from your library or the camera, jot a **Quick note** from the app icon or the **+** button and ask the assistant about your pages. Your projects work offline. Plans and AI credits are sold in the App Store and Google Play.
+- **Assistant**: numbered and bulleted lists in its answers show their numbers and bullets.
+
 ## 0.24.0 (2026-12-21)
 
 - **Help**: **Source code on GitHub** in the Help menu opens the app's public repository, where you can report a bug, suggest an idea or read the code.
