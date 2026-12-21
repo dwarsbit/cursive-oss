@@ -808,6 +808,7 @@ export function Sidebar(props: SidebarProps) {
             label: t("Cursive documentation"),
             url: "https://scholarkit.app/docs/cursive/",
           }}
+          source="https://github.com/dwarsbit/cursive-oss"
           shortcuts={[
             ["Mod+F", t("Find in the page")],
             ["Mod+Shift+F", t("Search the project")],

@@ -31,8 +31,8 @@ creating tutorials, for macOS, Windows, Linux and the browser. It is made
 for students, researchers and teachers: notes for a course or a thesis,
 slides for a talk, and tutorials with quizzes and assignments for a class.
 You write in blocks, and every page stays a Markdown file in a folder on
-your computer. Cursive is open source and the companion of
-[Polemic](https://github.com/dwarsbit/polemic-oss), the LaTeX editor. A free
+your computer. Cursive is open source and one of
+[the Scholarkit apps](#the-scholarkit-apps). A free
 Scholarkit account adds online services: sync between your computers, editing
 in the browser and publishing a project as a site.
 
@@ -91,6 +91,20 @@ keeping a reading list and teaching a course.
 - **Switching to Cursive**: open any folder of Markdown files as a project.
   Cursive reads the front matter of each file as the page's properties.
 
+## The Scholarkit apps
+
+Cursive is one of six open-source apps for students and academics. One free
+Scholarkit account works in all of them.
+
+| App                                         | What it's for                                            | Source code                                              |
+| ------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- |
+| [Binder](https://scholarkit.app/binder)     | Collect, read and understand your sources                | [binder-oss](https://github.com/dwarsbit/binder-oss)     |
+| [Polemic](https://scholarkit.app/polemic)   | Write, compile and revise your paper in LaTeX            | [polemic-oss](https://github.com/dwarsbit/polemic-oss)   |
+| [Cursive](https://scholarkit.app/cursive)   | Turn your notes into talks, tutorials and sites          | [cursive-oss](https://github.com/dwarsbit/cursive-oss)   |
+| [Waypoint](https://scholarkit.app/waypoint) | Plan your courses, keep up and know what to review       | [waypoint-oss](https://github.com/dwarsbit/waypoint-oss) |
+| [Primer](https://scholarkit.app/primer)     | Practice for your exams and keep what you learn on cards | [primer-oss](https://github.com/dwarsbit/primer-oss)     |
+| [Rapport](https://scholarkit.app/rapport)   | Turn an interview recording into a checked transcript    | [rapport-oss](https://github.com/dwarsbit/rapport-oss)   |
+
 ## Develop
 
 Cursive is a Tauri app: a React front end in `src/` and a Rust back end in
@@ -99,7 +113,7 @@ Cursive is a Tauri app: a React front end in `src/` and a Rust back end in
 This repository mirrors Cursive's folder in the Scholarkit monorepo, where
 it is developed, and is updated with every change there. Pull requests are
 welcome here: an accepted one is applied in Scholarkit and comes back with
-the next update.
+the next update. [CONTRIBUTING.md](CONTRIBUTING.md) says how.
 
 ### Requirements
 
@@ -120,7 +134,7 @@ pnpm dev:web      # the browser app as the server serves it, at the root of curs
 `pnpm dev` keeps a sample project in the browser's own storage.
 `pnpm dev:web` needs a Scholarkit server on this computer (`pnpm dev` in
 the Scholarkit monorepo's `apps/api`), or the one `CURSIVE_SERVER` names;
-sign in on that server first. The desktop app signs in to `https://app.polemicapp.com`; start it
+sign in on that server first. The desktop app signs in to `https://api.scholarkit.app`; start it
 with `CURSIVE_SERVER=http://localhost:3000` for a server on this computer.
 
 ### Check
