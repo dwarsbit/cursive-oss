@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.1 (unreleased)
+
+- **AI credits**: the bar for this month's AI fills up as you use credits, like the bars for storage and cloud compile. It showed what was left, so it looked full when you had hardly used any.
+- **Usage bars**: storage, cloud compile and AI credits turn orange from 80% used and red from 90%. From 80%, the account menu says when your credits or cloud compile reset, such as **Resets in 3 days**.
+
 ## 0.26.0 (2026-12-22)
 
 - **Check citations**: the new button above a page compares every citation with its source in Binder. Quotes are checked word for word, with the page, without AI and on every plan. For a paraphrase, the assistant reads the closest passages of the source and says whether they support your sentence: **Supported**, **Partly supported**, **Not found in the source** or **Says otherwise**, always with the passage it goes by and a link to that page in Binder. Paraphrases use a little of your AI credits on Plus and Pro, or your own model on any plan, and you see how many there are before the check runs. A citation whose source has no file or no text says so. **Use the source's words** proposes the quote as the source has it and **Suggest wording** a sentence the passage supports: nothing changes in your page until you choose **Keep**.
