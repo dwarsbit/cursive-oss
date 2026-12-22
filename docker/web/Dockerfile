@@ -15,6 +15,7 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 # Every workspace package Cursive depends on, dev tools included, needs its manifest here.
 COPY packages/tsconfig packages/tsconfig
 COPY packages/eslint-config/package.json packages/eslint-config/
+COPY packages/contracts/package.json packages/contracts/
 COPY packages/editor/package.json packages/editor/
 COPY packages/argdown/package.json packages/argdown/
 COPY packages/i18n/package.json packages/i18n/
@@ -28,8 +29,10 @@ COPY packages/account-menu/package.json packages/account-menu/
 COPY packages/monitoring/package.json packages/monitoring/
 COPY packages/collab/package.json packages/collab/
 COPY packages/assistant/package.json packages/assistant/
+COPY packages/mobile/package.json packages/mobile/
 COPY apps/cursive/package.json apps/cursive/
 RUN pnpm install --frozen-lockfile --ignore-scripts --filter @scholarkit/cursive...
+COPY packages/contracts packages/contracts
 COPY packages/editor packages/editor
 COPY packages/argdown packages/argdown
 COPY packages/i18n packages/i18n
@@ -43,6 +46,7 @@ COPY packages/account-menu packages/account-menu
 COPY packages/monitoring packages/monitoring
 COPY packages/collab packages/collab
 COPY packages/assistant packages/assistant
+COPY packages/mobile packages/mobile
 COPY apps/cursive apps/cursive
 # The editor imports @scholarkit/words, @scholarkit/search and @scholarkit/argdown from their
 # build output (dist/).
@@ -54,6 +58,8 @@ ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
 # the image either way.
 ARG SENTRY_ORG=""
 ARG SENTRY_PROJECT=""
+# The account's types come from contracts, which builds to dist/ first.
+RUN pnpm --filter @scholarkit/contracts build
 RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN \
     pnpm --filter @scholarkit/cursive build:web
 
