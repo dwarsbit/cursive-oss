@@ -76,13 +76,7 @@
 .row-main {
   align-self: stretch;
 }
-/* Where a dragged row lands. */
-.row-drop-before {
-  box-shadow: inset 0 2px 0 var(--tint);
-}
-.row-drop-after {
-  box-shadow: inset 0 -2px 0 var(--tint);
-}
+/* The folder a dragged page lands in. */
 .row-drop-into {
   box-shadow: inset 0 0 0 1px var(--tint);
 }
@@ -1481,10 +1475,12 @@ main .assistant-floating {
 }
 .page-map-switch {
   display: flex;
+  width: fit-content;
   height: 32px;
   align-items: center;
   gap: 8px;
   padding: 0 14px 10px;
+  cursor: pointer;
 }
 @media (max-width: 860px) {
   .page-map {
@@ -1999,16 +1995,7 @@ main .assistant-floating {
 
 /* ---------- Publish dialog: summary rows, each opening a page ---------- */
 .confirm.publish-dialog {
-  /* Outside the settings dialog the switch's off track needs its color set. */
-  --sk-settings-switch-off: color-mix(
-    in oklch,
-    var(--muted-foreground) 40%,
-    var(--muted)
-  );
   width: min(28rem, calc(100vw - 2rem));
-}
-.dark .confirm.publish-dialog {
-  --sk-settings-switch-off: var(--input);
 }
 .publish-placement .sk-settings-segmented {
   display: flex;
@@ -2377,9 +2364,10 @@ button.cursive-phone-row:active,
   color: #fff;
 }
 
-/* Writing on the phone: room under the text for the bar on the keyboard, and Add a block */
-.phone-shell:has(.phone-keybar) .cursive-phone-page {
-  padding-bottom: 72px;
+/* Writing on the phone: the text scrolls above the bar on the keyboard, not under it, so the
+   line being written stays in view; and Add a block */
+.phone-shell:has(.phone-keybar) {
+  padding-bottom: 48px;
 }
 .cursive-phone-tiles {
   display: grid;

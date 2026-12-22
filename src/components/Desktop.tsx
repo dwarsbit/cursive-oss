@@ -44,6 +44,7 @@ import {
   type Account,
   type ServerProject,
 } from "@/lib/server";
+import { writingChecks } from "@/lib/writing";
 import { t } from "@scholarkit/i18n";
 import { saveBeforeSwitch } from "@/lib/languages";
 import { setPaperSearch, setWorkLookup } from "@scholarkit/editor/references/lookup";
@@ -578,6 +579,16 @@ export function Desktop() {
     await unlink();
   };
 
+  // Grammar goes through the account's server; spelling needs no account.
+  const dir = session?.dir;
+  const writing = useMemo(
+    () =>
+      dir === undefined
+        ? undefined
+        : writingChecks(dir, signedIn ? server.checkGrammar : undefined),
+    [dir, signedIn],
+  );
+
   // The assistant on our model and its memory: a linked folder remembers as its project in the
   // account, any other folder by an id kept with the app.
   const assistant = useMemo(() => {
@@ -714,6 +725,7 @@ export function Desktop() {
           <App
             key={session.id}
             store={session.appStore}
+            writing={writing}
             posterSite={posterSite}
             switcher={
               <AppSwitcher

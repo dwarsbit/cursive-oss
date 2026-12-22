@@ -219,10 +219,10 @@ export function PageMap({
           <dd>{tn(cites, "{count} work", "{count} works")}</dd>
         </div>
       </dl>
-      <div className="page-map-switch">
-        <Switch checked={works} onChange={setWorks} label={t("Show cited works")} />
-        <span aria-hidden>{t("Show cited works")}</span>
-      </div>
+      <label className="page-map-switch">
+        <Switch checked={works} onChange={setWorks} />
+        {t("Show cited works")}
+      </label>
     </aside>
   );
 }

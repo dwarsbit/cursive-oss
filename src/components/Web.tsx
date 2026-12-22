@@ -2,6 +2,7 @@ import { Send, Users } from "lucide-react";
 import {
   AppSwitcher,
   FeedbackProvider,
+  ProjectsPage,
   SupportProvider,
   systemDetails,
   UpgradeProvider,
@@ -10,6 +11,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import App, { type Status } from "@/App";
 import {
   BUTTON,
+  Dialog,
   HEADER_BUTTON,
   messageOf,
   PRIMARY_BUTTON,
@@ -25,16 +27,17 @@ import {
   type Account,
   type ServerProject,
 } from "@/lib/server";
+import { writingChecks } from "@/lib/writing";
 import { serverStore } from "@/lib/server-store";
-import { templatePages } from "@/templates";
+import { TEMPLATES, templatePages } from "@/templates";
 import { Mark } from "./Mark";
 import { AccountMenu } from "./AccountMenu";
 import { serverTurn } from "@scholarkit/assistant";
 import { AppLoading } from "@scholarkit/editor/components/AppShell";
 import { webAddresses } from "@/lib/web-address";
+import { useProjectStart } from "@scholarkit/account-menu/starts";
 import {
   accountPage,
-  dashboardPage,
   pageAddress,
   signInPage,
   unavailablePage,
@@ -47,7 +50,6 @@ import {
   StartPage,
 } from "@scholarkit/editor/components/StartPage";
 import { t } from "@scholarkit/i18n";
-import { rich } from "@scholarkit/i18n/react";
 import { saveBeforeSwitch } from "@/lib/languages";
 import { saveOpenPage } from "@/lib/prefs";
 import { memoryAt } from "@scholarkit/editor/lib/memory";
@@ -103,11 +105,15 @@ const accountMenu = (account: Account, place?: "settings") => (
   />
 );
 
-/** Writes pages to a new project and waits until the server has them. */
+/**
+ * Writes pages to a new project and waits until the server has them. A project that has pages
+ * already stays as it is.
+ */
 async function fill(id: string, pages: Record<string, string>) {
   const store = serverStore(server, id);
   try {
-    await store.load();
+    const { pages: there } = await store.load();
+    if (Object.keys(there).length > 0) return;
     const saved = new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () =>
@@ -129,17 +135,13 @@ async function fill(id: string, pages: Record<string, string>) {
   }
 }
 
-/** A new project, made in the account. The Scholarkit home lists the projects. */
-function NewProject({ account }: { account: Account }) {
+/** A new project, made in the account: its name and what it starts with. */
+function ProjectForm() {
   const [name, setName] = useState("");
   const [start, setStart] = useState(BLANK);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const nameInput = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    document.title = t("New project · Cursive");
-  }, []);
 
   const create = async () => {
     setBusy(true);
@@ -155,56 +157,110 @@ function NewProject({ account }: { account: Account }) {
   };
 
   return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        // An empty name has nothing to create: point at the field.
+        if (name.trim() === "") nameInput.current?.focus();
+        else void create();
+      }}
+    >
+      <input
+        ref={nameInput}
+        autoFocus
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        placeholder={t("Name, such as Lecture notes")}
+        aria-label={t("Project name")}
+        maxLength={120}
+        className={START_INPUT}
+      />
+      <StartTemplates value={start} onChange={setStart} disabled={busy} />
+      {problem && (
+        <p className="mt-2 text-xs text-destructive" role="alert">
+          {problem}
+        </p>
+      )}
+      <StartFooter
+        create={
+          <button type="submit" disabled={busy} className={PRIMARY_BUTTON}>
+            {t("Create")}
+          </button>
+        }
+      />
+    </form>
+  );
+}
+
+/** The page of an account with no projects yet: the form for the first one. */
+function FirstProject({ account }: { account: Account }) {
+  useEffect(() => {
+    document.title = t("New project · Cursive");
+  }, []);
+  return (
     <StartPage
       mark={<Mark className="size-11" />}
       title={t("New Cursive project")}
       guide="https://scholarkit.app/docs/cursive/getting-started/"
       corner={switcher}
       account={accountMenu(account)}
-      below={rich("Your projects are on <0>the Scholarkit home</0>.", [
-        (text) => (
-          <a
-            href={dashboardPage()}
-            className="text-foreground underline underline-offset-2 hover:no-underline"
-          >
-            {text}
-          </a>
-        ),
-      ])}
     >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          // An empty name has nothing to create: point at the field.
-          if (name.trim() === "") nameInput.current?.focus();
-          else void create();
-        }}
-      >
-        <input
-          ref={nameInput}
-          autoFocus
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder={t("Name, such as Lecture notes")}
-          aria-label={t("Project name")}
-          maxLength={120}
-          className={START_INPUT}
-        />
-        <StartTemplates value={start} onChange={setStart} disabled={busy} />
-        {problem && (
-          <p className="mt-2 text-xs text-destructive" role="alert">
-            {problem}
-          </p>
-        )}
-        <StartFooter
-          create={
-            <button type="submit" disabled={busy} className={PRIMARY_BUTTON}>
-              {t("Create")}
-            </button>
-          }
-        />
-      </form>
+      <ProjectForm />
     </StartPage>
+  );
+}
+
+/** The account's Cursive projects, and New project. */
+const Projects = ({ account }: { account: Account }) => (
+  <ProjectsPage
+    appName="Cursive"
+    kind="project"
+    client={server}
+    userId={account.id}
+    mark={<Mark className="size-9" />}
+    corner={switcher}
+    account={accountMenu(account)}
+    hrefOf={ADDRESS.of}
+    onOpen={(id) => go(ADDRESS.of(id))}
+    start={<FirstProject account={account} />}
+    dialog={(close) => (
+      <Dialog title={t("New Cursive project")} onClose={close} className="new-project">
+        <div className="mt-3">
+          <ProjectForm />
+        </div>
+      </Dialog>
+    )}
+  />
+);
+
+/**
+ * A project at its address. One just made on the Scholarkit home gets its template's pages first;
+ * only its owner can write them, and only when it has none.
+ */
+function ProjectAt({ id, account }: { id: string; account: Account }) {
+  const start = useProjectStart(id, async ({ template }) => {
+    if (!TEMPLATES.some((item) => item.id === template)) return;
+    const { role } = await server.project(id);
+    if (role === "owner") await fill(id, templatePages(template!));
+  });
+  if (start === "ready") return <OpenProject id={id} account={account} />;
+  const problem = start === "filling" ? null : start.problem;
+  return (
+    <AppLoading
+      mark={<Mark className="size-[22px]" />}
+      failed={problem !== null}
+      status={problem ?? t("Opening Cursive…")}
+    >
+      {problem !== null && (
+        <button
+          type="button"
+          className={BUTTON}
+          onClick={() => window.location.reload()}
+        >
+          {t("Try again")}
+        </button>
+      )}
+    </AppLoading>
   );
 }
 
@@ -229,6 +285,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
     );
   });
   const store = useMemo(() => serverStore(server, id), [id]);
+  const writing = useMemo(() => writingChecks(id, server.checkGrammar), [id]);
   const [info, setInfo] = useState<ServerProject | null>(null);
   const [saved, setSaved] = useState(true);
   const [publishing, setPublishing] = useState(false);
@@ -318,6 +375,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
     <>
       <App
         store={store}
+        writing={writing}
         posterSite={posterSite}
         onSwitchProject={() => go(ADDRESS.list)}
         activation={activation}
@@ -386,7 +444,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
 }
 
 /**
- * Cursive in the browser, on the Scholarkit server: a new project at
+ * Cursive in the browser, on the Scholarkit server: the account's projects at
  * /projects, one project at /projects/<id>. Signed out, it
  * goes to the server's sign-in page and comes back.
  */
@@ -487,9 +545,9 @@ export function Web() {
           shouldAsk={() => server.shouldAskRating("cursive")}
         >
           {id ? (
-            <OpenProject key={id} id={id} account={account} />
+            <ProjectAt key={id} id={id} account={account} />
           ) : (
-            <NewProject account={account} />
+            <Projects account={account} />
           )}
         </FeedbackProvider>
       </SupportProvider>

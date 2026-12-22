@@ -14,11 +14,21 @@ import {
   Settings,
 } from "lucide-react";
 import { createContext, useContext, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { HelpButton } from "@scholarkit/editor/components/HelpButton";
 import { cn } from "@scholarkit/editor/lib/cn";
 import { dragWindow, shortcut } from "@scholarkit/editor/lib/platform";
 import { scrollNearEdge, startPointerDrag } from "@scholarkit/editor/lib/pointer-drag";
-import { countPages, parentOf, type TreeNode } from "@/lib/project";
+import { countPages, parentOf, rowsIn, type TreeNode } from "@/lib/project";
+import {
+  pageLanding,
+  rowKey,
+  slideLanding,
+  slideTarget,
+  type DropPlace,
+  type Landing,
+  type MeasuredRow,
+} from "@/lib/tree-drag";
 import { entriesFolder } from "@scholarkit/editor/lib/database";
 import {
   ContextMenu,
@@ -29,29 +39,44 @@ import { messageOf } from "@scholarkit/editor/components/Dialog";
 import { Mark } from "./Mark";
 import { t } from "@scholarkit/i18n";
 
-/** Where a dragged row lands: before or after a row, or into a folder. */
-export type DropPlace = "before" | "after" | "into";
+/** The row a drag picks up, and how deep in the tree it stands. */
+type Dragged =
+  | { kind: "page"; node: TreeNode; depth: number }
+  | { kind: "slide"; path: string; index: number; title: string; depth: number };
 
-/** What is being dragged in the tree, and where it would land now. */
+/** What is being dragged in the tree, where it is now and where it would land. */
 interface TreeDrag {
-  /** A page's path, or a slide's presentation path and index. */
-  from: { kind: "page"; path: string } | { kind: "slide"; path: string; index: number };
-  over: { row: string; place: DropPlace } | null;
+  from: Dragged;
+  /** Null when it stays where it was. */
+  over: Landing | null;
+  left: number;
+  top: number;
+  width: number;
 }
 
 /** The tree's shared state: the drag under way, and how rows start one or open their menu. */
 const TreeContext = createContext<{
   drag: TreeDrag | null;
-  press: (event: React.PointerEvent, from: TreeDrag["from"]) => void;
+  press: (event: React.PointerEvent<HTMLElement>, from: Dragged) => void;
   openMenu: (event: React.MouseEvent, entries: MenuEntry[]) => void;
 }>({ drag: null, press: () => {}, openMenu: () => {} });
 
-/** A row's key for drops: the page or folder path, or `path#index` for a slide. */
-const rowKey = (path: string, index?: number) =>
-  index === undefined ? path : `${path}#${index}`;
+/** The empty place a dragged row lands on when let go now. */
+function Slot({ depth }: { depth: number }) {
+  return (
+    <div
+      aria-hidden
+      className="h-7 rounded-md border border-dashed border-tint/50 bg-tint-soft"
+      style={{ marginLeft: depth * 16 }}
+    />
+  );
+}
 
-const dropClass = (drag: TreeDrag | null, key: string) =>
-  drag?.over?.row === key ? `row-drop-${drag.over.place}` : undefined;
+/** The slot at this side of a row, when the drag lands there. */
+function SlotAt({ place, row, depth }: Landing & { depth: number }) {
+  const over = useContext(TreeContext).drag?.over;
+  return over?.row === row && over.place === place ? <Slot depth={depth} /> : null;
+}
 
 export interface SidebarProps {
   projectName: string;
@@ -195,6 +220,8 @@ function Rows({
   ...props
 }: SidebarProps & { nodes: TreeNode[]; depth: number }) {
   const tree = useContext(TreeContext);
+  const { drag } = tree;
+  const draggedPath = drag?.from.kind === "page" ? drag.from.node.path : null;
   return (
     <ul
       role={depth === 0 ? "tree" : "group"}
@@ -204,7 +231,9 @@ function Rows({
         // A presentation opens and closes like a folder, over its slides; a database over its entries.
         const slides = node.kind === "page" ? props.decks?.get(node.path) : undefined;
         const opens = node.kind === "folder" || slides || node.database;
-        const open = opens && !props.closed.has(node.path);
+        // A dragged row comes loose without the rows under it.
+        const dragged = node.path === draggedPath;
+        const open = opens && !dragged && !props.closed.has(node.path);
         const current = node.path === props.active;
         const pad = { paddingLeft: 4 + depth * 16 };
         const PageIcon = slides
@@ -239,6 +268,8 @@ function Rows({
             }}
           />
         );
+        if (dragged && drag?.over?.place !== "into")
+          return <li key={node.path}>{!drag?.over && <Slot depth={depth} />}</li>;
         return (
           <li
             key={node.path}
@@ -246,9 +277,13 @@ function Rows({
             aria-expanded={opens ? Boolean(open) : undefined}
             aria-selected={current}
           >
+            <SlotAt row={node.path} place="before" depth={depth} />
             {node.kind === "folder" ? (
               <div
-                className={cn("row group", dropClass(tree.drag, node.path))}
+                className={cn(
+                  "row group",
+                  drag?.over?.row === node.path && "row-drop-into",
+                )}
                 style={pad}
                 data-row="folder"
                 data-key={node.path}
@@ -290,17 +325,14 @@ function Rows({
                 className={cn(
                   "row group",
                   current && (slides && open ? "font-medium" : "row-active"),
-                  tree.drag?.from.kind === "page" &&
-                    tree.drag.from.path === node.path &&
-                    "opacity-40",
-                  dropClass(tree.drag, node.path),
+                  dragged && "opacity-40",
                 )}
                 style={pad}
                 data-row="page"
                 data-key={node.path}
                 onPointerDown={(event) =>
                   props.renaming !== node.path &&
-                  tree.press(event, { kind: "page", path: node.path })
+                  tree.press(event, { kind: "page", node, depth })
                 }
                 onDoubleClick={() => props.onRename(node.path)}
                 onContextMenu={(event) => tree.openMenu(event, rowMenu(node, props))}
@@ -373,6 +405,7 @@ function Rows({
                 props={props}
               />
             )}
+            <SlotAt row={node.path} place="after" depth={depth} />
           </li>
         );
       })}
@@ -392,85 +425,136 @@ function Slides({
   depth: number;
   props: SidebarProps;
 }) {
-  const tree = useContext(TreeContext);
-  const open = path === props.active;
+  const { drag } = useContext(TreeContext);
+  const from =
+    drag?.from.kind === "slide" && drag.from.path === path ? drag.from : null;
   return (
     <ul role="group">
-      {titles.map((title, index) => {
-        const current = open && index === props.slide;
-        const key = rowKey(path, index);
-        const dragged =
-          tree.drag?.from.kind === "slide" &&
-          tree.drag.from.path === path &&
-          tree.drag.from.index === index;
-        return (
+      {titles.map((title, index) =>
+        from?.index === index ? (
+          <li key={index}>{!drag?.over && <Slot depth={depth} />}</li>
+        ) : (
           <li
             key={index}
             role="treeitem"
-            aria-selected={current}
-            data-row="slide"
-            data-key={key}
-            className={cn(
-              "row group",
-              current && "row-active",
-              dragged && "opacity-40",
-              dropClass(tree.drag, key),
-            )}
-            style={{ paddingLeft: 4 + depth * 16 }}
-            onPointerDown={(event) =>
-              open &&
-              titles.length > 1 &&
-              tree.press(event, { kind: "slide", path, index })
-            }
-            onContextMenu={(event) =>
-              tree.openMenu(
-                event,
-                open
-                  ? [
-                      ...(props.onNewSlide
-                        ? [{ label: t("Add slide"), onSelect: props.onNewSlide }]
-                        : []),
-                      "separator" as const,
-                      {
-                        label: t("Delete"),
-                        destructive: true,
-                        onSelect: () => props.onDeleteSlide?.(index),
-                      },
-                    ]
-                  : [],
-              )
-            }
+            aria-selected={path === props.active && index === props.slide}
           >
-            <span className="w-5 flex-none text-center text-2xs text-muted-foreground tabular-nums">
-              {index + 1}
-            </span>
-            <button
-              type="button"
-              aria-current={current ? "true" : undefined}
-              aria-label={t("Slide {number}: {title}", {
-                number: index + 1,
-                title: title || t("Empty slide"),
-              })}
-              onClick={() => props.onOpenSlide?.(path, index)}
-              className={cn(
-                "row-main min-w-0 flex-1 truncate text-left",
-                !title && "text-muted-foreground",
-              )}
-            >
-              {title || t("Empty slide")}
-            </button>
-            {open && (
-              <RowButton
-                label={t("Delete slide {number}", { number: index + 1 })}
-                onClick={() => props.onDeleteSlide?.(index)}
-              >
-                <Trash2 className="size-3.5" aria-hidden />
-              </RowButton>
-            )}
+            <SlotAt row={rowKey(path, index)} place="before" depth={depth} />
+            <SlideRow
+              path={path}
+              title={title}
+              index={index}
+              depth={depth}
+              movable={titles.length > 1}
+              props={props}
+            />
+            <SlotAt row={rowKey(path, index)} place="after" depth={depth} />
           </li>
-        );
-      })}
+        ),
+      )}
     </ul>
+  );
+}
+
+function SlideRow({
+  path,
+  title,
+  index,
+  depth,
+  movable,
+  props,
+}: {
+  path: string;
+  title: string;
+  index: number;
+  depth: number;
+  movable?: boolean;
+  props: SidebarProps;
+}) {
+  const tree = useContext(TreeContext);
+  const open = path === props.active;
+  const current = open && index === props.slide;
+  return (
+    <div
+      data-row="slide"
+      data-key={rowKey(path, index)}
+      className={cn("row group", current && "row-active")}
+      style={{ paddingLeft: 4 + depth * 16 }}
+      onPointerDown={(event) =>
+        open &&
+        movable &&
+        tree.press(event, { kind: "slide", path, index, title, depth })
+      }
+      onContextMenu={(event) =>
+        tree.openMenu(
+          event,
+          open
+            ? [
+                ...(props.onNewSlide
+                  ? [{ label: t("Add slide"), onSelect: props.onNewSlide }]
+                  : []),
+                "separator" as const,
+                {
+                  label: t("Delete"),
+                  destructive: true,
+                  onSelect: () => props.onDeleteSlide?.(index),
+                },
+              ]
+            : [],
+        )
+      }
+    >
+      <span className="w-5 flex-none text-center text-2xs text-muted-foreground tabular-nums">
+        {index + 1}
+      </span>
+      <button
+        type="button"
+        aria-current={current ? "true" : undefined}
+        aria-label={t("Slide {number}: {title}", {
+          number: index + 1,
+          title: title || t("Empty slide"),
+        })}
+        onClick={() => props.onOpenSlide?.(path, index)}
+        className={cn(
+          "row-main min-w-0 flex-1 truncate text-left",
+          !title && "text-muted-foreground",
+        )}
+      >
+        {title || t("Empty slide")}
+      </button>
+      {open && (
+        <RowButton
+          label={t("Delete slide {number}", { number: index + 1 })}
+          onClick={() => props.onDeleteSlide?.(index)}
+        >
+          <Trash2 className="size-3.5" aria-hidden />
+        </RowButton>
+      )}
+    </div>
+  );
+}
+
+/** The dragged row, loose from the tree: it follows the pointer. */
+function Lifted({ drag, props }: { drag: TreeDrag; props: SidebarProps }) {
+  const { from } = drag;
+  return createPortal(
+    <div
+      inert
+      className="popover pointer-events-none fixed z-50 text-xs"
+      style={{ left: drag.left, top: drag.top, width: drag.width }}
+    >
+      {from.kind === "page" ? (
+        <Rows
+          {...props}
+          nodes={[from.node]}
+          depth={from.depth}
+          closed={new Set([from.node.path])}
+        />
+      ) : (
+        <SlideRow {...from} props={props} />
+      )}
+    </div>,
+    document.body,
   );
 }
 
@@ -555,21 +639,25 @@ function ProjectName({
   );
 }
 
-/** Which row the pointer is over, and where on it a dragged row would land. */
-function dropAt(from: TreeDrag["from"], x: number, y: number): TreeDrag["over"] {
-  const row = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-row]");
-  const key = row?.dataset.key;
-  if (!row || !key) return null;
-  const kind = row.dataset.row;
-  const box = row.getBoundingClientRect();
-  const half = y < box.top + box.height / 2 ? "before" : "after";
-  if (from.kind === "slide") {
-    if (kind !== "slide" || !key.startsWith(`${from.path}#`)) return null;
-    return key === rowKey(from.path, from.index) ? null : { row: key, place: half };
+/** The rows of the tree, measured from the list's top; those under the dragged row close up. */
+function measure(list: HTMLElement, pressed: HTMLElement): MeasuredRow[] {
+  const own = pressed.closest("li");
+  const origin = list.getBoundingClientRect().top - list.scrollTop;
+  const under = own ? own.offsetHeight - pressed.offsetHeight : 0;
+  const rows: MeasuredRow[] = [];
+  let after = false;
+  for (const row of list.querySelectorAll<HTMLElement>("[data-row]")) {
+    if (row !== pressed && own?.contains(row)) continue;
+    const { top, height } = row.getBoundingClientRect();
+    rows.push({
+      kind: row.dataset.row as MeasuredRow["kind"],
+      key: row.dataset.key ?? "",
+      top: top - origin - (after ? under : 0),
+      height,
+    });
+    if (row === pressed) after = true;
   }
-  if (kind === "folder") return { row: key, place: "into" };
-  if (kind !== "page" || key === from.path) return null;
-  return { row: key, place: half };
+  return rows;
 }
 
 /** The sidebar's edge, which a drag makes wider or narrower. */
@@ -614,27 +702,51 @@ export function Sidebar(props: SidebarProps) {
   const [menu, setMenu] = useState<MenuAt | null>(null);
   const list = useRef<HTMLDivElement>(null);
 
-  const press = (event: React.PointerEvent, from: TreeDrag["from"]) => {
+  const press = (event: React.PointerEvent<HTMLElement>, from: Dragged) => {
     if (event.button !== 0 || event.pointerType === "touch") return;
     if ((event.target as HTMLElement).closest("input, .row-action, .caret")) return;
-    let over: TreeDrag["over"] = null;
+    const container = list.current;
+    if (!container) return;
+    const pressed = event.currentTarget;
+    const row = pressed.getBoundingClientRect();
+    const [x, y] = [event.clientX - row.left, event.clientY - row.top];
+    let rows: MeasuredRow[] = [];
+
+    const landing = (move: PointerEvent): Landing | null => {
+      const box = container.getBoundingClientRect();
+      // Outside the list, letting go changes nothing.
+      if (
+        move.clientX < box.left ||
+        move.clientX > box.right ||
+        move.clientY < box.top ||
+        move.clientY > box.bottom
+      )
+        return null;
+      const at = move.clientY - box.top + container.scrollTop;
+      if (from.kind === "slide") return slideLanding(rows, from.path, from.index, at);
+      const { path } = from.node;
+      const siblings = rowsIn(props.tree, parentOf(path)).map((node) => node.path);
+      const last = props.tree.findLast((node) => node.kind === "page")?.path;
+      return pageLanding(rows, path, at, siblings, last);
+    };
     startPointerDrag(event, {
-      onStart: () => setDrag({ from, over: null }),
+      onStart: () => (rows = measure(container, pressed)),
       onMove: (move) => {
-        scrollNearEdge(list.current, move.clientY);
-        over = dropAt(from, move.clientX, move.clientY);
-        setDrag({ from, over });
+        scrollNearEdge(container, move.clientY);
+        setDrag({
+          from,
+          over: landing(move),
+          left: move.clientX - x,
+          top: move.clientY - y,
+          width: row.width,
+        });
       },
-      onDrop: () => {
+      onDrop: (drop) => {
+        const over = landing(drop);
         if (!over) return;
-        if (from.kind === "page") {
-          props.onMovePage?.(from.path, over.row, over.place);
-        } else {
-          const index = Number(over.row.slice(over.row.lastIndexOf("#") + 1));
-          let to = over.place === "after" ? index + 1 : index;
-          if (from.index < to) to -= 1;
-          if (to !== from.index) props.onMoveSlide?.(from.index, to);
-        }
+        if (from.kind === "page")
+          props.onMovePage?.(from.node.path, over.row, over.place);
+        else props.onMoveSlide?.(from.index, slideTarget(over, from.index));
       },
       onEnd: () => setDrag(null),
     });
@@ -814,6 +926,7 @@ export function Sidebar(props: SidebarProps) {
         <Resizer width={props.width ?? SIDEBAR_WIDTH} onResize={props.onResize} />
       )}
       {menu && <ContextMenu menu={menu} onClose={() => setMenu(null)} />}
+      {drag && <Lifted drag={drag} props={props} />}
     </aside>
   );
 }

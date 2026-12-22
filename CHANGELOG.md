@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.28.0 (unreleased)
+
+- **Spelling**: Cursive has its own spelling check, in the browser and in the desktop app. Right-click a word with a red underline for corrections, to add it to your dictionary or to ignore it in this project. It used your system's check, which marked English words as wrong when it expected another language and showed no corrections.
+- **Spelling**: write in more than one language. Each paragraph is checked in the language it is written in: English, Dutch, German, French, Spanish or Italian. Choose the languages you write in under **Settings → Writing**, or set one with a right-click under **Spelling language**.
+- **Grammar and style**: with a Scholarkit account, on every plan, LanguageTool marks grammar and style in blue. Right-click for the fix, or to turn a rule off. It is on in the browser. In the desktop app you turn it on under **Settings → Writing**, because it sends the text it checks to our server.
+- **Pages**: an argument map, a table or a database that doesn't fit the width of your text takes the full width of the page, so you see more of it without scrolling sideways. Smaller ones stay as wide as the text.
+- **Your projects**: in the browser, Cursive's start page now lists all your projects, with the last edited first and a search field. The **⋯** menu next to one renames, deletes or leaves it, as on the Scholarkit home. **New project** opens the form in front of the list.
+- **Scholarkit home**: **New Cursive project** opens the form there, and **Create** takes you to the new project in Cursive.
+- **Sidebar**: when you drag a page or a slide, it follows the pointer and an empty slot shows where it lands. Before, only a thin line showed. In the space below the last page, it lands at the end.
+- **Map of this page**: click the words **Show cited works** to turn the toggle on or off, not only the toggle itself. When it's off, you now see the whole toggle. Before, only its white dot showed.
+- **Databases**: the card you drag on a board follows the pointer, and a dashed slot shows where it lands. You can also let go of it in the empty space below a column.
+- **Pages**: a block you drag by its grip follows the pointer too, and the slot shows its place between the other blocks.
+- **Phone app**: on the iPhone, the bar with bold, lists and citations sits on the keyboard. The iPhone's own bar with arrows and a check mark covered it.
+- **Phone app**: on the iPhone, the top of the screen stays in place when the keyboard opens. The whole page slid up under the clock.
+- **Phone app**: tapping a field no longer zooms in on the page on the iPhone.
+- **Phone app**: in a field of a block, such as a learning goal, the bar above the keyboard has **Undo** and **Hide the keyboard**.
+
 ## 0.27.0 (2026-12-22)
 
 - **Properties**: a list keeps a text with both quotes and a comma in it in one piece.

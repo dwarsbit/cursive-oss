@@ -75,7 +75,7 @@ export function QuickNote({
         </li>
       </ul>
       <input
-        className="cursive-phone-note-title"
+        className="cursive-phone-note-title phone-large"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         placeholder={t("Title")}
@@ -83,7 +83,7 @@ export function QuickNote({
         enterKeyHint="next"
       />
       <textarea
-        className="cursive-phone-note-text"
+        className="cursive-phone-note-text phone-large"
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder={t("Write your note")}

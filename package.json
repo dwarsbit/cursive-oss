@@ -40,6 +40,7 @@
     "@scholarkit/search": "workspace:*",
     "@scholarkit/settings": "workspace:*",
     "@scholarkit/updates": "workspace:*",
+    "@scholarkit/writing": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
     "@tiptap/core": "^3.35.2",
     "@tiptap/react": "^3.35.2",

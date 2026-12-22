@@ -49,6 +49,7 @@ async function start() {
     { watchNewVersion },
     sample,
     store,
+    { writingChecks },
   ] = await Promise.all([
     import("./App"),
     import("./components/Desktop"),
@@ -60,6 +61,7 @@ async function start() {
     import("@scholarkit/updates/web/new-version"),
     import("@scholarkit/editor/editor/sample"),
     import("./lib/browser-store"),
+    import("./lib/writing"),
   ]);
   const { DOWNLOAD_URL, updater } = updates;
   // The browser build says when a newer one is served (development builds have no name).
@@ -95,6 +97,7 @@ async function start() {
     <App
       store={store.browserStore(sample.SAMPLE_PROJECT)}
       firstOpen={sample.SAMPLE_PAGE}
+      writing={writingChecks("demo")}
     />
   );
 

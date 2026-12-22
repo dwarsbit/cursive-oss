@@ -49,6 +49,30 @@ function useEditorFocus(editor: TiptapEditor | null): boolean {
   return editor?.isFocused ?? false;
 }
 
+/** Whether a field inside one of the page's blocks has the focus, such as a learning goal. */
+function useFieldFocus(editor: TiptapEditor | null): boolean {
+  const [focused, setFocused] = useState(false);
+  useEffect(() => {
+    if (!editor) return;
+    const page = editor.view.dom;
+    const look = (event: FocusEvent) => {
+      const at = event.type === "focusin" ? event.target : event.relatedTarget;
+      setFocused(at instanceof Element && page.contains(at) && at.matches(TEXT_FIELD));
+    };
+    page.addEventListener("focusin", look);
+    page.addEventListener("focusout", look);
+    return () => {
+      page.removeEventListener("focusin", look);
+      page.removeEventListener("focusout", look);
+    };
+  }, [editor]);
+  return focused;
+}
+
+/** A field that opens the keyboard. */
+const TEXT_FIELD =
+  "textarea, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button])";
+
 /** A tile in Add a block: one of the editor's blocks, or a photo from the library or camera. */
 interface Tile {
   id: string;
@@ -78,7 +102,8 @@ function tiles(): Tile[] {
 /**
  * What a phone writes with (mocks 8 and 9): a bar on top of the keyboard with Add a block,
  * bold, italic, lists, to-dos, citations, links to pages, undo and Hide the keyboard; and the
- * Add a block sheet, with photos from the library or the camera.
+ * Add a block sheet, with photos from the library or the camera. In a field of a block, such as
+ * a learning goal, only Undo and Hide the keyboard apply.
  */
 export function WritingBar({
   editor,
@@ -92,6 +117,7 @@ export function WritingBar({
   onPhotos: (files: File[], at: number) => void;
 }) {
   const focused = useEditorFocus(editor);
+  const inField = useFieldFocus(editor);
   const [adding, setAdding] = useState(false);
   const library = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
@@ -132,59 +158,70 @@ export function WritingBar({
 
   return (
     <>
-      <KeyboardBar open={focused && !adding} label={t("Formatting")}>
-        <KeyboardButton label={t("Add a block")} onPress={openAdd}>
-          <Type aria-hidden />
-        </KeyboardButton>
-        <KeyboardButton
-          label={t("Bold")}
-          pressed={editor.isActive("bold")}
-          onPress={() => editor.chain().focus().toggleBold().run()}
-        >
-          <Bold aria-hidden />
-        </KeyboardButton>
-        <KeyboardButton
-          label={t("Italic")}
-          pressed={editor.isActive("italic")}
-          onPress={() => editor.chain().focus().toggleItalic().run()}
-        >
-          <Italic aria-hidden />
-        </KeyboardButton>
-        <KeyboardButton
-          label={t("Bulleted list")}
-          pressed={editor.isActive("bulletList")}
-          onPress={() => runBlock(editor, "bulleted-list")}
-        >
-          <List aria-hidden />
-        </KeyboardButton>
-        <KeyboardButton
-          label={t("To-do list")}
-          pressed={editor.isActive("taskList")}
-          onPress={() => runBlock(editor, "to-do")}
-        >
-          <ListTodo aria-hidden />
-        </KeyboardButton>
-        <KeyboardButton
-          label={t("Cite a work")}
-          onPress={() => runBlock(editor, "citation")}
-        >
-          <AtSign aria-hidden />
-        </KeyboardButton>
-        <KeyboardButton
-          label={t("Link to a page")}
-          onPress={() => runBlock(editor, "page-link")}
-        >
-          <Link aria-hidden />
-        </KeyboardButton>
+      <KeyboardBar open={(focused || inField) && !adding} label={t("Formatting")}>
+        {!inField && (
+          <>
+            <KeyboardButton label={t("Add a block")} onPress={openAdd}>
+              <Type aria-hidden />
+            </KeyboardButton>
+            <KeyboardButton
+              label={t("Bold")}
+              pressed={editor.isActive("bold")}
+              onPress={() => editor.chain().focus().toggleBold().run()}
+            >
+              <Bold aria-hidden />
+            </KeyboardButton>
+            <KeyboardButton
+              label={t("Italic")}
+              pressed={editor.isActive("italic")}
+              onPress={() => editor.chain().focus().toggleItalic().run()}
+            >
+              <Italic aria-hidden />
+            </KeyboardButton>
+            <KeyboardButton
+              label={t("Bulleted list")}
+              pressed={editor.isActive("bulletList")}
+              onPress={() => runBlock(editor, "bulleted-list")}
+            >
+              <List aria-hidden />
+            </KeyboardButton>
+            <KeyboardButton
+              label={t("To-do list")}
+              pressed={editor.isActive("taskList")}
+              onPress={() => runBlock(editor, "to-do")}
+            >
+              <ListTodo aria-hidden />
+            </KeyboardButton>
+            <KeyboardButton
+              label={t("Cite a work")}
+              onPress={() => runBlock(editor, "citation")}
+            >
+              <AtSign aria-hidden />
+            </KeyboardButton>
+            <KeyboardButton
+              label={t("Link to a page")}
+              onPress={() => runBlock(editor, "page-link")}
+            >
+              <Link aria-hidden />
+            </KeyboardButton>
+          </>
+        )}
         <KeyboardButton
           label={t("Undo")}
-          onPress={() => editor.chain().focus().undo().run()}
+          onPress={() =>
+            // In a field, the focus stays there.
+            inField ? editor.commands.undo() : editor.chain().focus().undo().run()
+          }
         >
           <Undo2 aria-hidden />
         </KeyboardButton>
         <KeyboardButton
           label={t("Hide the keyboard")}
-          onPress={() => editor.commands.blur()}
+          onPress={() =>
+            inField
+              ? (document.activeElement as HTMLElement | null)?.blur()
+              : editor.commands.blur()
+          }
         >
           <KeyboardOff aria-hidden />
         </KeyboardButton>

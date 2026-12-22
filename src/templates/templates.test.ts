@@ -5,6 +5,12 @@ import { citedKeys, pageReferences } from "@scholarkit/editor/references/referen
 import { isPresentation, readDeck } from "@/slides/deck";
 import { isPoster, readColumns } from "@/posters/poster";
 import { readAssignment, readQuiz } from "@scholarkit/editor/tutorial/blocks";
+import {
+  CURSIVE_BLANK,
+  CURSIVE_TEMPLATES,
+  TEMPLATE_TILES,
+} from "@scholarkit/account-menu/starts";
+import { BLANK, FEATURED, tileOf } from "@/components/StartTemplates";
 import { TEMPLATES, templatePages } from "./index";
 
 const fences = (markdown: string, name: string) =>
@@ -13,6 +19,19 @@ const fences = (markdown: string, name: string) =>
   ].map((match) => match[1]);
 
 describe("project templates", () => {
+  it("are the ones the Scholarkit home offers, with the same tiles first", () => {
+    const [blank, ...offered] = CURSIVE_TEMPLATES;
+    expect(blank.id).toBe(CURSIVE_BLANK);
+    expect(CURSIVE_BLANK).toBe(BLANK);
+    expect(offered.slice(0, TEMPLATE_TILES.cursive - 1).map(({ id }) => id)).toEqual(
+      FEATURED,
+    );
+    expect(offered.map(({ id }) => id).sort()).toEqual(
+      TEMPLATES.map(({ id }) => id).sort(),
+    );
+    for (const template of offered) expect(tileOf(template.id)).toMatchObject(template);
+  });
+
   it("each have a name, a description and pages", () => {
     expect(new Set(TEMPLATES.map((template) => template.id)).size).toBe(
       TEMPLATES.length,

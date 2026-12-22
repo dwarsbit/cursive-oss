@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDown,
   ArrowLeft,
@@ -488,12 +481,6 @@ export function CustomizeSite({
       ref={ref}
       className="fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none flex-col bg-background p-0 text-foreground"
       aria-labelledby="customize-title"
-      style={
-        {
-          "--sk-settings-switch-off":
-            "color-mix(in oklch, var(--muted-foreground) 40%, var(--muted))",
-        } as CSSProperties
-      }
       onCancel={(event) => {
         event.preventDefault();
         onBack();

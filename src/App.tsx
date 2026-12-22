@@ -50,7 +50,8 @@ import {
   type Field,
 } from "@scholarkit/editor/lib/database";
 import { saveExport } from "@/export/save";
-import { clampWidth, Sidebar, type DropPlace } from "@/components/Sidebar";
+import { clampWidth, Sidebar } from "@/components/Sidebar";
+import type { DropPlace } from "@/lib/tree-drag";
 import { Dialog, HEADER_BUTTON } from "@scholarkit/editor/components/Dialog";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { Backlinks } from "@scholarkit/editor/components/PageLinks";
@@ -168,6 +169,7 @@ import { numbersNotIn, readPaper } from "@/drafts/paper";
 import { isPoster, NEW_POSTER } from "@/posters/poster";
 import { useDeck } from "@/slides/use-deck";
 import { formatNumber, t, tn } from "@scholarkit/i18n";
+import type { WritingChecks } from "@scholarkit/writing";
 import {
   judgeWith,
   suggestWith,
@@ -329,6 +331,7 @@ export default function App({
   assistant,
   posterSite = null,
   activation,
+  writing,
 }: {
   store: ProjectStore;
   /**
@@ -336,6 +339,8 @@ export default function App({
    * pages. `project` tells this project's pages from another's on this device.
    */
   activation?: { project: string; report: () => void };
+  /** The spelling and grammar checks of this project. */
+  writing?: WritingChecks;
   /** The project's site, for a poster's QR code; null where the project has none, as in the demo. */
   posterSite?: PosterSite | null;
   /** The page a new visitor sees first. */
@@ -1424,8 +1429,19 @@ export default function App({
       addFiles: (added) => latestActions.current.addFiles(added),
       canAddFiles: Boolean(store.writeFile),
       databases: databaseHost,
+      writing,
     }),
-    [pageList, index, active, fileSet, filesVersion, fileUrl, store, databaseHost],
+    [
+      pageList,
+      index,
+      active,
+      fileSet,
+      filesVersion,
+      fileUrl,
+      store,
+      databaseHost,
+      writing,
+    ],
   );
 
   // ---------- the assistant ----------
@@ -2226,6 +2242,7 @@ export default function App({
           account={signedIn}
           memory={assistant?.memory}
           projectName={project.name}
+          writing={writing}
           onPlans={assistant?.onPlans}
           section={settings}
           theme={theme}

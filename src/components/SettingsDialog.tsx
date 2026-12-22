@@ -50,7 +50,9 @@ import {
   PRIMARY_BUTTON,
   QUIET_BUTTON,
 } from "@scholarkit/editor/components/Dialog";
+import { useWritingSection } from "@scholarkit/editor/components/WritingSettings";
 import { t, tn } from "@scholarkit/i18n";
+import type { WritingChecks } from "@scholarkit/writing";
 import {
   Settings,
   SettingsModal,
@@ -707,6 +709,7 @@ export function SettingsDialog({
   memory,
   projectName,
   onPlans,
+  writing,
 }: {
   onClose: () => void;
   /** Whether a Scholarkit account is signed in: the assistant's own model needs one. */
@@ -725,9 +728,12 @@ export function SettingsDialog({
   projectName?: string;
   /** Opens the plans. */
   onPlans?: () => void;
+  /** The spelling and grammar checks, for the Writing section. */
+  writing?: WritingChecks;
 }) {
   const [section, setSection] = useState(start);
   const mode = useTheme(theme);
+  const writingSection = useWritingSection(writing);
   const sections: SectionDef[] = [
     {
       id: "general",
@@ -970,6 +976,7 @@ export function SettingsDialog({
         },
       ],
     },
+    writingSection,
   ];
   return (
     <SettingsModal label={t("Settings")} onClose={onClose}>
