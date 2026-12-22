@@ -665,7 +665,10 @@ const PHONE_SUGGESTIONS = () => [
  * composer above the tabs. Its cards change pages as on a computer.
  */
 export function AssistantPhone(
-  props: Omit<AssistantProps, "onLayout" | "onSettings" | "openPage">,
+  props: Omit<AssistantProps, "onLayout" | "onSettings" | "openPage"> & {
+    /** Copy and Report under each answer. */
+    renderFoot?: (answer: string, question: string) => ReactNode;
+  },
 ) {
   const { chat, source } = props;
   const { entries, working } = useChatEntries(chat);
@@ -684,11 +687,15 @@ export function AssistantPhone(
   return (
     <div className="assistant-phone">
       <div className="assistant-phone-conversation">
-        <ConversationView
+        <ConversationView<CursiveCard>
           plan={chat.state.usage?.plan}
           entries={entries}
           renderAttachment={renderAttachment}
           onCite={onCite}
+          renderFoot={
+            props.renderFoot &&
+            ((entry, question) => props.renderFoot!(entry.text, question))
+          }
           empty={
             <EmptyState
               title={t("Ask about your pages")}

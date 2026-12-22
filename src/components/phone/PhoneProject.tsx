@@ -17,7 +17,16 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { HeaderButton, PhoneHeader, Sheet, TabBar, type Tab } from "@scholarkit/mobile";
+import {
+  HeaderButton,
+  PhoneHeader,
+  SharedActions,
+  Sheet,
+  TabBar,
+  type SharedProject,
+  type Tab,
+} from "@scholarkit/mobile";
+import type { AccountServer } from "@scholarkit/editor/lib/account";
 import { AppLoading } from "@scholarkit/editor/components/AppShell";
 import { cn } from "@scholarkit/editor/lib/cn";
 import { t } from "@scholarkit/i18n";
@@ -79,6 +88,8 @@ export function PhoneProject({
   version,
   noteWanted = false,
   onNoteTaken,
+  shared,
+  server,
 }: {
   /** The project's id in the account. */
   id: string;
@@ -103,6 +114,10 @@ export function PhoneProject({
   assistant?: PhoneAssistant;
   /** The account card and the plan's rows, for Settings. */
   settings?: ReactNode;
+  /** Who shared the project, with leaving and reporting it; absent for your own. */
+  shared?: SharedProject | null;
+  /** Takes a report of an assistant's answer. */
+  server?: Pick<AccountServer, "report">;
   /** The app's version, for Settings. */
   version?: string;
   /** The app icon's Quick note was tapped: the note opens, over a page that was open. */
@@ -284,6 +299,7 @@ export function PhoneProject({
           <PhoneAsk
             chat={chat}
             signedIn={Boolean(assistant)}
+            server={server}
             onOpenQuote={(card) => show(card.path)}
           />
         ) : (
@@ -442,6 +458,20 @@ export function PhoneProject({
               </button>
             </li>
           </ul>
+          {shared && (
+            <SharedActions
+              shared={shared}
+              words={{
+                leave: t("Leave this project"),
+                leaveTitle: t("Leave “{name}”?", { name }),
+                leaveText: t(
+                  "It goes from your projects. To open it again, ask {owner} for a new invite.",
+                  { owner: shared.by },
+                ),
+                report: t("Report this project"),
+              }}
+            />
+          )}
           <p
             role="status"
             className={cn(

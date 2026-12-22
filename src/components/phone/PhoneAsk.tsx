@@ -5,6 +5,8 @@ import type { MemoryHere } from "@scholarkit/editor/lib/memory";
 import { readPage, writePage } from "@scholarkit/editor/lib/page-file";
 import { lookUp, paperSearch } from "@scholarkit/editor/references/lookup";
 import { addToFence } from "@scholarkit/editor/references/reference";
+import type { AccountServer } from "@scholarkit/editor/lib/account";
+import { AnswerFoot } from "@scholarkit/mobile";
 import { t } from "@scholarkit/i18n";
 import { CursiveChat, useChat, type ChatHost } from "@/lib/assistant/chat";
 import { NO_ASSISTANT, OUR_MODEL } from "@/lib/assistant/providers";
@@ -108,11 +110,14 @@ export function PhoneAsk({
   chat,
   signedIn,
   onOpenQuote,
+  server,
 }: {
   chat: CursiveChat;
   signedIn: boolean;
   /** Opens the page a checked quote is in. */
   onOpenQuote: (card: Extract<CursiveCard, { type: "quote" }>) => void;
+  /** Takes a report of an answer. */
+  server?: Pick<AccountServer, "report">;
 }) {
   const state = useChat(chat);
   const source = useMemo(
@@ -121,5 +126,22 @@ export function PhoneAsk({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [chat, signedIn, state.usage],
   );
-  return <AssistantPhone chat={chat} source={source} onOpenQuote={onOpenQuote} />;
+  return (
+    <AssistantPhone
+      chat={chat}
+      source={source}
+      onOpenQuote={onOpenQuote}
+      renderFoot={
+        server &&
+        ((answer, question) => (
+          <AnswerFoot
+            app="cursive"
+            question={question}
+            answer={answer}
+            server={server}
+          />
+        ))
+      }
+    />
+  );
 }

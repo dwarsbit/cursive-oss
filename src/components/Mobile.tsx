@@ -10,7 +10,11 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { serverTurn } from "@scholarkit/assistant";
 import { UpgradeProvider } from "@scholarkit/account-menu";
-import { transportFetch, type Account } from "@scholarkit/editor/lib/account";
+import {
+  transportFetch,
+  type Account,
+  type ServerProject,
+} from "@scholarkit/editor/lib/account";
 import { memoryAt } from "@scholarkit/editor/lib/memory";
 import { connectTo, type Connect } from "@scholarkit/editor/lib/sync";
 import { setPaperSearch, setWorkLookup } from "@scholarkit/editor/references/lookup";
@@ -25,6 +29,7 @@ import {
   fileCache,
   loadPhoneStore,
   usePurchases,
+  type SharedProject,
   type PhoneStore,
   indexedDbCache,
   indexedDbFiles,
@@ -202,6 +207,7 @@ function OpenProject({
   name,
   account,
   onHome,
+  onGone,
   onSignOut,
   noteWanted,
   onNoteTaken,
@@ -210,6 +216,8 @@ function OpenProject({
   name: string;
   account: Account;
   onHome: () => void;
+  /** Left: back to the list without it. */
+  onGone: () => void;
   onSignOut: () => Promise<void>;
   noteWanted: boolean;
   onNoteTaken: () => void;
@@ -255,6 +263,32 @@ function OpenProject({
     }),
     [id],
   );
+  // Shared by someone else: who, with leaving and reporting it. Asked online, as both need it.
+  const [sharing, setSharing] = useState<ServerProject | null>(null);
+  useEffect(() => {
+    let current = true;
+    void server.project(id).then(
+      (found) => current && setSharing(found.role === "owner" ? null : found),
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [id, online]);
+  const sharedBy: SharedProject | null = sharing && {
+    by: sharing.owner.name,
+    // Through a team, access goes with the team, not with an invite.
+    leave: sharing.team
+      ? undefined
+      : async () => {
+          await server.removeMember(id, account.id);
+          store.close();
+          localStorage.removeItem(infoKey(id));
+          await projects.remove(id).catch(() => {});
+          onGone();
+        },
+    report: (report) => server.report({ about: "project", project: id, ...report }),
+  };
   const [purchaseStore, setPurchaseStore] = useState<PhoneStore | null>(null);
   useEffect(() => {
     void loadStore().then(setPurchaseStore);
@@ -307,6 +341,8 @@ function OpenProject({
           </>
         }
         version={__APP_VERSION__}
+        shared={sharedBy}
+        server={server}
         noteWanted={noteWanted}
         onNoteTaken={onNoteTaken}
       />
@@ -373,12 +409,13 @@ export function Mobile() {
         ),
       }}
     >
-      {({ project, account: signedIn, onHome, onSignOut }) => (
+      {({ project, account: signedIn, onHome, onGone, onSignOut }) => (
         <OpenProject
           id={project.id}
           name={project.name}
           account={signedIn}
           onHome={onHome}
+          onGone={onGone}
           onSignOut={onSignOut}
           noteWanted={noteWanted}
           onNoteTaken={noteTaken}
