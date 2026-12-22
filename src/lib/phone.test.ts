@@ -1,16 +1,18 @@
 // @vitest-environment happy-dom
+import { whenLabel } from "@scholarkit/mobile";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   phoneOffers,
   writableOnPhone,
   crumbsOf,
+  lastPage,
+  noteLastPage,
   noteRecent,
   pageKind,
   recentLine,
   recentPages,
   renameRecent,
   searchPages,
-  whenLabel,
 } from "./phone";
 import type { Project } from "./project";
 
@@ -96,5 +98,26 @@ describe("phone blocks", () => {
     expect(writableOnPhone("page")).toBe(true);
     for (const kind of ["slides", "poster", "database", "quiz"] as const)
       expect(writableOnPhone(kind)).toBe(false);
+  });
+});
+
+describe("Continue writing", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("goes on with the page last open on the phone", () => {
+    expect(lastPage()).toBeNull();
+    noteLastPage("p1", "Course overview.md", "Course overview", 1_000);
+    noteLastPage("p2", "Lectures/Week 3.md", "Week 3: Kant", 2_000);
+    expect(lastPage()).toEqual({
+      project: "p2",
+      place: "Lectures/Week 3.md",
+      title: "Week 3: Kant",
+      at: 2_000,
+    });
+  });
+
+  it("starts afresh when what was kept can't be read", () => {
+    localStorage.setItem("cursive.phone.last-page", "{");
+    expect(lastPage()).toBeNull();
   });
 });

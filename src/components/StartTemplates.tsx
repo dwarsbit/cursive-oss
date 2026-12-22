@@ -12,9 +12,14 @@ import { t } from "@scholarkit/i18n";
 export const BLANK = "blank";
 
 /** The templates with a tile of their own; the rest are under More templates…. */
-const FEATURED = ["lecture-notes", "research-paper", "lecture-slides", "lab-report"];
+export const FEATURED = [
+  "lecture-notes",
+  "research-paper",
+  "lecture-slides",
+  "lab-report",
+];
 
-const tileOf = (id: string): TemplateTile => {
+export const tileOf = (id: string): TemplateTile => {
   const template = TEMPLATES.find((item) => item.id === id)!;
   return {
     id,

@@ -1,6 +1,7 @@
 import { readPage } from "@scholarkit/editor/lib/page-file";
 import { isDatabase } from "@scholarkit/editor/lib/database";
-import { formatDate, formatRelative, t } from "@scholarkit/i18n";
+import { t } from "@scholarkit/i18n";
+import { whenLabel, type Resume } from "@scholarkit/mobile";
 import { isPresentation, readDeck } from "@/slides/deck";
 import { isPoster } from "@/posters/poster";
 import { baseName, parentOf, type Project, type TreeNode } from "./project";
@@ -158,27 +159,33 @@ export function renameRecent(project: string, from: string, to: string | null): 
   }
 }
 
-/** "5 min ago", "yesterday", "Monday", "3 Dec": when, as the end of "Edited …". */
-export function whenLabel(at: number, now = Date.now()): string {
-  const minutes = Math.round((now - at) / 60_000);
-  if (minutes < 1) return t("just now");
-  if (minutes < 60) return formatRelative(-minutes, "minute", { style: "short" });
-  const then = new Date(at);
-  const today = new Date(now);
-  const days = Math.round(
-    (new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() -
-      new Date(then.getFullYear(), then.getMonth(), then.getDate()).getTime()) /
-      86_400_000,
-  );
-  if (days === 0)
-    return formatRelative(-Math.round(minutes / 60), "hour", { style: "short" });
-  if (days === 1) return t("yesterday");
-  if (days < 7) return formatDate(then, { weekday: "long" });
-  return formatDate(then, {
-    day: "numeric",
-    month: "short",
-    ...(then.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }),
-  });
+const LAST_PAGE = "cursive.phone.last-page";
+
+/** Notes the page last open on this phone, for Continue writing on the list of projects. */
+export function noteLastPage(
+  project: string,
+  path: string,
+  title: string,
+  now = Date.now(),
+): void {
+  const last: Resume = { project, place: path, title, at: now };
+  try {
+    localStorage.setItem(LAST_PAGE, JSON.stringify(last));
+  } catch {
+    // The list has nothing to go on with.
+  }
+}
+
+/** The page last open on this phone. */
+export function lastPage(): Resume | null {
+  try {
+    const last = JSON.parse(localStorage.getItem(LAST_PAGE) ?? "null") as Resume | null;
+    return typeof last?.place === "string" && typeof last.title === "string"
+      ? last
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 /** What a recent page's line says: "Edited 10 min ago", "Opened yesterday". */

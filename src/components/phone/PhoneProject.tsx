@@ -33,6 +33,7 @@ import { t } from "@scholarkit/i18n";
 import { buildTree, type ProjectStore, type TreeNode } from "@/lib/project";
 import {
   kindLabel,
+  noteLastPage,
   noteRecent,
   pageKind,
   pagesIn,
@@ -90,6 +91,7 @@ export function PhoneProject({
   onNoteTaken,
   shared,
   server,
+  page,
 }: {
   /** The project's id in the account. */
   id: string;
@@ -120,6 +122,8 @@ export function PhoneProject({
   server?: Pick<AccountServer, "report">;
   /** The app's version, for Settings. */
   version?: string;
+  /** Opens at this page: the one to go on with, from the list of projects. */
+  page?: string;
   /** The app icon's Quick note was tapped: the note opens, over a page that was open. */
   noteWanted?: boolean;
   /** The note asked for by the shortcut was saved or closed. */
@@ -133,7 +137,7 @@ export function PhoneProject({
   );
   const [tab, setTab] = useState<PhoneTab>("pages");
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(page ?? null);
   const [picking, setPicking] = useState(false);
   const [setting, setSetting] = useState(false);
   const [noting, setNoting] = useState(false);
@@ -171,6 +175,13 @@ export function PhoneProject({
   useEffect(() => {
     presence?.share({ page: open, view: "visual", anchor: null, head: null });
   }, [presence, open]);
+
+  // The page last open here, with its title as it is now: the list of projects goes on with it.
+  const openTitle =
+    open && pages?.[open] !== undefined ? titleOf(open, pages[open]) : null;
+  useEffect(() => {
+    if (open && openTitle !== null) noteLastPage(id, open, openTitle);
+  }, [id, open, openTitle]);
 
   const show = (path: string) => {
     noteRecent(id, path);

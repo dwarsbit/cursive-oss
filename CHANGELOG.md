@@ -3,6 +3,10 @@
 ## 0.27.0 (unreleased)
 
 - **Properties**: a list keeps a text with both quotes and a comma in it in one piece.
+- **Phone app**: the list of projects has a new look. Your projects show when each was last edited, and projects shared with you are in a group of their own. **Continue writing** on top opens the page you last had open on the phone.
+- **Phone app**: make a project on your phone with **New project**, from a name and a template.
+- **Phone app**: tap your picture on the list of projects for your plan, usage, AI credits and **Sign out**. Before, you had to open a project first.
+- **Phone app**: Cursive opens without a connection and lists the projects it last knew. It asked you to sign in.
 - **AI credits**: the bar for this month's AI fills up as you use credits, like the bars for storage and cloud compile. It showed what was left, so it looked full when you had hardly used any.
 - **Usage bars**: storage, cloud compile and AI credits turn orange from 80% used and red from 90%. From 80%, the account menu says when your credits or cloud compile reset, such as **Resets in 3 days**.
 - **App list**: Cursive's icon at the top left opens a list of the Scholarkit home and all six apps, so you can go from one to another. In the desktop app, the list starts with **All projects** and opens the other apps in your browser. From an open project in the browser, it leads to the Scholarkit home again; the icon went to the page for a new project.

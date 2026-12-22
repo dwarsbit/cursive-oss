@@ -5,11 +5,11 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentProps,
 } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { AssistantError, serverTurn } from "@scholarkit/assistant";
-import { UpgradeProvider } from "@scholarkit/account-menu";
 import {
   transportFetch,
   type Account,
@@ -23,14 +23,16 @@ import {
   setBinderSource,
 } from "@scholarkit/editor/references/binders";
 import { t } from "@scholarkit/i18n";
+import { BookText } from "lucide-react";
 import {
-  AiConsentSettings,
-  AiConsentSheet,
+  AccountButton,
+  AccountSide,
   PhoneApp,
   StoreServer,
   fileCache,
   loadPhoneStore,
-  usePurchases,
+  isOnline,
+  subscribeOnline,
   withAiConsent,
   type SharedProject,
   type PhoneStore,
@@ -38,16 +40,20 @@ import {
   indexedDbFiles,
   offlineConnect,
   type KeptCopies,
+  type OpenAccount,
   type PhoneAccount,
 } from "@scholarkit/mobile";
 import { pageAddress, projectPage } from "@scholarkit/account-menu/addresses";
 import { Server, desktopTransport } from "@/lib/server";
 import { serverStore, type AssetSource, type ProjectInfo } from "@/lib/server-store";
 import { usePresence } from "@/lib/presence";
+import { lastPage } from "@/lib/phone";
 import { AccountMenu } from "./AccountMenu";
 import { Mark } from "./Mark";
+import { NewPhoneProject } from "./phone/NewPhoneProject";
 import type { PhoneAssistant } from "./phone/PhoneAsk";
 import { PhoneProject } from "./phone/PhoneProject";
+import { PhoneSettings } from "./phone/PhoneSettings";
 
 /**
  * Cursive on the phone: notes and writing in the account's projects. Signed in to the
@@ -157,6 +163,8 @@ const openPageInBrowser = (id: string) => (path: string) =>
     return invoke("open_in_browser", { url: url.toString() });
   });
 
+const loadUsage = () => server.usage();
+
 /** The server's side of store purchases, and the phone's store, loaded once. */
 const storeServer = new StoreServer(desktopTransport, "cursive");
 const BUNDLE_ID = "com.dwarsbit.cursive";
@@ -190,16 +198,68 @@ function useNoteWanted(): [boolean, () => void] {
   return [wanted, useCallback(() => setWanted(false), [])];
 }
 
-/** Whether the phone has a connection, as the system says. */
-const subscribeOnline = (listener: () => void) => {
-  window.addEventListener("online", listener);
-  window.addEventListener("offline", listener);
-  return () => {
-    window.removeEventListener("online", listener);
-    window.removeEventListener("offline", listener);
-  };
-};
-const isOnline = () => navigator.onLine;
+/** A project of the account, from the phone's copy and in step with the server. */
+const projectStore = (id: string) =>
+  serverStore(server, id, {
+    connect,
+    assets: phoneAssets(id),
+    info: projectInfo(id),
+  });
+
+/** The account's menu and settings, on the list of projects and in an open one. */
+function Side({
+  account,
+  onSignOut,
+  onPlan,
+  children,
+}: OpenAccount & Pick<ComponentProps<typeof AccountSide>, "children">) {
+  return (
+    <AccountSide
+      account={account}
+      server={storeServer}
+      loadStore={loadStore}
+      bundleId={BUNDLE_ID}
+      openLink={openLink}
+      openAccountPage={openAccountPage}
+      onPlan={onPlan}
+      use="pages"
+      menu={(place, upgrade) => (
+        <AccountMenu
+          place={place}
+          account={account}
+          loadUsage={loadUsage}
+          onManage={() => openAccountPage("/account")}
+          onUpgrade={upgrade}
+          openLink={openLink}
+          onSignOut={onSignOut}
+        />
+      )}
+    >
+      {children}
+    </AccountSide>
+  );
+}
+
+/** The avatar on the list of projects: the account, before a project is open. */
+function ListAccount(props: OpenAccount) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Side {...props}>
+      {({ settings }) => (
+        <>
+          <AccountButton account={props.account} onClick={() => setOpen(true)} />
+          {open && (
+            <PhoneSettings
+              account={settings}
+              version={__APP_VERSION__}
+              onClose={() => setOpen(false)}
+            />
+          )}
+        </>
+      )}
+    </Side>
+  );
+}
 
 const fail = (error: unknown): never => {
   throw new Error(typeof error === "string" ? error : String(error));
@@ -212,6 +272,8 @@ function OpenProject({
   onHome,
   onGone,
   onSignOut,
+  onPlan,
+  page,
   noteWanted,
   onNoteTaken,
 }: {
@@ -222,18 +284,13 @@ function OpenProject({
   /** Left: back to the list without it. */
   onGone: () => void;
   onSignOut: () => Promise<void>;
+  onPlan: (plan: string) => void;
+  /** The page to go on with, from the list of projects. */
+  page?: string;
   noteWanted: boolean;
   onNoteTaken: () => void;
 }) {
-  const store = useMemo(
-    () =>
-      serverStore(server, id, {
-        connect,
-        assets: phoneAssets(id),
-        info: projectInfo(id),
-      }),
-    [id],
-  );
+  const store = useMemo(() => projectStore(id), [id]);
   const [saved, setSaved] = useState(true);
   const online = useSyncExternalStore(subscribeOnline, isOnline);
   const [writable, setWritable] = useState(true);
@@ -296,67 +353,31 @@ function OpenProject({
         },
     report: (report) => server.report({ about: "project", project: id, ...report }),
   };
-  const [purchaseStore, setPurchaseStore] = useState<PhoneStore | null>(null);
-  useEffect(() => {
-    void loadStore().then(setPurchaseStore);
-  }, []);
-  // The plan a purchase just gave, until the account is read again.
-  const [plan, setPlan] = useState<string | null>(null);
-  // Plans and AI credits are sold through the App Store or Google Play, as the stores require.
-  const purchases = usePurchases({
-    server: storeServer,
-    store: purchaseStore,
-    bundleId: BUNDLE_ID,
-    openLink,
-    openAccountPage,
-    onPlan: setPlan,
-  });
-  const shownAccount = plan ? { ...account, plan } : account;
-  const menu = (place: "header" | "settings") => (
-    <AccountMenu
-      place={place}
-      account={shownAccount}
-      loadUsage={() => server.usage()}
-      onManage={() => openAccountPage("/account")}
-      onUpgrade={purchases.open}
-      openLink={openLink}
-      onSignOut={onSignOut}
-    />
-  );
   return (
-    <UpgradeProvider
-      onUpgrade={purchases.open}
-      openLink={openLink}
-      plan={shownAccount.plan ?? null}
-    >
-      <PhoneProject
-        id={id}
-        store={store}
-        name={name}
-        readOnly={!writable}
-        offline={!online}
-        saved={saved}
-        account={menu("header")}
-        presence={presence}
-        onProjects={onHome}
-        openInBrowser={openPageInBrowser(id)}
-        assistant={assistant}
-        settings={
-          <>
-            {menu("settings")}
-            {purchases.rows}
-            <AiConsentSettings use="pages" />
-          </>
-        }
-        version={__APP_VERSION__}
-        shared={sharedBy}
-        server={server}
-        noteWanted={noteWanted}
-        onNoteTaken={onNoteTaken}
-      />
-      {purchases.sheets}
-      <AiConsentSheet use="pages" openLink={openLink} />
-    </UpgradeProvider>
+    <Side account={account} onSignOut={onSignOut} onPlan={onPlan}>
+      {({ menu, settings }) => (
+        <PhoneProject
+          id={id}
+          store={store}
+          name={name}
+          readOnly={!writable}
+          offline={!online}
+          saved={saved}
+          account={menu}
+          presence={presence}
+          onProjects={onHome}
+          openInBrowser={openPageInBrowser(id)}
+          assistant={assistant}
+          settings={settings}
+          version={__APP_VERSION__}
+          shared={sharedBy}
+          server={server}
+          page={page}
+          noteWanted={noteWanted}
+          onNoteTaken={onNoteTaken}
+        />
+      )}
+    </Side>
   );
 }
 
@@ -412,13 +433,23 @@ export function Mobile() {
         accountLine: t("One Scholarkit account for Cursive, Binder and Waypoint."),
         opening: t("Opening Cursive…"),
         openingList: t("Opening your projects…"),
+        title: t("Projects"),
         listTitle: t("Your projects"),
-        empty: t(
-          "Make a project in the browser or the desktop app, and it shows here.",
+        empty: t("No projects yet"),
+        offline: t(
+          "The projects you opened on this phone still open. Connect to make a new one.",
         ),
+        create: t("New project"),
+        resume: t("Continue writing"),
       }}
+      tile={<BookText />}
+      resume={lastPage}
+      menu={(open) => <ListAccount {...open} />}
+      newProject={(sheet) => (
+        <NewPhoneProject server={server} openStore={projectStore} {...sheet} />
+      )}
     >
-      {({ project, account: signedIn, onHome, onGone, onSignOut }) => (
+      {({ project, place, account: signedIn, onHome, onGone, onSignOut, onPlan }) => (
         <OpenProject
           id={project.id}
           name={project.name}
@@ -426,6 +457,8 @@ export function Mobile() {
           onHome={onHome}
           onGone={onGone}
           onSignOut={onSignOut}
+          onPlan={onPlan}
+          page={place}
           noteWanted={noteWanted}
           onNoteTaken={noteTaken}
         />

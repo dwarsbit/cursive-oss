@@ -2476,6 +2476,19 @@ button.cursive-phone-row:active,
 .cursive-phone-settings-account {
   margin-bottom: 8px;
 }
+/* The templates of a new project on the phone, three beside each other */
+.cursive-phone-templates {
+  margin-top: 18px;
+}
+.cursive-phone-templates > [role="radiogroup"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+.cursive-phone-templates > [role="radiogroup"] > button {
+  min-height: 84px;
+  font-size: 12.5px;
+  letter-spacing: -0.015em;
+}
 .cursive-phone-subtitle {
   margin: -6px 20px 8px;
   color: var(--muted-foreground);
