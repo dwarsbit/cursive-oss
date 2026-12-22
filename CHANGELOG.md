@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.26.0 (unreleased)
+## 0.26.0 (2026-12-22)
 
 - **Check citations**: the new button above a page compares every citation with its source in Binder. Quotes are checked word for word, with the page, without AI and on every plan. For a paraphrase, the assistant reads the closest passages of the source and says whether they support your sentence: **Supported**, **Partly supported**, **Not found in the source** or **Says otherwise**, always with the passage it goes by and a link to that page in Binder. Paraphrases use a little of your AI credits on Plus and Pro, or your own model on any plan, and you see how many there are before the check runs. A citation whose source has no file or no text says so. **Use the source's words** proposes the quote as the source has it and **Suggest wording** a sentence the passage supports: nothing changes in your page until you choose **Keep**.
 - **Citations**: cite a passage by the numbers every edition has: Stephanus pages for Plato, Bekker numbers for Aristotle, the Akademie edition for Kant and more. Click the citation and type 514a under **Passage**. Chicago, MLA and Harvard write (Rep. 514a), APA writes (Plato, 1892, 514a) and the numbered styles [1, 514a].
