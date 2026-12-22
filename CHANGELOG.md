@@ -3,6 +3,7 @@
 ## 0.26.0 (unreleased)
 
 - **Phone app**: **Copy** and **Report** under each answer of the assistant. In a project someone shared with you, tap its name to leave or report it.
+- **Phone app**: before your first question, Cursive asks if it may go to Mistral, which runs the assistant's model in the EU, and says what Mistral gets. **Send questions to Mistral** in **Settings** turns it off again.
 
 ## 0.25.0 (2026-12-22)
 

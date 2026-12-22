@@ -15,6 +15,7 @@
     "build:web": "vite build --mode web",
     "preview": "vite preview",
     "tauri": "tauri",
+    "icons:phone": "node scripts/phone-icons.mjs",
     "lint": "eslint .",
     "typecheck": "tsc",
     "test": "vitest run",

@@ -8,7 +8,7 @@ import {
 } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { serverTurn } from "@scholarkit/assistant";
+import { AssistantError, serverTurn } from "@scholarkit/assistant";
 import { UpgradeProvider } from "@scholarkit/account-menu";
 import {
   transportFetch,
@@ -24,11 +24,14 @@ import {
 } from "@scholarkit/editor/references/binders";
 import { t } from "@scholarkit/i18n";
 import {
+  AiConsentSettings,
+  AiConsentSheet,
   PhoneApp,
   StoreServer,
   fileCache,
   loadPhoneStore,
   usePurchases,
+  withAiConsent,
   type SharedProject,
   type PhoneStore,
   indexedDbCache,
@@ -257,7 +260,11 @@ function OpenProject({
   }, [store]);
   const assistant = useMemo<PhoneAssistant>(
     () => ({
-      turn: serverTurn({ app: "cursive", project: () => id, fetch: phoneFetch }),
+      // Nothing goes to the model before the person allows it, once.
+      turn: withAiConsent(
+        serverTurn({ app: "cursive", project: () => id, fetch: phoneFetch }),
+        () => new AssistantError("not_allowed", "Sending to Mistral isn't allowed."),
+      ),
       usage: () => server.usage(),
       memory: memoryAt(server, "Cursive", { project: id }),
     }),
@@ -338,6 +345,7 @@ function OpenProject({
           <>
             {menu("settings")}
             {purchases.rows}
+            <AiConsentSettings use="pages" />
           </>
         }
         version={__APP_VERSION__}
@@ -347,6 +355,7 @@ function OpenProject({
         onNoteTaken={onNoteTaken}
       />
       {purchases.sheets}
+      <AiConsentSheet use="pages" openLink={openLink} />
     </UpgradeProvider>
   );
 }
