@@ -4,6 +4,8 @@
 
 - **Phone app**: Cursive on your iPhone or Android phone, for your notes and writing on the go. Read your pages and write in them with a bar above the keyboard, add photos from your library or the camera, jot a **Quick note** from the app icon or the **+** button and ask the assistant about your pages. Your projects work offline. Plans and AI credits are sold in the App Store and Google Play.
 - **Assistant**: numbered and bulleted lists in its answers show their numbers and bullets.
+- **Phone**: signing out clears your projects and their images from your phone, after sending the changes you made to your account. If it can't send them, it says which projects and asks first.
+- **Android**: your sign-in is encrypted by the phone's own key store, and nothing from Cursive goes into a Google backup or to a new phone.
 
 ## 0.24.0 (2026-12-21)
 

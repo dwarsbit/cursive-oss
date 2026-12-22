@@ -66,6 +66,11 @@ version = "0.3"
 default-features = false
 features = ["std", "objc2-app-kit", "WKWebView"]
 
+# The sign-in on Android, encrypted with a key of the Android Keystore (src/account.rs).
+[target.'cfg(target_os = "android")'.dependencies]
+android-native-keyring-store = "2"
+keyring-core = "1"
+
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 

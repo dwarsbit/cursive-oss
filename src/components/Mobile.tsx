@@ -29,6 +29,7 @@ import {
   indexedDbCache,
   indexedDbFiles,
   offlineConnect,
+  type KeptCopies,
   type PhoneAccount,
 } from "@scholarkit/mobile";
 import { pageAddress, projectPage } from "@scholarkit/account-menu/addresses";
@@ -325,6 +326,18 @@ const account: PhoneAccount = {
   minVersion: () => server.mobileMinVersion(),
 };
 
+/** What signing out sends to the account and then clears from the phone. */
+const kept: KeptCopies = {
+  docs: projects,
+  server,
+  clear: async () => {
+    for (const url of shown.values())
+      void url.then((found) => found && URL.revokeObjectURL(found));
+    shown.clear();
+    await files.clear();
+  },
+};
+
 export function Mobile() {
   const [noteWanted, noteTaken] = useNoteWanted();
   // DOIs, ISBNs, arXiv and PubMed IDs are looked up on our server, never at the source, and
@@ -346,6 +359,7 @@ export function Mobile() {
       loadingIcon={<Mark className="size-[22px]" />}
       version={__APP_VERSION__}
       account={account}
+      kept={kept}
       openStore={openStore}
       rememberKey={LAST}
       words={{
