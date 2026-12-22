@@ -1,5 +1,6 @@
 import { Send, Users } from "lucide-react";
 import {
+  AppSwitcher,
   FeedbackProvider,
   SupportProvider,
   systemDetails,
@@ -29,7 +30,7 @@ import { templatePages } from "@/templates";
 import { Mark } from "./Mark";
 import { AccountMenu } from "./AccountMenu";
 import { serverTurn } from "@scholarkit/assistant";
-import { AppLoading, HomeMark } from "@scholarkit/editor/components/AppShell";
+import { AppLoading } from "@scholarkit/editor/components/AppShell";
 import { webAddresses } from "@/lib/web-address";
 import {
   accountPage,
@@ -66,6 +67,13 @@ const ASSISTANT = { turn: serverTurn({ app: "cursive" }), usage: loadUsage };
 
 /** The app's addresses on its own host: the list at /projects, one at /projects/<id>. */
 const ADDRESS = webAddresses(import.meta.env.BASE_URL);
+
+/** Cursive's icon at the top left, with the list of Scholarkit's apps. */
+const switcher = (
+  <AppSwitcher app="cursive">
+    <Mark className="size-[22px]" />
+  </AppSwitcher>
+);
 
 const subscribeToAddress = (listener: () => void) => {
   window.addEventListener("popstate", listener);
@@ -151,11 +159,7 @@ function NewProject({ account }: { account: Account }) {
       mark={<Mark className="size-11" />}
       title={t("New Cursive project")}
       guide="https://scholarkit.app/docs/cursive/getting-started/"
-      corner={
-        <HomeMark href={dashboardPage()} label={t("Scholarkit home")}>
-          <Mark className="size-[22px]" />
-        </HomeMark>
-      }
+      corner={switcher}
       account={accountMenu(account)}
       below={rich("Your projects are on <0>the Scholarkit home</0>.", [
         (text) => (
@@ -317,7 +321,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
         posterSite={posterSite}
         onSwitchProject={() => go(ADDRESS.list)}
         activation={activation}
-        homeHref="/"
+        switcher={switcher}
         onRenameProject={
           info?.role === "owner"
             ? async (name) => setInfo(await server.renameProject(id, name))

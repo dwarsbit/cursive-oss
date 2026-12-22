@@ -25,7 +25,6 @@ import {
   type MenuAt,
   type MenuEntry,
 } from "@scholarkit/editor/components/ContextMenu";
-import { HomeMark } from "@scholarkit/editor/components/AppShell";
 import { messageOf } from "@scholarkit/editor/components/Dialog";
 import { Mark } from "./Mark";
 import { t } from "@scholarkit/i18n";
@@ -97,8 +96,8 @@ export interface SidebarProps {
   /** Opens another project; only where the app can. */
   onSwitchProject?: () => void;
   switchLabel?: string;
-  /** Where the app's icon goes: the Scholarkit home in the browser. Without it the icon opens another project. */
-  homeHref?: string;
+  /** The app's icon with the list of Scholarkit's apps; the plain icon without it. */
+  switcher?: React.ReactNode;
   /** Opens the search across the project's pages. */
   onSearch?: () => void;
   /** Shows the map of the project, or the page again. */
@@ -672,18 +671,11 @@ export function Sidebar(props: SidebarProps) {
         className="sidebar-head flex h-11 flex-none items-center gap-1 px-2 text-sm font-semibold"
         onPointerDown={dragWindow}
       >
-        <HomeMark
-          className="mark"
-          href={props.homeHref}
-          onClick={props.homeHref ? undefined : props.onSwitchProject}
-          label={
-            props.homeHref
-              ? t("Scholarkit home")
-              : (props.switchLabel ?? t("All projects"))
-          }
-        >
-          <Mark className="size-[22px]" />
-        </HomeMark>
+        {props.switcher ?? (
+          <span className="mr-1 flex-none">
+            <Mark className="size-[22px]" />
+          </span>
+        )}
         <ProjectName name={props.projectName} onRename={props.onRenameProject} />
         {props.onSwitchProject && (
           <button

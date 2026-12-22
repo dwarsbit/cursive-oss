@@ -1,10 +1,11 @@
 # Changelog
 
-## 0.26.1 (unreleased)
+## 0.27.0 (unreleased)
 
 - **Properties**: a list keeps a text with both quotes and a comma in it in one piece.
 - **AI credits**: the bar for this month's AI fills up as you use credits, like the bars for storage and cloud compile. It showed what was left, so it looked full when you had hardly used any.
 - **Usage bars**: storage, cloud compile and AI credits turn orange from 80% used and red from 90%. From 80%, the account menu says when your credits or cloud compile reset, such as **Resets in 3 days**.
+- **App list**: Cursive's icon at the top left opens a list of the Scholarkit home and all six apps, so you can go from one to another. In the desktop app, the list starts with **All projects** and opens the other apps in your browser. From an open project in the browser, it leads to the Scholarkit home again; the icon went to the page for a new project.
 
 ## 0.26.0 (2026-12-22)
 

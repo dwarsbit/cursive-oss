@@ -319,7 +319,7 @@ export default function App({
   firstOpen,
   onSwitchProject,
   switchLabel = t("All projects"),
-  homeHref,
+  switcher,
   onRenameProject,
   actions,
   accountSettings,
@@ -343,8 +343,8 @@ export default function App({
   /** Opens another project, where the app can. */
   onSwitchProject?: () => void;
   switchLabel?: string;
-  /** Where the app's icon goes, where the app has a page for it: the Scholarkit home in the browser. */
-  homeHref?: string;
+  /** The app's icon with the list of Scholarkit's apps, at the top left. */
+  switcher?: React.ReactNode;
   /** Gives the project another name, where the app can. Rejects with why not. */
   onRenameProject?: (name: string) => Promise<void>;
   /**
@@ -1747,7 +1747,7 @@ export default function App({
         onDelete={setDeleting}
         onSwitchProject={onSwitchProject}
         switchLabel={switchLabel}
-        homeHref={homeHref}
+        switcher={switcher}
         onSearch={() => setSearching("")}
         mapView={mapView}
         onMap={() => {

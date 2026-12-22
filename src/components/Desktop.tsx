@@ -23,6 +23,7 @@ import {
   type SyncState,
 } from "@scholarkit/editor/lib/link-sync";
 import {
+  AppSwitcher,
   FeedbackProvider,
   SupportProvider,
   systemDetails,
@@ -714,6 +715,15 @@ export function Desktop() {
             key={session.id}
             store={session.appStore}
             posterSite={posterSite}
+            switcher={
+              <AppSwitcher
+                app="cursive"
+                openPage={openAccountPage}
+                list={{ label: t("All projects"), onSelect: closeProject }}
+              >
+                <Mark className="size-[22px]" />
+              </AppSwitcher>
+            }
             onSwitchProject={closeProject}
             onRenameProject={renameProject}
             activation={
