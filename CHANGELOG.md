@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.1 (unreleased)
+
+- **Phone app**: **Settings** no longer scrolls sideways.
+- **Phone app**: the switch for the assistant in **Settings** is now called **Enable AI assistant**. The line under it says what goes to Mistral.
+- **Phone app**: **Settings** has one row to buy AI credits, **Buy AI credits**. **Buy credits** above it did the same.
+- **Empty views**: in the phone app and in **Map of this page**, a view with nothing in it says so in the middle instead of at the top.
+
 ## 0.28.0 (2026-12-22)
 
 - **Spelling**: Cursive has its own spelling check, in the browser and in the desktop app. Right-click a word with a red underline for corrections, to add it to your dictionary or to ignore it in this project. It used your system's check, which marked English words as wrong when it expected another language and showed no corrections.

@@ -1373,8 +1373,11 @@ main .assistant-floating {
   font-family: inherit;
 }
 .page-map-empty {
+  display: grid;
+  height: 100%;
   margin: 0;
-  padding: 40px 24px;
+  padding: 24px;
+  place-items: center;
   color: var(--muted-foreground);
   text-align: center;
 }
