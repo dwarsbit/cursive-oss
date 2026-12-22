@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.27.0 (unreleased)
+## 0.27.0 (2026-12-22)
 
 - **Properties**: a list keeps a text with both quotes and a comma in it in one piece.
 - **Phone app**: the list of projects has a new look. Your projects show when each was last edited, and projects shared with you are in a group of their own. **Continue writing** on top opens the page you last had open on the phone.
