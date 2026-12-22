@@ -2,6 +2,9 @@
 
 ## 0.26.0 (unreleased)
 
+- **Citations**: cite a passage by the numbers every edition has: Stephanus pages for Plato, Bekker numbers for Aristotle, the Akademie edition for Kant and more. Click the citation and type 514a under **Passage**. Chicago, MLA and Harvard write (Rep. 514a), APA writes (Plato, 1892, 514a) and the numbered styles [1, 514a].
+- **Citations**: for a work from Binder, choose from the passages you highlighted there. **Open at 514a** opens the source at that passage.
+- **References**: **Cite as** changes a work's short title, such as Rep. The reference list says what a work is cited as, also on published sites.
 - **Phone app**: **Copy** and **Report** under each answer of the assistant. In a project someone shared with you, tap its name to leave or report it.
 - **Phone app**: before your first question, Cursive asks if it may go to Mistral, which runs the assistant's model in the EU, and says what Mistral gets. **Send questions to Mistral** in **Settings** turns it off again.
 
