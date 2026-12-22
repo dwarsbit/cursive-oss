@@ -1,4 +1,12 @@
-import { History, PanelLeft, Play, Sparkles, Upload, Waypoints } from "lucide-react";
+import {
+  BookOpenCheck,
+  History,
+  PanelLeft,
+  Play,
+  Sparkles,
+  Upload,
+  Waypoints,
+} from "lucide-react";
 import {
   useDeferredValue,
   useEffect,
@@ -160,7 +168,14 @@ import { numbersNotIn, readPaper } from "@/drafts/paper";
 import { isPoster, NEW_POSTER } from "@/posters/poster";
 import { useDeck } from "@/slides/use-deck";
 import { formatNumber, t, tn } from "@scholarkit/i18n";
-import type { SendTurn, TeamAi } from "@scholarkit/assistant";
+import {
+  judgeWith,
+  suggestWith,
+  type CitationModel,
+  type SendTurn,
+  type TeamAi,
+} from "@scholarkit/assistant";
+import { CitationCheckDock } from "@/components/CitationCheck";
 import type { MemoryHere } from "@scholarkit/editor/lib/memory";
 import type { Usage } from "@scholarkit/editor/lib/account";
 import { addReference } from "@scholarkit/editor/components/CiteMenu";
@@ -171,7 +186,7 @@ import {
   paperSearch,
   type FoundPaper,
 } from "@scholarkit/editor/references/lookup";
-import { pageReferences } from "@scholarkit/editor/references/reference";
+import { citedKeys, pageReferences } from "@scholarkit/editor/references/reference";
 import {
   AskAssistantButton,
   AssistantDock,
@@ -189,7 +204,10 @@ import {
 } from "@/lib/assistant/chat";
 import {
   assistantSnapshot,
+  isLocalUrl,
+  OUR_MODEL,
   ownReady,
+  providerLabel,
   saveAssistant,
   sourceOf,
   subscribeAssistant,
@@ -1560,6 +1578,55 @@ export default function App({
     onSettings: () => setSettings("assistant"),
     onLayout: (layout) => saveAssistant({ ...assistantSettings, layout }),
   };
+  // ---------- the citation check ----------
+  const [checking, setChecking] = useState(false);
+  const hasCitations = useMemo(
+    () => Boolean(page && citedKeys(page.markdown).size),
+    [page],
+  );
+  // Paraphrases get their verdict from the assistant's model, where one is set up.
+  const citationModel = useMemo<CitationModel>(() => {
+    const info = sourceInfo(
+      assistantSettings,
+      signedIn,
+      chatState.usage,
+      ownReady(assistantSettings),
+      assistant?.ai,
+    );
+    if (info.plus) return { state: "plus", onPlans: assistant?.onPlans };
+    const send = ours
+      ? (assistant?.turn ?? null)
+      : ownReady(assistantSettings)
+        ? ownTurn(assistantSettings)
+        : null;
+    if (!send) return { state: "setup", onSettings: () => setSettings("assistant") };
+    if (info.blocked) return { state: "blocked", why: info.blocked };
+    return {
+      state: "ready",
+      ours,
+      provider: ours ? OUR_MODEL : providerLabel(assistantSettings, signedIn),
+      local: !ours && isLocalUrl(assistantSettings.baseUrl),
+      judge: judgeWith(send),
+      suggest: suggestWith(send),
+    };
+  }, [assistantSettings, signedIn, chatState.usage, assistant, ours]);
+  const toggleChecking = () => {
+    // The month's use says whether paraphrases can be checked on our model.
+    if (!checking) {
+      chat.hide();
+      if (ours) void chat.refreshUsage();
+    }
+    setChecking((on) => !on);
+  };
+  const checkDock = checking && Boolean(page) && !mapView;
+  // The assistant's panel and the check share the dock: opening one closes the other.
+  const assistantShown = docked && chatState.dockShown;
+  const [assistantWasShown, setAssistantWasShown] = useState(assistantShown);
+  if (assistantShown !== assistantWasShown) {
+    setAssistantWasShown(assistantShown);
+    if (assistantShown) setChecking(false);
+  }
+
   /** Asks the model for a talk or poster from the open page, and opens it as a new page next to it. */
   const runDraft = async (options: DraftOptions, signal: AbortSignal) => {
     const send = host.send();
@@ -1637,7 +1704,7 @@ export default function App({
       className={cn(
         "app",
         navOpen && "nav-open",
-        docked && chatState.dockShown && "has-dock",
+        ((docked && chatState.dockShown) || checkDock) && "has-dock",
       )}
       style={{ "--sidebar-width": `${sidebarWidth}px` } as React.CSSProperties}
     >
@@ -1798,6 +1865,28 @@ export default function App({
               <History className="size-3.5" aria-hidden />
             </button>
           )}
+          {page &&
+            !deck &&
+            !poster &&
+            !database &&
+            !mapView &&
+            (hasCitations || checking) && (
+              <button
+                type="button"
+                className={cn(
+                  HEADER_BUTTON,
+                  "check-button",
+                  checking &&
+                    "border-tint-edge bg-tint-soft text-tint-foreground hover:bg-tint-soft",
+                )}
+                aria-pressed={checking}
+                title={t("Check this page's citations against their sources in Binder")}
+                onClick={toggleChecking}
+              >
+                <BookOpenCheck className="size-3.5" aria-hidden />
+                <span className="check-label">{t("Check citations")}</span>
+              </button>
+            )}
           {page && !deck && !poster && !database && !mapView && (
             <button
               type="button"
@@ -2051,7 +2140,23 @@ export default function App({
         </footer>
         {!docked && <AssistantFloatingLayer {...assistantProps} />}
       </main>
-      {docked && <AssistantDock {...assistantProps} papers={signedIn} />}
+      {checkDock ? (
+        <CitationCheckDock
+          projectKey={activation?.project ?? `${store.place}:${project.name}`}
+          pages={project.pages}
+          active={active}
+          page={page}
+          editor={pageEditor}
+          visual={mode === "visual" && !isDeck}
+          model={citationModel}
+          usage={assistantProps.source.usage}
+          onUsed={() => void chat.refreshUsage()}
+          onOpenPage={(path) => open(path)}
+          onClose={() => setChecking(false)}
+        />
+      ) : (
+        docked && <AssistantDock {...assistantProps} papers={signedIn} />
+      )}
       <AssistantMenuLayer
         chat={chat}
         docked={docked}

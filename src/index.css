@@ -1983,6 +1983,19 @@ main .assistant-floating {
     display: none;
   }
 }
+/* Check citations keeps its icon when the header gets tight. */
+@media (max-width: 1240px) {
+  .check-label {
+    display: none;
+  }
+}
+/* With a panel docked, the header has a third less room: its longest labels go first. */
+@media (max-width: 1600px) {
+  .app.has-dock .check-label,
+  .app.has-dock .draft-label {
+    display: none;
+  }
+}
 
 /* ---------- Publish dialog: summary rows, each opening a page ---------- */
 .confirm.publish-dialog {
