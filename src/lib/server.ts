@@ -1,4 +1,4 @@
-import type { OwnDomainClient } from "@scholarkit/account-menu";
+import { agreementClient, type OwnDomainClient } from "@scholarkit/account-menu";
 import { invoke } from "@tauri-apps/api/core";
 import { toBase64 } from "@scholarkit/editor/lib/project-doc";
 import {
@@ -192,6 +192,11 @@ export class Server extends AccountServer {
   constructor(send: Transport) {
     super(send, "cursive", t("Sign in to your Scholarkit account first."));
   }
+
+  /** The processor agreement that learners need to sign in to a tutorial. */
+  readonly agreements = agreementClient((method, path, body) =>
+    this.call(method, path, body && { json: body }),
+  );
 
   /** The oldest phone app version the server still works with: GET /api/mobile/min-version. */
   async mobileMinVersion(): Promise<string> {

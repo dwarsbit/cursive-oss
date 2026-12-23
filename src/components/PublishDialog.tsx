@@ -13,10 +13,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
+  agreementMissing,
+  AgreementNotice,
   OwnDomain,
   ownDomainHint,
   type OwnDomainInfo,
   type OwnDomainState,
+  useAgreement,
 } from "@scholarkit/account-menu";
 import {
   BUTTON,
@@ -109,6 +112,8 @@ export function PublishDialog({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [learners, setLearners] = useState(false);
+  /** Learners can sign in once there is a processor agreement. */
+  const missing = agreementMissing(useAgreement().standing);
   const [look, setLook] = useState<SiteStyleState | null>(null);
   const [domains, setDomains] = useState<OwnDomainState | null>(null);
   const domainClient = useMemo(() => server.siteDomain(projectId), [server, projectId]);
@@ -597,9 +602,16 @@ export function PublishDialog({
                 onOpen={() => setLearners(true)}
               >
                 <span className="truncate">
-                  {t("Who signed in, and what they handed in")}
+                  {missing
+                    ? t("Can't sign in yet")
+                    : t("Who signed in, and what they handed in")}
                 </span>
               </Row>
+            </div>
+          )}
+          {site && missing && (
+            <div className="mt-3">
+              <AgreementNotice about="learners" />
             </div>
           )}
 

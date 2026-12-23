@@ -1,5 +1,7 @@
 import { Send, Users } from "lucide-react";
 import {
+  AGREEMENT_DRAFT_PDF,
+  AgreementProvider,
   AppSwitcher,
   FeedbackProvider,
   onAccountChange,
@@ -434,15 +436,23 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
         />
       )}
       {publishing && (
-        <PublishDialog
-          server={server}
-          projectId={id}
-          openUrl={openUrl}
-          openAccount={() => openUrl(accountPage("/account"))}
-          openPlans={() => openUrl(accountPage("/account#plan"))}
-          saveFile={browserSaveFile}
-          onClose={() => setPublishing(false)}
-        />
+        <AgreementProvider
+          client={server.agreements}
+          name={account.name}
+          openPdf={() => window.location.assign(accountPage(AGREEMENT_DRAFT_PDF))}
+          // Learners sign in to the sites of Pro accounts only.
+          off={account.plan !== "pro"}
+        >
+          <PublishDialog
+            server={server}
+            projectId={id}
+            openUrl={openUrl}
+            openAccount={() => openUrl(accountPage("/account"))}
+            openPlans={() => openUrl(accountPage("/account#plan"))}
+            saveFile={browserSaveFile}
+            onClose={() => setPublishing(false)}
+          />
+        </AgreementProvider>
       )}
     </>
   );

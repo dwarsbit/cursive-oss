@@ -23,6 +23,8 @@ import {
   type SyncState,
 } from "@scholarkit/editor/lib/link-sync";
 import {
+  AGREEMENT_DRAFT_PDF,
+  AgreementProvider,
   AppSwitcher,
   FeedbackProvider,
   SupportProvider,
@@ -817,36 +819,44 @@ export function Desktop() {
             />
           )}
           {dialog === "publish" && session.projectId && (
-            <PublishDialog
-              server={server}
-              projectId={session.projectId}
-              prepare={async () => {
-                await session.sync?.run();
-                const state = session.sync?.state();
-                if (state && state.kind !== "synced") {
-                  throw new ServerError(
-                    0,
-                    "not_synced",
-                    t(
-                      "The project couldn't be synced, so the site would be out of date. Try again when you're online.",
-                    ),
-                  );
+            <AgreementProvider
+              client={server.agreements}
+              name={account?.name ?? ""}
+              openPdf={() => openAccountPage(AGREEMENT_DRAFT_PDF)}
+              // Learners sign in to the sites of Pro accounts only.
+              off={account?.plan !== "pro"}
+            >
+              <PublishDialog
+                server={server}
+                projectId={session.projectId}
+                prepare={async () => {
+                  await session.sync?.run();
+                  const state = session.sync?.state();
+                  if (state && state.kind !== "synced") {
+                    throw new ServerError(
+                      0,
+                      "not_synced",
+                      t(
+                        "The project couldn't be synced, so the site would be out of date. Try again when you're online.",
+                      ),
+                    );
+                  }
+                }}
+                openUrl={openUrl}
+                openAccount={() =>
+                  void invoke<string>("account_server").then((url) =>
+                    openUrl(`${url}/account`),
+                  )
                 }
-              }}
-              openUrl={openUrl}
-              openAccount={() =>
-                void invoke<string>("account_server").then((url) =>
-                  openUrl(`${url}/account`),
-                )
-              }
-              openPlans={() =>
-                void invoke<string>("account_server").then((url) =>
-                  openUrl(`${url}/account#plan`),
-                )
-              }
-              saveFile={desktopSaveFile}
-              onClose={() => setDialog(null)}
-            />
+                openPlans={() =>
+                  void invoke<string>("account_server").then((url) =>
+                    openUrl(`${url}/account#plan`),
+                  )
+                }
+                saveFile={desktopSaveFile}
+                onClose={() => setDialog(null)}
+              />
+            </AgreementProvider>
           )}
         </FeedbackProvider>
       </SupportProvider>
