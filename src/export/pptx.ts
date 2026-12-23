@@ -1,4 +1,4 @@
-import { qrCells } from "@/posters/qr";
+import { qrCells } from "@scholarkit/account-menu/qr";
 import type PptxGenJS from "pptxgenjs";
 import {
   base64,

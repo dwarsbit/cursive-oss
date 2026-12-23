@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { posterLink, qrPath, shortLink } from "./qr";
+import { qrPath } from "@scholarkit/account-menu/qr";
+import { posterLink, shortLink } from "./qr";
 
 describe("a poster's QR code", () => {
   it("opens the poster's page by its file", () => {

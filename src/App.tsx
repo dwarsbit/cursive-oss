@@ -322,6 +322,7 @@ export default function App({
   onSwitchProject,
   switchLabel = t("All projects"),
   switcher,
+  name,
   onRenameProject,
   actions,
   accountSettings,
@@ -350,6 +351,8 @@ export default function App({
   switchLabel?: string;
   /** The app's icon with the list of Scholarkit's apps, at the top left. */
   switcher?: React.ReactNode;
+  /** The project's name as the account has it now: it can be renamed elsewhere while it is open. */
+  name?: string;
   /** Gives the project another name, where the app can. Rejects with why not. */
   onRenameProject?: (name: string) => Promise<void>;
   /**
@@ -519,6 +522,18 @@ export default function App({
     () => store.subscribe?.((changes) => takeChanges.current(changes)),
     [store],
   );
+
+  // Renamed elsewhere, such as on the phone.
+  const takeName = useRef<(name: string) => void>(() => {});
+  useEffect(() => {
+    takeName.current = (name) => {
+      const current = fresh.current;
+      if (current && current.name !== name) commit({ ...current, name });
+    };
+  });
+  useEffect(() => {
+    if (name) takeName.current(name);
+  }, [name]);
   useEffect(
     () =>
       store.onFiles?.((files) => {

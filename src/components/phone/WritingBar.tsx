@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useRef, useState, type ComponentType } from "react";
 import type { Editor as TiptapEditor } from "@tiptap/core";
 import {
   AtSign,
@@ -23,55 +23,12 @@ import {
 } from "lucide-react";
 import { KeyboardBar, KeyboardButton, Sheet } from "@scholarkit/mobile";
 import { BLOCKS, type BlockItem } from "@scholarkit/editor/editor/blocks";
+import {
+  runBlock,
+  useEditorFocus,
+  useFieldFocus,
+} from "@scholarkit/editor/lib/editor-focus";
 import { t } from "@scholarkit/i18n";
-
-/** Runs one of the editor's blocks where the caret is. */
-function runBlock(editor: TiptapEditor, id: string): void {
-  const block = BLOCKS.find((item) => item.id === id);
-  if (block) block.run(editor.chain().focus()).run();
-}
-
-/** Redraws whoever reads the editor as it changes; tells whether it has the focus. */
-function useEditorFocus(editor: TiptapEditor | null): boolean {
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    if (!editor) return;
-    const tick = () => setTick((n) => n + 1);
-    editor.on("transaction", tick);
-    editor.on("focus", tick);
-    editor.on("blur", tick);
-    return () => {
-      editor.off("transaction", tick);
-      editor.off("focus", tick);
-      editor.off("blur", tick);
-    };
-  }, [editor]);
-  return editor?.isFocused ?? false;
-}
-
-/** Whether a field inside one of the page's blocks has the focus, such as a learning goal. */
-function useFieldFocus(editor: TiptapEditor | null): boolean {
-  const [focused, setFocused] = useState(false);
-  useEffect(() => {
-    if (!editor) return;
-    const page = editor.view.dom;
-    const look = (event: FocusEvent) => {
-      const at = event.type === "focusin" ? event.target : event.relatedTarget;
-      setFocused(at instanceof Element && page.contains(at) && at.matches(TEXT_FIELD));
-    };
-    page.addEventListener("focusin", look);
-    page.addEventListener("focusout", look);
-    return () => {
-      page.removeEventListener("focusin", look);
-      page.removeEventListener("focusout", look);
-    };
-  }, [editor]);
-  return focused;
-}
-
-/** A field that opens the keyboard. */
-const TEXT_FIELD =
-  "textarea, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button])";
 
 /** A tile in Add a block: one of the editor's blocks, or a photo from the library or camera. */
 interface Tile {

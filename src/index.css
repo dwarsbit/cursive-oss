@@ -2367,11 +2367,7 @@ button.cursive-phone-row:active,
   color: #fff;
 }
 
-/* Writing on the phone: the text scrolls above the bar on the keyboard, not under it, so the
-   line being written stays in view; and Add a block */
-.phone-shell:has(.phone-keybar) {
-  padding-bottom: 48px;
-}
+/* Add a block */
 .cursive-phone-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

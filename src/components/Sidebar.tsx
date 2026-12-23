@@ -6,6 +6,7 @@ import {
   FolderOpen,
   FolderPlus,
   LayoutPanelTop,
+  MonitorSmartphone,
   Plus,
   Presentation,
   Trash2,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { createContext, useContext, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { DownloadApps } from "@scholarkit/account-menu";
 import { HelpButton } from "@scholarkit/editor/components/HelpButton";
 import { cn } from "@scholarkit/editor/lib/cn";
 import { dragWindow, shortcut } from "@scholarkit/editor/lib/platform";
@@ -897,30 +899,50 @@ export function Sidebar(props: SidebarProps) {
           )}
         </TreeContext.Provider>
       </div>
-      <div className="flex flex-none items-center gap-1 border-t pt-1">
-        <button
-          type="button"
-          onClick={props.onSettings}
-          className="row min-w-0 flex-1 gap-2 px-2 text-left"
-        >
-          <Settings className="size-3.5 flex-none text-muted-foreground" aria-hidden />
-          <span className="min-w-0 flex-1 truncate">{t("Settings")}</span>
-        </button>
-        <HelpButton
-          start="https://scholarkit.app/docs/cursive/getting-started/"
-          guide={{
-            label: t("Cursive documentation"),
-            url: "https://scholarkit.app/docs/cursive/",
-          }}
-          source="https://github.com/dwarsbit/cursive-oss"
-          shortcuts={[
-            ["Mod+F", t("Find in the page")],
-            ["Mod+Shift+F", t("Search the project")],
-            ["Mod+/", t("Switch between blocks and Markdown")],
-            ["Mod+P", t("Export")],
-            ["Mod+J", t("Ask the assistant")],
-          ]}
-        />
+      <div className="flex-none border-t pt-1">
+        <DownloadApps app="cursive">
+          {(open, label) => (
+            <button
+              type="button"
+              onClick={open}
+              className="row w-full gap-2 px-2 text-left"
+            >
+              <MonitorSmartphone
+                className="size-3.5 flex-none text-muted-foreground"
+                aria-hidden
+              />
+              <span className="min-w-0 flex-1 truncate">{label}</span>
+            </button>
+          )}
+        </DownloadApps>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={props.onSettings}
+            className="row min-w-0 flex-1 gap-2 px-2 text-left"
+          >
+            <Settings
+              className="size-3.5 flex-none text-muted-foreground"
+              aria-hidden
+            />
+            <span className="min-w-0 flex-1 truncate">{t("Settings")}</span>
+          </button>
+          <HelpButton
+            start="https://scholarkit.app/docs/cursive/getting-started/"
+            guide={{
+              label: t("Cursive documentation"),
+              url: "https://scholarkit.app/docs/cursive/",
+            }}
+            source="https://github.com/dwarsbit/cursive-oss"
+            shortcuts={[
+              ["Mod+F", t("Find in the page")],
+              ["Mod+Shift+F", t("Search the project")],
+              ["Mod+/", t("Switch between blocks and Markdown")],
+              ["Mod+P", t("Export")],
+              ["Mod+J", t("Ask the assistant")],
+            ]}
+          />
+        </div>
       </div>
       {props.onResize && (
         <Resizer width={props.width ?? SIDEBAR_WIDTH} onResize={props.onResize} />

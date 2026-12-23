@@ -2,6 +2,7 @@ import { Send, Users } from "lucide-react";
 import {
   AppSwitcher,
   FeedbackProvider,
+  onAccountChange,
   ProjectsPage,
   SupportProvider,
   systemDetails,
@@ -343,9 +344,12 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
         },
       );
     void read();
+    // Renamed, or your role changed, elsewhere.
+    const stopChanges = onAccountChange(["projects"], read);
     store.onAccess(() => void read());
     return () => {
       current = false;
+      stopChanges();
     };
   }, [id, store]);
 
@@ -380,6 +384,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
         onSwitchProject={() => go(ADDRESS.list)}
         activation={activation}
         switcher={switcher}
+        name={info?.name}
         onRenameProject={
           info?.role === "owner"
             ? async (name) => setInfo(await server.renameProject(id, name))

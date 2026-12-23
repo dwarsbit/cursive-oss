@@ -43,7 +43,11 @@ import {
   type OpenAccount,
   type PhoneAccount,
 } from "@scholarkit/mobile";
-import { pageAddress, projectPage } from "@scholarkit/account-menu/addresses";
+import {
+  fromPhone,
+  pageAddress,
+  projectPage,
+} from "@scholarkit/account-menu/addresses";
 import { Server, desktopTransport } from "@/lib/server";
 import { serverStore, type AssetSource, type ProjectInfo } from "@/lib/server-store";
 import { usePresence } from "@/lib/presence";
@@ -150,9 +154,10 @@ const openStore = () =>
 const openLink = (url: string) =>
   void invoke("open_in_browser", { url }).catch(() => {});
 
+/** Opens a page of the account in the browser, without the plans and credits it sells there. */
 const openAccountPage = (path: string) =>
   void invoke<string>("account_server").then((url) =>
-    invoke("open_in_browser", { url: pageAddress(path, url) }),
+    invoke("open_in_browser", { url: pageAddress(fromPhone(path), url) }),
   );
 
 /** A page of the project in the browser, where what the phone doesn't edit can be. */

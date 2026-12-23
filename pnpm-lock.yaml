@@ -388,9 +388,6 @@ importers:
       pptxgenjs:
         specifier: 4.0.1
         version: 4.0.1
-      qrcode-generator:
-        specifier: 2.0.4
-        version: 2.0.4
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -455,9 +452,15 @@ importers:
       '@scholarkit/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@scholarkit/illustrations':
+        specifier: workspace:*
+        version: link:../illustrations
       '@scholarkit/menu':
         specifier: workspace:*
         version: link:../menu
+      qrcode-generator:
+        specifier: 2.0.4
+        version: 2.0.4
     devDependencies:
       '@scholarkit/eslint-config':
         specifier: workspace:*
