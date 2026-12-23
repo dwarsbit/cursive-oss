@@ -108,7 +108,7 @@ async function start() {
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <React.StrictMode>
       {app}
-      <ContextMenuHost />
+      {!isPhone && <ContextMenuHost />}
     </React.StrictMode>,
   );
 }

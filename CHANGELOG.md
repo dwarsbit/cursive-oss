@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.29.1 (unreleased)
+
+- **Phone app**: the buttons in the bar above the keyboard, such as **Bold** and **Bulleted list**, work on the iPhone. They did nothing. Tap a list button once more to turn the list back into text.
+- **Phone app**: **Cite a work** opens its list right after a word too. With text selected, it and **Link to a page** go after that text. They replaced it.
+- **Phone app**: selecting text shows only your phone's own menu, with Cut, Copy and Paste. Cursive's toolbar and its right-click menu showed on top of it.
+
 ## 0.29.0 (2026-12-23)
 
 - **Download the apps**: in the browser, a new button above **Settings** opens a dialog with the desktop app. It offers the installer for your computer first, with the other systems and formats in its menu. The phone app for iPhone and Android is there as **Coming soon**.

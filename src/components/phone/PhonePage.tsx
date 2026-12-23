@@ -241,6 +241,7 @@ export function PhonePage({
                 readOnly={!writing}
                 editorRef={editorRef}
                 offers={phoneOffers}
+                phone
                 onChange={(change) => {
                   if (!edited.current) {
                     edited.current = true;

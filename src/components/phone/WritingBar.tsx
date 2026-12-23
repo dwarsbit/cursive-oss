@@ -25,6 +25,8 @@ import { KeyboardBar, KeyboardButton, Sheet } from "@scholarkit/mobile";
 import { BLOCKS, type BlockItem } from "@scholarkit/editor/editor/blocks";
 import {
   runBlock,
+  startMention,
+  toggleBlock,
   useEditorFocus,
   useFieldFocus,
 } from "@scholarkit/editor/lib/editor-focus";
@@ -138,26 +140,26 @@ export function WritingBar({
             <KeyboardButton
               label={t("Bulleted list")}
               pressed={editor.isActive("bulletList")}
-              onPress={() => runBlock(editor, "bulleted-list")}
+              onPress={() => toggleBlock(editor, "bulleted-list")}
             >
               <List aria-hidden />
             </KeyboardButton>
             <KeyboardButton
               label={t("To-do list")}
               pressed={editor.isActive("taskList")}
-              onPress={() => runBlock(editor, "to-do")}
+              onPress={() => toggleBlock(editor, "to-do")}
             >
               <ListTodo aria-hidden />
             </KeyboardButton>
             <KeyboardButton
               label={t("Cite a work")}
-              onPress={() => runBlock(editor, "citation")}
+              onPress={() => startMention(editor, "citation")}
             >
               <AtSign aria-hidden />
             </KeyboardButton>
             <KeyboardButton
               label={t("Link to a page")}
-              onPress={() => runBlock(editor, "page-link")}
+              onPress={() => startMention(editor, "page-link")}
             >
               <Link aria-hidden />
             </KeyboardButton>
