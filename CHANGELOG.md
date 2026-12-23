@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.29.1 (unreleased)
+## 0.29.1 (2026-12-23)
 
 - **Phone app**: the buttons in the bar above the keyboard, such as **Bold** and **Bulleted list**, work on the iPhone. They did nothing. Tap a list button once more to turn the list back into text.
 - **Phone app**: **Cite a work** opens its list right after a word too. With text selected, it and **Link to a page** go after that text. They replaced it.
