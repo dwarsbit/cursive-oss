@@ -185,7 +185,7 @@ export const desktopTransport: Transport = async (method, path, body) => {
  * In the browser Cursive runs on the server's own origin and the
  * session cookie signs requests in. The desktop app signs in through
  * the browser once and keeps a token in the system's credential store;
- * its requests go through the Rust side (`src-tauri/src/account.rs`),
+ * its requests go through the Rust side (`packages/tauri-shared/src/account.rs`),
  * so the token never reaches the window.
  */
 export class Server extends AccountServer {

@@ -4,5 +4,13 @@
   "description": "Capability for the phone app's window",
   "windows": ["main"],
   "platforms": ["iOS", "android"],
-  "permissions": ["core:default", "dialog:default", "deep-link:default", "iap:default"]
+  "permissions": [
+    "core:default",
+    "dialog:default",
+    "deep-link:default",
+    "iap:default",
+    "haptics:allow-impact-feedback",
+    "haptics:allow-notification-feedback",
+    "haptics:allow-selection-feedback"
+  ]
 }

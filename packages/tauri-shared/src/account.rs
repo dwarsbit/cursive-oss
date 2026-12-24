@@ -1,5 +1,5 @@
-//! The Scholarkit account: Cursive signs in to the Scholarkit server
-//! (api.scholarkit.app) with the same account as Polemic, Binder and Waypoint.
+//! The Scholarkit account: each app signs in to the Scholarkit server
+//! (api.scholarkit.app) with the same account.
 //!
 //! Sign-in follows RFC 8252: the app listens on a random loopback port,
 //! opens the server's /desktop/authorize page in the browser with a
@@ -10,10 +10,10 @@
 //! asks for the server through `server_request`, which adds the token.
 //! Signing out revokes the token on the server.
 //!
-//! This is the Polemic editor's sign-in (dwarsbit/polemic,
-//! src-tauri/src/account.rs); the server can't tell the two apart
-//! except by `client=cursive` on the authorize page, which names
-//! Cursive there.
+//! The server can't tell the apps apart except by `client=<key>` on the
+//! authorize page, which names the app there. What differs per app comes
+//! from `crate::app()`: its name, its key and the requests that take long.
+//! The sign-in began as the Polemic editor's.
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -25,6 +25,8 @@ use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+
+use crate::app;
 
 pub const DEFAULT_SERVER: &str = "https://api.scholarkit.app";
 
@@ -67,14 +69,14 @@ pub trait Store {
     fn delete(&self) -> Result<(), String>;
 }
 
-/// The system's credential store, under the service "cursive". On Android, the
+/// The system's credential store, under the app's key as the service. On Android, the
 /// app's preferences, encrypted by the Keystore (see `mobile`).
 pub struct OsStore;
 
 #[cfg(not(target_os = "android"))]
 impl OsStore {
     fn entry(&self) -> Result<keyring::Entry, String> {
-        keyring::Entry::new("cursive", "account").map_err(|e| e.to_string())
+        keyring::Entry::new(app().key, "account").map_err(|e| e.to_string())
     }
 }
 
@@ -121,21 +123,23 @@ pub fn normalize_server(input: &str) -> Result<String, String> {
         || !url.username().is_empty()
         || url.path() != "/"
     {
-        return Err("The server URL should look like https://polemic.example.org".into());
+        return Err("The server URL should look like https://scholarkit.example.org".into());
     }
     Ok(trimmed.to_string())
 }
 
-/// The server Cursive talks to: `CURSIVE_SERVER` when set, for a
-/// self-hosted server or one under development.
+/// The server the app talks to: `<KEY>_SERVER` when set (`BINDER_SERVER`),
+/// for a self-hosted server or one under development.
 pub fn server() -> Result<String, String> {
-    normalize_server(&std::env::var("CURSIVE_SERVER").unwrap_or_default())
+    let name = format!("{}_SERVER", app().key.to_ascii_uppercase());
+    normalize_server(&std::env::var(name).unwrap_or_default())
 }
 
-pub(crate) fn client() -> Result<reqwest::Client, String> {
+/// A client for the server, named after the app and its version.
+pub fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .timeout(HTTP_TIMEOUT)
-        .user_agent(concat!("Cursive/", env!("CARGO_PKG_VERSION")))
+        .user_agent(format!("{}/{}", app().name, app().version))
         .build()
         .map_err(|e| e.to_string())
 }
@@ -166,7 +170,7 @@ pub fn authorize_url(
         .append_pair("code_challenge_method", "S256")
         .append_pair("redirect_uri", redirect_uri)
         .append_pair("state", state)
-        .append_pair("client", "cursive");
+        .append_pair("client", app().key);
     if create {
         query.append_pair("prompt", "create");
     }
@@ -192,7 +196,7 @@ fn device_name() -> Option<String> {
         return None;
     }
     let short: String = name.chars().take(80).collect();
-    Some(format!("{short}, Cursive"))
+    Some(format!("{short}, {}", app().name))
 }
 
 /// What the browser brought back to the loopback address.
@@ -318,7 +322,7 @@ fn wait_for_code(
                     "200 OK",
                     &page(
                         "You're signed in",
-                        "Return to Cursive. You can close this tab.",
+                        &format!("Return to {}. You can close this tab.", app().name),
                     ),
                 );
                 return Ok(code);
@@ -329,7 +333,7 @@ fn wait_for_code(
                     "200 OK",
                     &page(
                         "Sign-in cancelled",
-                        "Cursive was not signed in. You can close this tab.",
+                        &format!("{} was not signed in. You can close this tab.", app().name),
                     ),
                 );
                 return Err("Sign-in cancelled in the browser".into());
@@ -339,7 +343,8 @@ fn wait_for_code(
     }
 }
 
-pub(crate) async fn error_message(response: reqwest::Response) -> String {
+/// What the server said went wrong, or its status when it didn't say.
+pub async fn error_message(response: reqwest::Response) -> String {
     let status = response.status();
     match response.json::<ErrorResponse>().await {
         Ok(body) => body.message,
@@ -435,7 +440,7 @@ fn load(store: &impl Store) -> Option<Credential> {
 
 /// The stored token for `server`; None when signed out or signed in
 /// to another server.
-pub(crate) fn token_with(server: &str, store: &impl Store) -> Option<String> {
+pub fn token_with(server: &str, store: &impl Store) -> Option<String> {
     load(store)
         .filter(|credential| credential.server == server)
         .map(|credential| credential.token)
@@ -466,10 +471,25 @@ pub struct Answer {
     pub body: String,
 }
 
-/// Only the API is reachable through `server_request`, and only with
-/// the methods Cursive uses.
-pub fn check_request(method: &str, path: &str) -> Result<reqwest::Method, String> {
+/// Whether `path` names something under the server's `/api/`, read the way the request
+/// reads it: the address is parsed first, so dots count however they are written.
+fn stays_in_api(path: &str) -> bool {
     if !path.starts_with("/api/") || path.contains("..") || path.contains('\\') {
+        return false;
+    }
+    let Ok(url) = url::Url::parse(&format!("https://server.invalid{path}")) else {
+        return false;
+    };
+    url.host_str() == Some("server.invalid")
+        && url.port().is_none()
+        && url.username().is_empty()
+        && url.path().starts_with("/api/")
+}
+
+/// Only the API is reachable through `server_request`, and only with
+/// the methods the apps use.
+pub fn check_request(method: &str, path: &str) -> Result<reqwest::Method, String> {
+    if !stays_in_api(path) {
         return Err("only the server's API can be asked".into());
     }
     match method {
@@ -502,6 +522,9 @@ pub async fn request_with(
     let mut request = client()?
         .request(method, format!("{server}{path}"))
         .bearer_auth(&token);
+    if let Some((_, seconds)) = app().slow.iter().find(|(slow, _)| *slow == path) {
+        request = request.timeout(Duration::from_secs(*seconds));
+    }
     if let Some(json) = json {
         request = request
             .header("content-type", "application/json")
@@ -527,6 +550,11 @@ pub async fn request_with(
     }
     let body = response.text().await.map_err(|e| e.to_string())?;
     Ok(Answer { status, body })
+}
+
+/// Forgets the stored token, as after a 401.
+pub fn forget_token() -> Result<(), String> {
+    OsStore.delete()
 }
 
 /// Whether a token is stored for the server, without asking the server.
@@ -576,20 +604,6 @@ pub async fn account_sign_out() -> Result<(), String> {
     sign_out_with(&OsStore).await
 }
 
-/// Opens a page of the server (the account page) or a published site
-/// in the browser.
-#[tauri::command]
-pub fn open_in_browser(app: tauri::AppHandle, url: String) -> Result<(), String> {
-    use tauri_plugin_opener::OpenerExt;
-    let parsed = url::Url::parse(&url).map_err(|_| "not a URL".to_string())?;
-    if !matches!(parsed.scheme(), "https" | "http") {
-        return Err("only web addresses open in the browser".into());
-    }
-    app.opener()
-        .open_url(url, None::<&str>)
-        .map_err(|e| format!("Could not open the browser: {e}"))
-}
-
 #[tauri::command]
 pub async fn server_request(
     method: String,
@@ -598,64 +612,6 @@ pub async fn server_request(
     bytes: Option<String>,
 ) -> Result<Answer, String> {
     request_with(&server()?, &OsStore, &method, &path, json, bytes).await
-}
-
-/// A file name without folders or characters a file system refuses.
-#[cfg_attr(mobile, allow(dead_code))]
-pub fn download_name(name: &str) -> String {
-    let base = name.rsplit(['/', '\\']).next().unwrap_or("");
-    let clean: String = base
-        .chars()
-        .filter(|c| !c.is_control() && !matches!(c, ':' | '*' | '?' | '"' | '<' | '>' | '|'))
-        .collect();
-    let clean = clean.trim().trim_start_matches('.').to_string();
-    if clean.is_empty() {
-        "file".into()
-    } else {
-        clean
-    }
-}
-
-/// Saves a file from the server's API where the user chooses in the
-/// system's save dialog. False when they closed the dialog. The phone app has no downloads.
-#[cfg(desktop)]
-#[tauri::command]
-pub async fn server_download(
-    app: tauri::AppHandle,
-    path: String,
-    name: String,
-) -> Result<bool, String> {
-    use tauri_plugin_dialog::DialogExt;
-    check_request("GET", &path)?;
-    let server = server()?;
-    let Some(token) = token_with(&server, &OsStore) else {
-        return Err("Sign in to your Scholarkit account first.".into());
-    };
-    let suggested = download_name(&name);
-    let picked = tauri::async_runtime::spawn_blocking(move || {
-        app.dialog()
-            .file()
-            .set_file_name(&suggested)
-            .blocking_save_file()
-    })
-    .await
-    .map_err(|e| e.to_string())?;
-    let Some(picked) = picked else {
-        return Ok(false);
-    };
-    let to = picked.into_path().map_err(|e| e.to_string())?;
-    let response = client()?
-        .get(format!("{server}{path}"))
-        .bearer_auth(&token)
-        .send()
-        .await
-        .map_err(|_| "The server can't be reached. Check your connection.".to_string())?;
-    if !response.status().is_success() {
-        return Err(error_message(response).await);
-    }
-    let bytes = response.bytes().await.map_err(|e| e.to_string())?;
-    std::fs::write(&to, &bytes).map_err(|e| format!("The file could not be saved: {e}"))?;
-    Ok(true)
 }
 
 /// The phone app. A phone can't keep a loopback address open while the browser is in front, so
@@ -667,8 +623,11 @@ pub mod mobile {
     use std::sync::mpsc;
     use tauri::Manager;
 
-    /// Where the server sends the browser back to: the app's own scheme, its id reversed.
-    pub const REDIRECT_URI: &str = "com.dwarsbit.cursive:/callback";
+    /// Where the server sends the browser back to: the app's own scheme, its id reversed
+    /// (`com.dwarsbit.binder:/callback`).
+    pub fn redirect_uri() -> String {
+        format!("com.dwarsbit.{}:{CALLBACK_PATH}", app().key)
+    }
 
     /// The running sign-in's state and where to hand the address the app was opened with.
     static WAITING: Mutex<Option<(String, mpsc::Sender<Callback>)>> = Mutex::new(None);
@@ -699,7 +658,7 @@ pub mod mobile {
         let Some((state, sender)) = waiting.as_ref() else {
             return;
         };
-        if format!("{}:{}", url.scheme(), url.path()) != REDIRECT_URI {
+        if format!("{}:{}", url.scheme(), url.path()) != redirect_uri() {
             return;
         }
         let callback = parse_query(url.path(), url.query().unwrap_or(""), state);
@@ -717,13 +676,14 @@ pub mod mobile {
     ) -> Result<AccountUser, String> {
         let verifier = random_token(32)?;
         let state = random_token(16)?;
+        let redirect_uri = redirect_uri();
         let (sender, receiver) = mpsc::channel();
         *WAITING.lock().unwrap() = Some((state.clone(), sender));
         let result = async {
             open(&authorize_url(
                 server,
                 &code_challenge(&verifier),
-                REDIRECT_URI,
+                &redirect_uri,
                 &state,
                 create,
             ))?;
@@ -748,7 +708,7 @@ pub mod mobile {
             })
             .await
             .map_err(|e| e.to_string())??;
-            exchange(server, store, &code, &verifier, REDIRECT_URI).await
+            exchange(server, store, &code, &verifier, &redirect_uri).await
         }
         .await;
         *WAITING.lock().unwrap() = None;
@@ -778,7 +738,7 @@ pub mod mobile {
             opened => opened,
         };
         store
-            .and_then(|store| store.build("cursive", "account", None))
+            .and_then(|store| store.build(app().key, "account", None))
             .map_err(|e| e.to_string())
     }
 
@@ -829,13 +789,6 @@ mod tests {
     use super::*;
     use std::cell::RefCell;
 
-    #[test]
-    fn names_a_download_without_folders() {
-        assert_eq!(download_name("../../My items.pdf"), "My items.pdf");
-        assert_eq!(download_name("C:\\work\\a?.txt"), "a.txt");
-        assert_eq!(download_name(".."), "file");
-    }
-
     #[derive(Default)]
     struct MemoryStore(RefCell<Option<String>>);
 
@@ -874,7 +827,7 @@ mod tests {
         assert_eq!(
             url,
             "https://api.scholarkit.app/desktop/authorize?code_challenge=abc&code_challenge_method=S256\
-             &redirect_uri=http%3A%2F%2F127.0.0.1%3A5000%2Fcallback&state=state123&client=cursive&prompt=create"
+             &redirect_uri=http%3A%2F%2F127.0.0.1%3A5000%2Fcallback&state=state123&client=binder&prompt=create"
         );
     }
 
@@ -907,17 +860,17 @@ mod tests {
     fn takes_https_servers_and_this_computer() {
         assert_eq!(normalize_server("").unwrap(), DEFAULT_SERVER);
         assert_eq!(
-            normalize_server(" https://polemic.example.org/ ").unwrap(),
-            "https://polemic.example.org"
+            normalize_server(" https://scholarkit.example.org/ ").unwrap(),
+            "https://scholarkit.example.org"
         );
         assert_eq!(
             normalize_server("http://localhost:4000").unwrap(),
             "http://localhost:4000"
         );
-        assert!(normalize_server("http://polemic.example.org").is_err());
-        assert!(normalize_server("https://user@polemic.example.org").is_err());
-        assert!(normalize_server("https://polemic.example.org/path").is_err());
-        assert!(normalize_server("ftp://polemic.example.org").is_err());
+        assert!(normalize_server("http://scholarkit.example.org").is_err());
+        assert!(normalize_server("https://user@scholarkit.example.org").is_err());
+        assert!(normalize_server("https://scholarkit.example.org/path").is_err());
+        assert!(normalize_server("ftp://scholarkit.example.org").is_err());
     }
 
     #[test]
@@ -926,6 +879,20 @@ mod tests {
         assert!(check_request("POST", "/api/projects/abc/document/update").is_ok());
         assert!(check_request("GET", "/account").is_err());
         assert!(check_request("GET", "/api/../account").is_err());
+        // Dots count however they are written.
+        for path in [
+            "/api/%2e%2e/account",
+            "/api/%2E%2E/account",
+            "/api/.%2e/account",
+            "/api/%2e./account",
+            "/api/x/%2e%2e/%2e%2e/account",
+            "/api/%2e%2e",
+            "/api/\t../account",
+            "/api\\..\\account",
+        ] {
+            assert!(check_request("GET", path).is_err(), "{path}");
+        }
+        assert!(check_request("GET", "/api/files/a%20b.pdf?name=a.b").is_ok());
         assert!(check_request("PUT", "/api/projects/abc/learners/u1/grade").is_ok());
         assert!(check_request("TRACE", "/api/me").is_err());
         assert!(check_request("GET", "https://evil.example/api/me").is_err());

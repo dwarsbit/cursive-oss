@@ -78,7 +78,8 @@ export function serverStore(
 ): ProjectStore & {
   /** Whether everything typed has reached the server. */
   saved(): boolean;
-  onSaved(listener: () => void): void;
+  /** Tells the listener when that changes; call what it returns to stop. */
+  onSaved(listener: () => void): () => void;
   /** Called when the server lets this window in anew, as after your role changed. */
   onAccess(listener: () => void): void;
   /** Gives who else has the project open, once the project is loaded. */
@@ -228,7 +229,10 @@ export function serverStore(
       return change(() => removeFromDoc(doc, path));
     },
     saved: () => (connection?.unsynced() ?? 0) === 0,
-    onSaved: (listener) => void savedListeners.add(listener),
+    onSaved: (listener) => {
+      savedListeners.add(listener);
+      return () => void savedListeners.delete(listener);
+    },
     onAccess: (listener) => void accessListeners.add(listener),
     withPresence: (listener) => {
       if (connection?.presence) listener(connection.presence);

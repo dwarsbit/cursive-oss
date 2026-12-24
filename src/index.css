@@ -2510,3 +2510,38 @@ button.cursive-phone-row:active,
 .assistant-phone textarea {
   font-size: 16px;
 }
+
+/* Every touch answers (as in the shared phone styles): pressed darkens at once, fades back. */
+.cursive-phone-recent-card,
+button.cursive-phone-row,
+.cursive-phone-row-open,
+.cursive-phone-tile,
+.cursive-phone-caret-button {
+  transition: background-color 0.25s ease-out;
+}
+.cursive-phone-view,
+.cursive-phone-clear,
+.cursive-phone-slide-preview {
+  transition: opacity 0.25s ease-out;
+}
+:is(
+  .cursive-phone-recent-card,
+  button.cursive-phone-row,
+  .cursive-phone-row-open,
+  .cursive-phone-tile,
+  .cursive-phone-caret-button,
+  .cursive-phone-view,
+  .cursive-phone-clear,
+  .cursive-phone-slide-preview
+):active {
+  transition-duration: 0.05s;
+}
+.cursive-phone-caret-button:active {
+  background-color: var(--muted);
+}
+:is(.cursive-phone-view, .cursive-phone-clear):active {
+  opacity: 0.45;
+}
+.cursive-phone-slide-preview:active {
+  opacity: 0.8;
+}

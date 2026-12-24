@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Editor as TiptapEditor } from "@tiptap/core";
 import { ChevronLeft, Ellipsis, ExternalLink, Monitor, X } from "lucide-react";
 import { Faces, onePerPerson } from "@scholarkit/collab";
-import { Sheet } from "@scholarkit/mobile";
+import { Sheet, useBack } from "@scholarkit/mobile";
 import { Editor } from "@scholarkit/editor/components/Editor";
 import { insertFiles } from "@scholarkit/editor/editor/media";
 import { linkIndex, linkablePages, relativeHref } from "@scholarkit/editor/lib/links";
@@ -72,6 +72,8 @@ export function PhonePage({
   const page = useMemo(() => readPage(source), [source]);
   const [menu, setMenu] = useState(false);
   const [viewing, setViewing] = useState(false);
+  // The slides are over the page: going back closes them first.
+  useBack(viewing, () => setViewing(false), true);
   const pages = project.pages;
   const files = project.files;
   // Slides, posters, quizzes and databases show here and are edited on a computer.

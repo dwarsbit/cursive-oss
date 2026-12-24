@@ -20,10 +20,14 @@ import {
 import {
   HeaderButton,
   PhoneHeader,
+  PhoneSkeleton,
   SharedActions,
   Sheet,
+  Stack,
   TabBar,
+  TabViews,
   type SharedProject,
+  type StackScreen,
   type Tab,
 } from "@scholarkit/mobile";
 import type { AccountServer } from "@scholarkit/editor/lib/account";
@@ -200,13 +204,19 @@ export function PhoneProject({
       return next;
     });
 
-  if (!project) {
+  const tabs: Tab<PhoneTab>[] = [
+    { id: "pages", label: t("Pages"), icon: <FileText /> },
+    { id: "recent", label: t("Recent"), icon: <Clock /> },
+    { id: "ask", label: t("Ask"), icon: <Sparkles /> },
+  ];
+
+  if (!project && problem) {
     return (
       <AppLoading
         mark={<Mark className="size-[22px]" />}
         name={name}
-        status={problem ?? t("Opening {name}…", { name })}
-        failed={Boolean(problem)}
+        status={problem}
+        failed
       >
         <button type="button" className="phone-link" onClick={onProjects}>
           {t("Your projects")}
@@ -214,43 +224,31 @@ export function PhoneProject({
       </AppLoading>
     );
   }
-
-  if (open && !shortcut && project.pages[open] !== undefined) {
+  // On its way: the screen's shape, with rows that fill in.
+  if (!project) {
     return (
-      <PhonePage
-        project={project}
-        path={open}
-        kind={kinds.get(open) ?? "page"}
-        remote={remote[open] ?? 0}
-        readOnly={readOnly}
-        write={write}
-        addFiles={addFiles}
-        canAddFiles={!offline && Boolean(store.writeFile)}
-        onEdited={(path) => {
-          noteRecent(id, path, true);
-          setOpened((n) => n + 1);
-        }}
-        fileUrl={fileUrl}
-        presence={presence}
-        onOpen={show}
-        onBack={() => setOpen(null)}
-        openInBrowser={openInBrowser}
-      />
+      <PhoneSkeleton
+        icon={<Mark />}
+        place={name}
+        title={t("Pages")}
+        status={t("Opening {name}…", { name })}
+        foot={
+          <TabBar tabs={tabs} active="pages" onSelect={setTab} label={t("Views")} />
+        }
+      >
+        <button type="button" className="phone-link" onClick={onProjects}>
+          {t("Your projects")}
+        </button>
+      </PhoneSkeleton>
     );
   }
-
-  const tabs: Tab<PhoneTab>[] = [
-    { id: "pages", label: t("Pages"), icon: <FileText /> },
-    { id: "recent", label: t("Recent"), icon: <Clock /> },
-    { id: "ask", label: t("Ask"), icon: <Sparkles /> },
-  ];
   const others = new Set(
     (presence?.peers ?? [])
       .filter((peer) => peer.user.id !== presence?.me)
       .map((peer) => peer.page),
   );
 
-  return (
+  const shell = (
     <div className="phone-shell">
       <div className="phone-top">
         <PhoneHeader
@@ -305,113 +303,127 @@ export function PhoneProject({
           </label>
         )}
       </div>
-      <div className="phone-view">
-        {tab === "ask" ? (
-          <PhoneAsk
-            chat={chat}
-            signedIn={Boolean(assistant)}
-            server={server}
-            onOpenQuote={(card) => show(card.path)}
-          />
-        ) : (
-          <div className="phone-scroll">
-            {problem && (
-              <p className="phone-problem mx-5 mt-3" role="alert">
-                {problem}
-              </p>
-            )}
-            {tab === "recent" ? (
-              recent.length === 0 ? (
-                <p className="phone-empty">
-                  {t("The pages you open on this phone show here.")}
-                </p>
-              ) : (
-                <ul className="cursive-phone-list">
-                  {recent.map((entry) => (
-                    <li key={entry.path}>
-                      <PageRow
-                        path={entry.path}
-                        title={titleOf(entry.path, project.pages[entry.path])}
-                        kind={kinds.get(entry.path) ?? "page"}
-                        line={recentLine(entry)}
-                        busy={others.has(entry.path)}
-                        onOpen={() => show(entry.path)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )
-            ) : found ? (
-              found.length === 0 ? (
-                <p className="phone-empty">{t("No page matches your search.")}</p>
-              ) : (
-                <ul className="cursive-phone-list">
-                  {found.map((path) => (
-                    <li key={path}>
-                      <PageRow
-                        path={path}
-                        title={titleOf(path, project.pages[path])}
-                        kind={kinds.get(path) ?? "page"}
-                        line={parentPath(path)}
-                        busy={others.has(path)}
-                        onOpen={() => show(path)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )
-            ) : tree.length === 0 ? (
-              <p className="phone-empty">
-                {t(
-                  "This project has no pages yet. Add one in the browser or the desktop app.",
+      <div className="phone-view phone-appear">
+        <TabViews
+          active={tab}
+          views={{
+            pages: () => (
+              <div className="phone-scroll">
+                {problem && (
+                  <p className="phone-problem mx-5 mt-3" role="alert">
+                    {problem}
+                  </p>
                 )}
-              </p>
-            ) : (
-              <>
-                {recent.length > 0 && (
-                  <>
-                    <h2 className="phone-group-title">{t("Recent")}</h2>
-                    <ul className="cursive-phone-recent" aria-label={t("Recent")}>
-                      {recent.slice(0, 8).map((entry) => (
-                        <li key={entry.path}>
-                          <button
-                            type="button"
-                            className="cursive-phone-recent-card"
-                            onClick={() => show(entry.path)}
-                          >
-                            <KindIcon kind={kinds.get(entry.path) ?? "page"} />
-                            <span className="cursive-phone-recent-title">
-                              {titleOf(entry.path, project.pages[entry.path])}
-                            </span>
-                            <span className="cursive-phone-recent-when">
-                              {recentLine(entry)}
-                            </span>
-                          </button>
+                {found ? (
+                  found.length === 0 ? (
+                    <p className="phone-empty">{t("No page matches your search.")}</p>
+                  ) : (
+                    <ul className="cursive-phone-list">
+                      {found.map((path) => (
+                        <li key={path}>
+                          <PageRow
+                            path={path}
+                            title={titleOf(path, project.pages[path])}
+                            kind={kinds.get(path) ?? "page"}
+                            line={parentPath(path)}
+                            busy={others.has(path)}
+                            onOpen={() => show(path)}
+                          />
                         </li>
                       ))}
                     </ul>
+                  )
+                ) : tree.length === 0 ? (
+                  <p className="phone-empty">
+                    {t(
+                      "This project has no pages yet. Add one in the browser or the desktop app.",
+                    )}
+                  </p>
+                ) : (
+                  <>
+                    {recent.length > 0 && (
+                      <>
+                        <h2 className="phone-group-title">{t("Recent")}</h2>
+                        <ul className="cursive-phone-recent" aria-label={t("Recent")}>
+                          {recent.slice(0, 8).map((entry) => (
+                            <li key={entry.path}>
+                              <button
+                                type="button"
+                                className="cursive-phone-recent-card"
+                                onClick={() => show(entry.path)}
+                              >
+                                <KindIcon kind={kinds.get(entry.path) ?? "page"} />
+                                <span className="cursive-phone-recent-title">
+                                  {titleOf(entry.path, project.pages[entry.path])}
+                                </span>
+                                <span className="cursive-phone-recent-when">
+                                  {recentLine(entry)}
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                    <h2 className="phone-group-title">{t("All pages")}</h2>
+                    <ul
+                      className="cursive-phone-tree"
+                      role="tree"
+                      aria-label={t("All pages")}
+                    >
+                      <TreeRows
+                        nodes={tree}
+                        depth={0}
+                        kinds={kinds}
+                        closed={closed}
+                        busy={others}
+                        onToggle={toggle}
+                        onOpen={show}
+                      />
+                    </ul>
                   </>
                 )}
-                <h2 className="phone-group-title">{t("All pages")}</h2>
-                <ul
-                  className="cursive-phone-tree"
-                  role="tree"
-                  aria-label={t("All pages")}
-                >
-                  <TreeRows
-                    nodes={tree}
-                    depth={0}
-                    kinds={kinds}
-                    closed={closed}
-                    busy={others}
-                    onToggle={toggle}
-                    onOpen={show}
-                  />
-                </ul>
-              </>
-            )}
-          </div>
-        )}
+              </div>
+            ),
+            recent: () => (
+              <div className="phone-scroll">
+                {problem && (
+                  <p className="phone-problem mx-5 mt-3" role="alert">
+                    {problem}
+                  </p>
+                )}
+                {recent.length === 0 ? (
+                  <p className="phone-empty">
+                    {t("The pages you open on this phone show here.")}
+                  </p>
+                ) : (
+                  <ul className="cursive-phone-list">
+                    {recent.map((entry) => (
+                      <li key={entry.path}>
+                        <PageRow
+                          path={entry.path}
+                          title={titleOf(entry.path, project.pages[entry.path])}
+                          kind={kinds.get(entry.path) ?? "page"}
+                          line={recentLine(entry)}
+                          busy={others.has(entry.path)}
+                          onOpen={() => show(entry.path)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ),
+            ask: () => (
+              <PhoneAsk
+                chat={chat}
+                signedIn={Boolean(assistant)}
+                server={server}
+                onOpenQuote={(card) => show(card.path)}
+              />
+            ),
+          }}
+        />
       </div>
       <TabBar tabs={tabs} active={tab} onSelect={setTab} label={t("Views")} />
 
@@ -502,6 +514,37 @@ export function PhoneProject({
       )}
     </div>
   );
+
+  // A page opens over the tabs, which stay as they were under it. The app icon's Quick note
+  // opens over the tabs.
+  const shown = open && !shortcut && project.pages[open] !== undefined ? open : null;
+  const screens: StackScreen[] = [{ key: "tabs", node: shell }];
+  if (shown)
+    screens.push({
+      key: `page:${shown}`,
+      node: (
+        <PhonePage
+          project={project}
+          path={shown}
+          kind={kinds.get(shown) ?? "page"}
+          remote={remote[shown] ?? 0}
+          readOnly={readOnly}
+          write={write}
+          addFiles={addFiles}
+          canAddFiles={!offline && Boolean(store.writeFile)}
+          onEdited={(path) => {
+            noteRecent(id, path, true);
+            setOpened((n) => n + 1);
+          }}
+          fileUrl={fileUrl}
+          presence={presence}
+          onOpen={show}
+          onBack={() => setOpen(null)}
+          openInBrowser={openInBrowser}
+        />
+      ),
+    });
+  return <Stack screens={screens} onBack={() => setOpen(null)} />;
 }
 
 /** "Lectures/Week 3": the folders a page is in, for a search result. */
@@ -550,7 +593,12 @@ function PageRow({
         {line && <span className="cursive-phone-row-line">{line}</span>}
       </span>
       {busy && (
-        <span className="cursive-phone-busy" title={t("Someone is on this page")} />
+        <span
+          className="cursive-phone-busy"
+          role="img"
+          aria-label={t("Someone is on this page")}
+          title={t("Someone is on this page")}
+        />
       )}
       {label && <span className="cursive-phone-row-kind">{label}</span>}
     </button>
@@ -654,6 +702,8 @@ function TreeRows({
             {busy.has(node.path) && (
               <span
                 className="cursive-phone-busy"
+                role="img"
+                aria-label={t("Someone is on this page")}
                 title={t("Someone is on this page")}
               />
             )}

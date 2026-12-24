@@ -162,6 +162,7 @@ export function PageMap({
                   )}
                   tabIndex={page && dot.id !== path ? 0 : -1}
                   aria-label={name}
+                  data-tooltip={name}
                   onPointerEnter={() => setHover(dot.id)}
                   onPointerLeave={() => setHover(null)}
                   onFocus={() => setHover(dot.id)}
@@ -174,7 +175,6 @@ export function PageMap({
                     }
                   }}
                 >
-                  <title>{name}</title>
                   {dot.id === path && (
                     <circle cx={at.x} cy={at.y} r={at.r + 5} className="map-ring" />
                   )}

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.33.0 (unreleased)
+
+- **Phone app**: every button, row and tab shows that you pressed it, and your phone gives a light tap when you switch tabs or save a quick note.
+- **Phone app**: when a change can't be saved on your phone, a message says so. It looked saved.
+- **Phone app**: a project and a page slide in when you open them and slide out when you go back, and the list under them is where you left it. It jumped to the top. On an iPhone, swipe from the left edge to go back.
+- **Phone app**: on Android, the Back button goes back one screen or closes the sheet that is open. It left Cursive.
+- **Phone app**: a sheet slides away when it closes, and you can drag it down by its handle. Each tab keeps its place while you look at another.
+- **Phone app**: while a project or your list of projects opens, the screen shows its header and grey rows where the list comes, and the list fades in. A blank screen with a loader showed. Pull the list of projects down to load it again.
+- **Phone app**: a line shows under the header once the list under it is scrolled. On Android, the screen while Cursive starts has Cursive's own background, in light and dark.
+- **Phone app**: when your sign-in ends while Cursive is open, the sign-in screen shows right away and says so. Requests failed one by one until you opened the app again. What you changed on the phone is still there once you sign in again.
+- **Phone app**: when another account signs in on the phone, what the phone kept for the account before is removed first, and the new account is asked about AI itself.
+- **Phone app**: Cursive uses less memory in a long session. The pictures of a project are let go when you close it, and the ones you looked at longest ago before that. Every picture you saw stayed in memory.
+- **Phone app**: a screen reader says **Someone is on this page** for the dot beside a page that someone else has open.
+- **Templates for diagrams**: a new diagram shows eight that many papers have, such as a participant flow (CONSORT 2025), the literature selection of a review (PRISMA 2020), a path model and a concept map.
+- **Formulas in diagrams**: choose **Formula** in the panel to write one in LaTeX, or type it between dollar signs in the text. The drawing changes while you type, with keys for fractions, roots and Greek letters. **Superscript**, **Subscript** and **Signs** are there for R², β₁ and Greek letters.
+- **Tooltips**: the name of a button now shows in Cursive's own style, sooner than the grey one of your system, and also when you reach the button with **Tab**.
+- **Download the apps**: the menu with the other systems shows in full. The edge of the dialog could cut off its top.
+- **Settings**: the **Add Zotero** menu shows in full near the edge of the dialog, and closes with Escape or a click elsewhere.
+- **App list**: a line sets the smaller apps, from Rapport on, apart in the list behind Cursive's icon.
+- **Pictures in diagrams**: choose **Picture** or paste one to add a photo, a graph or a scan, also from your project. Double-click it to crop it, also to a circle.
+- **Labels on a picture in a diagram**: choose **Label a spot** and click on what you want to name. Labels show with a line beside the picture, as numbers with a list below it, or on the picture itself. A picture can have a letter in its corner, a caption and a description for people who can’t see it.
+
 ## 0.32.0 (2026-12-24)
 
 - **App list**: the list behind Cursive's icon at the top left has Automata, Figure and Logic too.

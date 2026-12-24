@@ -1,10 +1,10 @@
-mod account;
 mod assets;
 #[cfg(desktop)]
 mod assistant;
 #[cfg(desktop)]
 mod assistant_server;
-mod crash;
+#[cfg(desktop)]
+mod download;
 #[cfg(desktop)]
 mod export;
 #[cfg(desktop)]
@@ -33,8 +33,20 @@ fn print_window(window: tauri::WebviewWindow) -> Result<(), String> {
     window.print().map_err(|error| error.to_string())
 }
 
+use scholarkit_tauri::{account, crash, links};
+
+/// Which app this is, for the code the Scholarkit apps share (packages/tauri-shared).
+const APP: scholarkit_tauri::App = scholarkit_tauri::App {
+    name: "Cursive",
+    key: "cursive",
+    version: env!("CARGO_PKG_VERSION"),
+    slow: &[],
+    zotero: false,
+};
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    scholarkit_tauri::start(APP);
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init());
@@ -78,9 +90,9 @@ pub fn run() {
             account::account_sign_in,
             account::account_cancel_sign_in,
             account::account_sign_out,
-            account::open_in_browser,
+            links::open_in_browser,
             account::server_request,
-            account::server_download,
+            download::server_download,
             assistant::assistant_key_exists,
             assistant::assistant_key_set,
             assistant::assistant_key_delete,
@@ -109,6 +121,7 @@ pub fn run() {
     let builder = builder
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_iap::init())
+        .plugin(tauri_plugin_haptics::init())
         .invoke_handler(tauri::generate_handler![
             crash::take_last_crash,
             account::account_signed_in,
@@ -116,7 +129,7 @@ pub fn run() {
             account::account_sign_in,
             account::account_cancel_sign_in,
             account::account_sign_out,
-            account::open_in_browser,
+            links::open_in_browser,
             account::server_request,
             assets::asset_read,
             shortcut::phone::shortcut_take,

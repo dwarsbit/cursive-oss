@@ -39,7 +39,6 @@
 		52CBF6C0B97607EE792E17C0 /* QuickAction.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = QuickAction.mm; sourceTree = "<group>"; };
 		547E53EB77EBCCB1296F576E /* cursive_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = cursive_iOS.entitlements; sourceTree = "<group>"; };
 		58D3FBCE312A76C829B6A627 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
-		596096CBF36ABF9E6DD05FA2 /* crash.rs */ = {isa = PBXFileReference; path = crash.rs; sourceTree = "<group>"; };
 		62AF5F0F63857FA5C020D85A /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
 		6453C2E14CDA8C68A01ABFC8 /* assistant.rs */ = {isa = PBXFileReference; path = assistant.rs; sourceTree = "<group>"; };
 		6ED4DA8FBF3FBC1851BA89FE /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
@@ -49,6 +48,7 @@
 		72DFAD432860F315B04DAF90 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		7337DFAE8057E1B3869212B1 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
 		8D8BE8F7B0922AE7348660B1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A69A88AA811668A7BC0667DA /* download.rs */ = {isa = PBXFileReference; path = download.rs; sourceTree = "<group>"; };
 		ACB7F0210AF11F608ED729AF /* assets.rs */ = {isa = PBXFileReference; path = assets.rs; sourceTree = "<group>"; };
 		C1ABE46A446E590E55D8C5B7 /* history.rs */ = {isa = PBXFileReference; path = history.rs; sourceTree = "<group>"; };
 		C31887CE4A0AED205616910E /* files.rs */ = {isa = PBXFileReference; path = files.rs; sourceTree = "<group>"; };
@@ -59,7 +59,6 @@
 		E9776DDE8B0BBE4367A3A741 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F787650F078F30081285D15D /* link.rs */ = {isa = PBXFileReference; path = link.rs; sourceTree = "<group>"; };
 		F91ADB3C3AA595854E0F366C /* export.rs */ = {isa = PBXFileReference; path = export.rs; sourceTree = "<group>"; };
-		FD7283477ADBED2B7BA5E226 /* account.rs */ = {isa = PBXFileReference; path = account.rs; sourceTree = "<group>"; };
 		FE86B34755DCFB3085D879F9 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -126,11 +125,10 @@
 		A9AFA00B5E225DAD29918F90 /* src */ = {
 			isa = PBXGroup;
 			children = (
-				FD7283477ADBED2B7BA5E226 /* account.rs */,
 				ACB7F0210AF11F608ED729AF /* assets.rs */,
 				D8A07356968353FC2DD40B5F /* assistant_server.rs */,
 				6453C2E14CDA8C68A01ABFC8 /* assistant.rs */,
-				596096CBF36ABF9E6DD05FA2 /* crash.rs */,
+				A69A88AA811668A7BC0667DA /* download.rs */,
 				F91ADB3C3AA595854E0F366C /* export.rs */,
 				C31887CE4A0AED205616910E /* files.rs */,
 				C1ABE46A446E590E55D8C5B7 /* history.rs */,

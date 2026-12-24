@@ -1010,6 +1010,14 @@ export default function App({
       if (!made) throw new Error(t("The diagram couldn’t be saved. Try again."));
       return made;
     },
+    pictures: {
+      list: () => fresh.current?.files ?? [],
+      read: async (path) => {
+        const url = await store.fileUrl?.(path);
+        if (!url) throw new Error(path);
+        return (await fetch(url)).blob();
+      },
+    },
     editing: drawnBy,
     onEditing: setDrawing,
     onProblem: setProblem,

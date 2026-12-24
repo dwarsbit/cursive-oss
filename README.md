@@ -180,7 +180,7 @@ pnpm build:web    # the browser app, into dist-web
 - `docker/web`: the image of the browser build, which Scholarkit's
   **Cursive web image** workflow pushes to
   `ghcr.io/dwarsbit/scholarkit-cursive-web`
-- `src-tauri/tauri.conf.json`: the desktop app's content security policy.
+- `src-tauri/tauri.conf.json`: the desktop app's content security policy. `tauri.android.conf.json` and `tauri.ios.conf.json` beside it give the phone app its own, shorter list of addresses it may connect to.
   Scripts come only from the app itself. Images may come from any `https:`
   address, because a page can show an image by its web address, as Markdown
   does; fetching them through the app instead is a change we may make later.

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { Sheet } from "@scholarkit/mobile";
+import { Sheet, haptic } from "@scholarkit/mobile";
 import { t } from "@scholarkit/i18n";
 import type { Project } from "@/lib/project";
 import { keepChoice, lastChoice, noteChoices, writeNote } from "@/lib/quick-note";
@@ -39,6 +39,7 @@ export function QuickNote({
     if (!note) return;
     write(note.path, note.source);
     keepChoice(id, choice.value);
+    haptic("success");
     onSaved(note.path);
   };
 

@@ -52,6 +52,7 @@ import {
 } from "@scholarkit/editor/components/Dialog";
 import { useWritingSection } from "@scholarkit/editor/components/WritingSettings";
 import { t, tn } from "@scholarkit/i18n";
+import { useAnchoredMenu } from "@scholarkit/menu";
 import type { WritingChecks } from "@scholarkit/writing";
 import {
   Settings,
@@ -135,6 +136,12 @@ function ZoteroSources() {
   const [statuses, setStatuses] = useState<Record<string, Status>>({});
   const [editing, setEditing] = useState<ZoteroSource | "new" | null>(null);
   const [adding, setAdding] = useState(false);
+  const addBox = useRef<HTMLDivElement>(null);
+  const addMenu = useAnchoredMenu({
+    open: adding,
+    anchor: addBox,
+    onClose: () => setAdding(false),
+  });
 
   const check = useCallback(async (source: ZoteroSource) => {
     setStatuses((prev) => ({ ...prev, [source.id]: "checking" }));
@@ -303,10 +310,12 @@ function ZoteroSources() {
           })}
         </ul>
       )}
-      <div className="relative mt-3">
+      <div ref={addBox} className="relative mt-3 w-fit">
         <button
           type="button"
           className={cn(BUTTON, "inline-flex items-center gap-1.5")}
+          aria-haspopup="menu"
+          aria-expanded={adding}
           onClick={() => setAdding(!adding)}
         >
           <Plus className="size-3.5" aria-hidden />
@@ -314,6 +323,7 @@ function ZoteroSources() {
         </button>
         {adding && (
           <div
+            ref={addMenu}
             role="menu"
             className="popover absolute top-full left-0 z-20 mt-1 w-56 p-1 text-[13px]"
           >

@@ -16,6 +16,9 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+# The account, crash reports, links: what the Scholarkit apps share, a workspace package.
+# The mirror points this path at its own copy.
+scholarkit-tauri = { path = "../packages/tauri-shared" }
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -23,7 +26,6 @@ tauri-plugin-opener = "2"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 url = "2"
 base64 = "0.22"
-getrandom = "0.3"
 sha2 = "0.10"
 percent-encoding = "2"
 tokio = { version = "1", features = ["sync", "time", "macros"] }
@@ -42,6 +44,8 @@ search-index = { package = "scholarkit-search-index", path = "../packages/search
 tauri-plugin-deep-link = "2"
 # In-app purchases: StoreKit 2 on iOS, Play Billing on Android (packages/mobile/src/store.ts).
 tauri-plugin-iap = "=0.9.1"
+# The phone's answer to a touch: a tick, a tap (packages/mobile/src/haptics.ts).
+tauri-plugin-haptics = "2"
 
 # Printing to PDF with no print window (src/pdf.rs), through each system's webview.
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -65,14 +69,6 @@ features = ["std", "NSPrintInfo", "NSPrintOperation", "NSResponder", "NSView", "
 version = "0.3"
 default-features = false
 features = ["std", "objc2-app-kit", "WKWebView"]
-
-# The sign-in on Android, encrypted with a key of the Android Keystore (src/account.rs).
-[target.'cfg(target_os = "android")'.dependencies]
-android-native-keyring-store = "2"
-keyring-core = "1"
-
-[target.'cfg(unix)'.dependencies]
-libc = "0.2"
 
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
 keyring = { version = "3.6", features = ["apple-native"] }

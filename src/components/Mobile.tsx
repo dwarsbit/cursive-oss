@@ -30,7 +30,9 @@ import {
   PhoneApp,
   StoreServer,
   fileCache,
+  freeShownFiles,
   loadPhoneStore,
+  shownFiles,
   isOnline,
   subscribeOnline,
   withAiConsent,
@@ -42,6 +44,7 @@ import {
   type KeptCopies,
   type OpenAccount,
   type PhoneAccount,
+  type ShownFiles,
 } from "@scholarkit/mobile";
 import {
   fromPhone,
@@ -119,31 +122,23 @@ const projectInfo = (id: string) => async (): Promise<ProjectInfo> => {
   }
 };
 
-/** Addresses the window shows a file from, one per file while the app runs. */
-const shown = new Map<string, Promise<string | null>>();
-
 /**
  * A project's files on the phone: from the phone's copy, or else through the app, which adds the
- * account's token, and kept for next time.
+ * account's token, and kept for next time. The window shows them from addresses that are freed
+ * with `free`.
  */
-const phoneAssets = (id: string): AssetSource => ({
-  url: (ref) => {
-    let url = shown.get(ref.hash);
-    if (!url) {
-      url = files
-        .read(ref.hash, () =>
+const phoneAssets = (id: string): AssetSource & Pick<ShownFiles, "free"> => {
+  const shown = shownFiles();
+  return {
+    url: (ref) =>
+      shown.url(ref, () =>
+        files.read(ref.hash, () =>
           invoke<ArrayBuffer>("asset_read", { projectId: id, hash: ref.hash }),
-        )
-        .then((bytes) =>
-          bytes ? URL.createObjectURL(new Blob([bytes], { type: ref.type })) : null,
-        );
-      // A file that couldn't be read is tried again next time.
-      void url.then((found) => found || shown.delete(ref.hash));
-      shown.set(ref.hash, url);
-    }
-    return url;
-  },
-});
+        ),
+      ),
+    free: shown.free,
+  };
+};
 
 /** Where an older app gets its update: Cursive's page, which links the stores. */
 const openStore = () =>
@@ -204,12 +199,18 @@ function useNoteWanted(): [boolean, () => void] {
 }
 
 /** A project of the account, from the phone's copy and in step with the server. */
-const projectStore = (id: string) =>
-  serverStore(server, id, {
-    connect,
-    assets: phoneAssets(id),
-    info: projectInfo(id),
+const projectStore = (id: string) => {
+  const assets = phoneAssets(id);
+  const store = serverStore(server, id, { connect, assets, info: projectInfo(id) });
+  const close = store.close;
+  // The files the window showed go with the project.
+  return Object.assign(store, {
+    close: () => {
+      close();
+      assets.free();
+    },
   });
+};
 
 /** The account's menu and settings, on the list of projects and in an open one. */
 function Side({
@@ -316,8 +317,9 @@ function OpenProject({
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
     clearTimeout(closing.current);
-    store.onSaved(() => setSaved(store.saved()));
+    const stop = store.onSaved(() => setSaved(store.saved()));
     return () => {
+      stop();
       closing.current = setTimeout(() => store.close());
     };
   }, [store]);
@@ -403,9 +405,7 @@ const kept: KeptCopies = {
   docs: projects,
   server,
   clear: async () => {
-    for (const url of shown.values())
-      void url.then((found) => found && URL.revokeObjectURL(found));
-    shown.clear();
+    freeShownFiles();
     await files.clear();
   },
 };
