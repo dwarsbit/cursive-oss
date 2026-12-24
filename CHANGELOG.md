@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.0 (unreleased)
+
+- **Learners sign in with a student account**: on a published tutorial, your students sign in with their name, university email and a code we send there. They need no Scholarkit account. What they did before stays theirs once they link the account they used.
+- **Processor agreement**: accept it once, or ask someone at your university to, before learners can sign in. **Publish** asks for it under **Learners**. One you accepted in Primer counts here too.
+
 ## 0.29.1 (2026-12-23)
 
 - **Phone app**: the buttons in the bar above the keyboard, such as **Bold** and **Bulleted list**, work on the iPhone. They did nothing. Tap a list button once more to turn the list back into text.
