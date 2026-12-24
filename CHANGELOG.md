@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.32.0 (unreleased)
+
+- **App list**: the list behind Cursive's icon at the top left has Automata, Figure and Logic too.
+- **Diagrams**: on a narrow screen, the shape you select stays in view when its options open below the drawing. It could end up behind them.
+- **Assistant**: its sign is now an outlined spark, and its icons have the same line as the others in Cursive.
+
 ## 0.31.0 (2026-12-24)
 
 - **Diagrams**: type `/diagram` to draw boxes, arrows and shapes in a page, such as a study design or a flowchart. **Edit diagram** opens the drawing again whenever you want to change it. A diagram takes a caption and a number like an image, and exports and published sites show it as a picture. It works on every plan, and offline in the desktop app. Our app Figure opens it too.
