@@ -1,0 +1,38 @@
+{
+  "name": "@scholarkit/small-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What the small browser apps share: documents kept in the browser, with undo and links, files, short notes and the frame around it all. It holds no text.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./frame.css": "./src/frame.css",
+    "./preview-card.css": "./src/preview-card.css"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@scholarkit/eslint-config": "workspace:*",
+    "@scholarkit/tsconfig": "workspace:*",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "catalog:",
+    "vite": "^8.4.2",
+    "vitest": "catalog:"
+  }
+}

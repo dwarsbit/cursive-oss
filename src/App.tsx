@@ -31,6 +31,8 @@ import {
   firstName,
 } from "@scholarkit/collab";
 import { useDiagramEditor } from "@scholarkit/diagrams";
+import { useFormulaHere } from "@/lib/formula";
+import { dialogFor, useWorks } from "./works/use-works";
 import type { RemoteCursor } from "@scholarkit/collab/codemirror";
 import { MarkdownEditor } from "@scholarkit/editor/components/MarkdownEditor";
 import { PageProperties } from "@scholarkit/editor/components/PageProperties";
@@ -122,7 +124,7 @@ import {
   type ProjectStore,
   type TreeNode,
 } from "@/lib/project";
-import { dragWindow, shortcut } from "@scholarkit/editor/lib/platform";
+import { dragWindow, isDesktop, shortcut } from "@scholarkit/editor/lib/platform";
 import {
   backlinks,
   linkIndex,
@@ -992,14 +994,15 @@ export default function App({
     },
     [peers, me],
   );
+  const readFile = async (path: string) => {
+    const url = await store.fileUrl?.(path);
+    if (!url) throw new Error(path);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(path);
+    return response.text();
+  };
   const diagramEditor = useDiagramEditor({
-    read: async (path) => {
-      const url = await store.fileUrl?.(path);
-      if (!url) throw new Error(path);
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(path);
-      return response.text();
-    },
+    read: readFile,
     save: async (path, svg, name) => {
       const file = new File([svg], `${name}.figure.svg`, { type: "image/svg+xml" });
       if (path) {
@@ -1023,6 +1026,49 @@ export default function App({
     onProblem: setProblem,
   });
   const { create: createDiagram, edit: editDiagram } = diagramEditor;
+  // Plots: pictures in the attachments folder that hold their formulas.
+  const formula = useFormulaHere({
+    read: readFile,
+    save: async (path, { svg }) => {
+      const file = new File([svg], `${t("Plot")}.formula.svg`, {
+        type: "image/svg+xml",
+      });
+      if (path) {
+        await replaceFile(path, file);
+        return path;
+      }
+      const [made] = await addFiles([file]);
+      if (!made) throw new Error(t("The plot couldn’t be saved. Try again."));
+      return made;
+    },
+    // The desktop app asks from Rust, which doesn't know Formula yet.
+    server: isDesktop ? null : {},
+    tint: "#9a4a1c",
+    words: () => ({ add: t("Add below") }),
+    editing: drawnBy,
+    onEditing: setDrawing,
+    onProblem: setProblem,
+  });
+  const [FormulaCard, editPlot] = [formula?.Card, formula?.edit];
+
+  // Automata, grammars, truth tables and proofs, which open again in the dialog of Automata or Logic.
+  const works = useWorks({
+    read: readFile,
+    save: async (path, svg, name) => {
+      const file = new File([svg], name, { type: "image/svg+xml" });
+      if (path) {
+        await replaceFile(path, file);
+        return path;
+      }
+      const [made] = await addFiles([file]);
+      if (!made) throw new Error(t("The picture couldn’t be saved. Try again."));
+      return made;
+    },
+    editing: drawnBy,
+    onEditing: setDrawing,
+    onProblem: setProblem,
+  });
+  const { create: createWork, edit: editWork } = works;
 
   const newFolder = () => {
     if (!project) return;
@@ -1505,6 +1551,18 @@ export default function App({
       diagrams: store.writeFile
         ? { create: createDiagram, edit: editDiagram, editing: drawnBy }
         : undefined,
+      formula:
+        FormulaCard && editPlot && store.writeFile
+          ? { Card: FormulaCard, edit: editPlot, editing: drawnBy }
+          : undefined,
+      works: store.writeFile
+        ? {
+            create: createWork,
+            opens: (path) => dialogFor(path) !== null,
+            edit: editWork,
+            editing: drawnBy,
+          }
+        : undefined,
       openWork: onOpenWork,
       writing,
     }),
@@ -1519,6 +1577,10 @@ export default function App({
       databaseHost,
       createDiagram,
       editDiagram,
+      FormulaCard,
+      editPlot,
+      createWork,
+      editWork,
       drawnBy,
       onOpenWork,
       writing,
@@ -2342,6 +2404,8 @@ export default function App({
         />
       )}
       {diagramEditor.dialog}
+      {formula?.dialog}
+      {works.dialog}
       {searching !== null && (
         <SearchDialog
           engine={searchEngine}

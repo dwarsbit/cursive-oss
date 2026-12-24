@@ -1,0 +1,89 @@
+/* The dialog of Automata and Logic: the diagram dialog's frame (diagrams.css), with the screens of
+   the small app in it. Those bring their own look, once someone opens the dialog. */
+.work-dialog {
+  outline: none;
+}
+.work-dialog .sk-diagram-bar {
+  position: relative;
+}
+.work-dialog .work-back {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 220px;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  margin-left: -8px;
+  padding: 0 8px 0 4px;
+  border-radius: 6px;
+  color: var(--muted-foreground);
+}
+.work-dialog .work-back:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.work-dialog .work-back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.work-dialog .work-back svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.work-dialog .work-views {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.work-dialog .work-history {
+  display: flex;
+  flex: none;
+}
+.work-dialog .work-save {
+  display: flex;
+  flex: none;
+}
+.work-dialog .work-save > :not(:only-child):first-child {
+  border-radius: 6px 0 0 6px;
+}
+.work-dialog .work-save > button + button {
+  display: grid;
+  width: 28px;
+  margin-left: 1px;
+  padding: 0;
+  border-radius: 0 6px 6px 0;
+  place-items: center;
+}
+.work-dialog .work-save svg {
+  width: 15px;
+  height: 15px;
+}
+/* What a small app pins to its window is pinned to the stage here. */
+.work-dialog .work-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.5;
+  transform: translate(0);
+}
+/* Above the bar of tools, which lies higher here than in a window. */
+.work-dialog .work-stage .toaster {
+  bottom: 108px;
+}
+@media (max-width: 1100px) {
+  .work-dialog .sk-diagram-bar {
+    flex-wrap: wrap;
+  }
+  .work-dialog .work-views {
+    position: static;
+    order: 9;
+    flex: 1 0 100%;
+    transform: none;
+  }
+}

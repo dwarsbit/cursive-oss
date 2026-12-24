@@ -1,0 +1,47 @@
+{
+  "name": "@scholarkit/automata-editor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The screens of Automata: drawing and testing automata, parsing with grammars, growing L-systems and every conversion. For the app itself and for the dialog in Cursive.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./parts": "./src/parts.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@scholarkit/automata": "workspace:*",
+    "@scholarkit/editor": "workspace:*",
+    "@scholarkit/i18n": "workspace:*",
+    "@scholarkit/menu": "workspace:*",
+    "@scholarkit/small-app": "workspace:*",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.91.0"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@scholarkit/eslint-config": "workspace:*",
+    "@scholarkit/tsconfig": "workspace:*",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "catalog:",
+    "vite": "^8.4.2",
+    "vitest": "catalog:"
+  }
+}

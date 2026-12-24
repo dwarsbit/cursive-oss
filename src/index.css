@@ -11,8 +11,13 @@
 @import "@scholarkit/diagrams/diagrams.css";
 @import "@scholarkit/assistant/assistant.css";
 @import "@scholarkit/mobile/mobile.css";
+@import "./works/work-dialog.css";
 /* The phone shell's own layout classes. */
 @source "../node_modules/@scholarkit/mobile/src";
+/* The screens of Automata and Logic, in their dialog. */
+@source "../node_modules/@scholarkit/automata-editor/src";
+@source "../node_modules/@scholarkit/logic-editor/src";
+@source "../node_modules/@scholarkit/small-app/src";
 
 /* ---------- Shell: the sidebar on the backdrop, the page as a card ---------- */
 .app {

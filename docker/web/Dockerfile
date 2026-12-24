@@ -18,6 +18,13 @@ COPY packages/eslint-config/package.json packages/eslint-config/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/editor/package.json packages/editor/
 COPY packages/diagrams/package.json packages/diagrams/
+COPY packages/small-app/package.json packages/small-app/
+COPY packages/automata/package.json packages/automata/
+COPY packages/automata-editor/package.json packages/automata-editor/
+COPY packages/logic/package.json packages/logic/
+COPY packages/logic-editor/package.json packages/logic-editor/
+COPY packages/formula/package.json packages/formula/
+COPY packages/formula-sheet/package.json packages/formula-sheet/
 COPY packages/argdown/package.json packages/argdown/
 COPY packages/passages/package.json packages/passages/
 COPY packages/i18n/package.json packages/i18n/
@@ -38,6 +45,13 @@ RUN pnpm install --frozen-lockfile --ignore-scripts --filter @scholarkit/cursive
 COPY packages/contracts packages/contracts
 COPY packages/editor packages/editor
 COPY packages/diagrams packages/diagrams
+COPY packages/small-app packages/small-app
+COPY packages/automata packages/automata
+COPY packages/automata-editor packages/automata-editor
+COPY packages/logic packages/logic
+COPY packages/logic-editor packages/logic-editor
+COPY packages/formula packages/formula
+COPY packages/formula-sheet packages/formula-sheet
 COPY packages/argdown packages/argdown
 COPY packages/passages packages/passages
 COPY packages/i18n packages/i18n

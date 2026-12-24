@@ -25,7 +25,7 @@ const sourceMaps = sentryToken
   : [];
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, command }) => ({
   // The web build is served at the root of its own host (binder.scholarkit.app and the like).
   base: "/",
   build: {
@@ -39,7 +39,13 @@ export default defineConfig(({ mode }) => ({
     ...sourceMaps,
     ...(mode === "web" ? [buildVersion()] : []),
   ],
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    // Formula isn't shown to readers yet: a build has it with VITE_FORMULA=on only.
+    __FORMULA__: JSON.stringify(
+      command === "serve" || process.env.VITE_FORMULA === "on",
+    ),
+  },
   resolve: {
     alias: [
       { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },

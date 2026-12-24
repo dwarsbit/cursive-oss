@@ -175,15 +175,26 @@ describe("ancestorsOf", () => {
 });
 
 describe("freeFilePath", () => {
-  it("counts up when a name is taken, and keeps both endings of a diagram", () => {
+  it("counts up when a name is taken, and keeps both endings of a small app’s picture", () => {
     const withFiles: Project = {
       ...project,
-      files: ["attachments/chart.png", "attachments/Study design.figure.svg"],
+      files: [
+        "attachments/chart.png",
+        "attachments/Study design.figure.svg",
+        "attachments/Plot.formula.svg",
+        "attachments/Late train.logic.svg",
+      ],
     };
     expect(freeFilePath(withFiles, "chart.png")).toBe("attachments/chart 2.png");
     expect(freeFilePath(withFiles, "model.v2.png")).toBe("attachments/model.v2.png");
     expect(freeFilePath(withFiles, "Study design.figure.svg")).toBe(
       "attachments/Study design 2.figure.svg",
+    );
+    expect(freeFilePath(withFiles, "Late train.logic.svg")).toBe(
+      "attachments/Late train 2.logic.svg",
+    );
+    expect(freeFilePath(withFiles, "Plot.formula.svg")).toBe(
+      "attachments/Plot 2.formula.svg",
     );
   });
 });

@@ -48,6 +48,7 @@ keeping a reading list and teaching a course.
 
 - **[Write](https://scholarkit.app/docs/cursive/reference/blocks/)**: blocks from headings and to-do lists to callouts, tables, code and equations, with properties at the top of a page, templates, images and files, and `[[` links between pages.
 - **[Cite](https://scholarkit.app/docs/cursive/reference/citations/)**: type `@` to cite a work from your binders, Zotero, a BibTeX file or by its DOI, and get a reference list in APA, Chicago, Harvard, IEEE, MLA or Vancouver style. Add footnotes, number figures, tables and equations, and map arguments.
+- **[Draw and prove](https://scholarkit.app/docs/cursive/reference/automata-and-logic/)**: diagrams, automata, grammars, truth tables and natural deduction proofs, made and changed in the page.
 - **[Organize](https://scholarkit.app/docs/cursive/reference/databases/)**: databases as a table, board, list, gallery or calendar, a map of how your pages link, search across the project and a history of each page.
 - **[Present](https://scholarkit.app/docs/cursive/reference/slides/)**: slides with layouts and speaker notes, conference posters that check they read from a distance, and a first draft of either from your paper.
 - **[Teach](https://scholarkit.app/docs/cursive/reference/quizzes-and-assignments/)**: quizzes, assignments with a rubric, exercises, fill in the blanks and flashcards. On a published site, learners hand in their work and you grade it (Pro).
