@@ -13,7 +13,11 @@ describe("readPeers", () => {
           user: { id: "u1", name: "Sara Okafor" },
           state: { page: "Thesis/Plan.md", view: "markdown", anchor: 4, head: 9 },
         },
-        { clientId: 2, user: { id: "u2", name: "Anna Berg" }, state: { anchor: -1 } },
+        {
+          clientId: 2,
+          user: { id: "u2", name: "Anna Berg" },
+          state: { anchor: -1, diagram: "attachments/Study design.figure.svg" },
+        },
         { clientId: 3, user: null, state: { page: "Plan.md" } },
       ],
     };
@@ -25,6 +29,7 @@ describe("readPeers", () => {
         view: "markdown",
         anchor: 4,
         head: 9,
+        diagram: null,
       },
       {
         clientId: 2,
@@ -33,6 +38,7 @@ describe("readPeers", () => {
         view: "visual",
         anchor: null,
         head: null,
+        diagram: "attachments/Study design.figure.svg",
       },
     ]);
   });

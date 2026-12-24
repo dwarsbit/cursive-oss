@@ -2,6 +2,8 @@
 
 ## 0.31.0 (unreleased)
 
+- **Diagrams**: type `/diagram` to draw boxes, arrows and shapes in a page, such as a study design or a flowchart. **Edit diagram** opens the drawing again whenever you want to change it. A diagram takes a caption and a number like an image, and exports and published sites show it as a picture. It works on every plan, and offline in the desktop app. Our app Figure opens it too.
+- **Automata**: a picture you saved from Automata, our app for automata and grammars, has an **Open in Automata** button when you point at it. Change it there and save, and the page shows the new picture. A site you publish and a page you export hold only the picture.
 - **Loading screen**: the four shapes of the Scholarkit icon go round while Cursive opens. A ring turned there. They stand still when your device asks for less motion.
 
 ## 0.30.0 (2026-12-24)

@@ -340,26 +340,31 @@ export async function picture(img: HTMLImageElement): Promise<Picture | null> {
   const width = img.naturalWidth;
   const height = img.naturalHeight;
   if (!width || !height) return null;
+  let scale = 1;
   try {
     const response = await fetch(img.currentSrc || img.src);
+    // A drawing has no pixels of its own: enough of them to stay sharp in print.
+    if (/^image\/svg/.test(response.headers.get("content-type") ?? ""))
+      scale = Math.max(1, Math.min(3, 4000 / Math.max(width, height)));
     const bytes = new Uint8Array(await response.arrayBuffer());
     const type = kindOf(bytes);
     if (type) return { data: bytes, type, width, height };
   } catch {
     // Not readable as bytes, such as an image from another site: draw it.
   }
-  return drawn(img, width, height);
+  return drawn(img, width, height, scale);
 }
 
-/** An image drawn to a PNG, at its own size. */
+/** An image drawn to a PNG, at its own size, with `scale` times the pixels. */
 export async function drawn(
   source: CanvasImageSource,
   width: number,
   height: number,
+  scale = 1,
 ): Promise<Picture | null> {
   const board = document.createElement("canvas");
-  board.width = Math.max(1, Math.round(width));
-  board.height = Math.max(1, Math.round(height));
+  board.width = Math.max(1, Math.round(width * scale));
+  board.height = Math.max(1, Math.round(height * scale));
   const context = board.getContext("2d");
   if (!context) return null;
   try {

@@ -8,6 +8,7 @@ import {
   Waypoints,
 } from "lucide-react";
 import {
+  useCallback,
   useDeferredValue,
   useEffect,
   useMemo,
@@ -27,7 +28,9 @@ import {
   liveStatus,
   onePerPerson,
   useSettledConnection,
+  firstName,
 } from "@scholarkit/collab";
+import { useDiagramEditor } from "@scholarkit/diagrams";
 import type { RemoteCursor } from "@scholarkit/collab/codemirror";
 import { MarkdownEditor } from "@scholarkit/editor/components/MarkdownEditor";
 import { PageProperties } from "@scholarkit/editor/components/PageProperties";
@@ -333,8 +336,11 @@ export default function App({
   posterSite = null,
   activation,
   writing,
+  onOpenWork,
 }: {
   store: ProjectStore;
+  /** Opens a picture of the project in the small app it was made in, such as Automata. */
+  onOpenWork?: (path: string) => void;
   /**
    * Cursive's first real step, signed in: ACTIVATION_WORDS of your own typed on ACTIVATION_PAGES
    * pages. `project` tells this project's pages from another's on this device.
@@ -553,13 +559,15 @@ export default function App({
   // Where you are, for the others: the open page, and your caret in the view you have it in.
   const share = presence?.share;
   const view = mode === "visual" ? "visual" : "markdown";
+  // The diagram open in the diagram editor, which the others see on the diagram itself.
+  const [drawing, setDrawing] = useState<string | null>(null);
   useEffect(() => {
-    share?.({ page: active, view, anchor: null, head: null });
-  }, [share, active, view]);
+    share?.({ page: active, view, anchor: null, head: null, diagram: drawing });
+  }, [share, active, view, drawing]);
   const shareSelection = ({ anchor, head }: { anchor: number; head: number }) =>
-    share?.({ page: active, view: "visual", anchor, head });
+    share?.({ page: active, view: "visual", anchor, head, diagram: drawing });
   const shareSourceSelection = ({ anchor, head }: { anchor: number; head: number }) =>
-    share?.({ page: active, view: "markdown", anchor, head });
+    share?.({ page: active, view: "markdown", anchor, head, diagram: drawing });
   const peers = presence?.peers;
   const me = presence?.me ?? null;
   // The others on this page in the same view as you; your own other windows don't count.
@@ -965,6 +973,48 @@ export default function App({
     }
     return paths;
   };
+
+  /** Replaces a file of the project, or puts it back. */
+  const replaceFile = async (path: string, data: Blob) => {
+    await store.writeFile?.(path, data);
+    const latest = fresh.current;
+    if (latest && !latest.files?.includes(path)) {
+      commit({ ...latest, files: [...(latest.files ?? []), path].sort() });
+    }
+    setFilesVersion((n) => n + 1);
+  };
+
+  // Diagrams: pictures in the attachments folder that open again in the diagram editor.
+  const drawnBy = useCallback(
+    (path: string) => {
+      const peer = peers?.find((peer) => peer.diagram === path && peer.user.id !== me);
+      return peer ? firstName(peer.user.name) : null;
+    },
+    [peers, me],
+  );
+  const diagramEditor = useDiagramEditor({
+    read: async (path) => {
+      const url = await store.fileUrl?.(path);
+      if (!url) throw new Error(path);
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(path);
+      return response.text();
+    },
+    save: async (path, svg, name) => {
+      const file = new File([svg], `${name}.figure.svg`, { type: "image/svg+xml" });
+      if (path) {
+        await replaceFile(path, file);
+        return path;
+      }
+      const [made] = await addFiles([file]);
+      if (!made) throw new Error(t("The diagram couldn’t be saved. Try again."));
+      return made;
+    },
+    editing: drawnBy,
+    onEditing: setDrawing,
+    onProblem: setProblem,
+  });
+  const { create: createDiagram, edit: editDiagram } = diagramEditor;
 
   const newFolder = () => {
     if (!project) return;
@@ -1444,6 +1494,10 @@ export default function App({
       addFiles: (added) => latestActions.current.addFiles(added),
       canAddFiles: Boolean(store.writeFile),
       databases: databaseHost,
+      diagrams: store.writeFile
+        ? { create: createDiagram, edit: editDiagram, editing: drawnBy }
+        : undefined,
+      openWork: onOpenWork,
       writing,
     }),
     [
@@ -1455,6 +1509,10 @@ export default function App({
       fileUrl,
       store,
       databaseHost,
+      createDiagram,
+      editDiagram,
+      drawnBy,
+      onOpenWork,
       writing,
     ],
   );
@@ -2275,6 +2333,7 @@ export default function App({
           onClose={() => setShowHistory(false)}
         />
       )}
+      {diagramEditor.dialog}
       {searching !== null && (
         <SearchDialog
           engine={searchEngine}

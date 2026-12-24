@@ -1,4 +1,5 @@
 import type { ExportJob } from "./job";
+import { withoutWork } from "@scholarkit/account-menu/work";
 import { t } from "@scholarkit/i18n";
 
 /**
@@ -15,13 +16,19 @@ const dataUrl = (blob: Blob) =>
     reader.readAsDataURL(blob);
   });
 
+/** A picture without the work it was made from, which is for you and your co-authors. */
+export async function shownOnly(blob: Blob): Promise<Blob> {
+  if (!/^image\/svg/.test(blob.type)) return blob;
+  return new Blob([withoutWork(await blob.text())], { type: blob.type });
+}
+
 /** A file the page loads, as an address that holds its bytes; the address itself when it can't be read. */
 export async function inlined(url: string): Promise<string> {
-  if (url.startsWith("data:")) return url;
+  if (/^data:(?!image\/svg)/.test(url)) return url;
   try {
     const response = await fetch(url);
     if (!response.ok) return url;
-    return await dataUrl(await response.blob());
+    return await dataUrl(await shownOnly(await response.blob()));
   } catch {
     return url;
   }

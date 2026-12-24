@@ -4,6 +4,7 @@ import {
   buildTree,
   countPages,
   fileNameFor,
+  freeFilePath,
   freePath,
   orderPages,
   pageOrder,
@@ -170,5 +171,19 @@ describe("ancestorsOf", () => {
       "Thesis/Literature",
     ]);
     expect(ancestorsOf("ideas.md")).toEqual([]);
+  });
+});
+
+describe("freeFilePath", () => {
+  it("counts up when a name is taken, and keeps both endings of a diagram", () => {
+    const withFiles: Project = {
+      ...project,
+      files: ["attachments/chart.png", "attachments/Study design.figure.svg"],
+    };
+    expect(freeFilePath(withFiles, "chart.png")).toBe("attachments/chart 2.png");
+    expect(freeFilePath(withFiles, "model.v2.png")).toBe("attachments/model.v2.png");
+    expect(freeFilePath(withFiles, "Study design.figure.svg")).toBe(
+      "attachments/Study design 2.figure.svg",
+    );
   });
 });

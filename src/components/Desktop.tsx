@@ -55,6 +55,7 @@ import {
   setBinderSource,
 } from "@scholarkit/editor/references/binders";
 import { pageAddress } from "@scholarkit/account-menu/addresses";
+import { workPage } from "@scholarkit/account-menu/work";
 
 const server = new Server(desktopTransport);
 const reportActivation = () => void server.reportActivation();
@@ -343,6 +344,15 @@ export function Desktop() {
   const [dialog, setDialog] = useState<
     { ask: AccountAsk; note?: string } | "publish" | "share" | null
   >(null);
+  // A picture made in a small app opens there, from the project in the account.
+  const workProject = signedIn && session?.info?.writable ? session.projectId : null;
+  const openWork = useCallback(
+    (path: string) => {
+      const page = workProject && workPage(workProject, path);
+      if (page) openAccountPage(page);
+    },
+    [workProject],
+  );
   // A poster's QR code opens its page on the project's site; loaded again after publishing.
   const posterSite = usePosterSite(
     signedIn ? server : null,
@@ -728,6 +738,7 @@ export function Desktop() {
             key={session.id}
             store={session.appStore}
             writing={writing}
+            onOpenWork={workProject ? openWork : undefined}
             posterSite={posterSite}
             switcher={
               <AppSwitcher

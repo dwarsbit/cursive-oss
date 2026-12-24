@@ -12,6 +12,7 @@ import {
   pageOrder,
   type Project,
 } from "@scholarkit/editor/lib/paths";
+import { isDiagramPath } from "@scholarkit/diagrams/svg";
 import type { SearchIndexBackend } from "@scholarkit/search/indexed";
 import { isExtractPath } from "@scholarkit/search/extract";
 
@@ -226,7 +227,10 @@ export function freePath(
  * "chart.png", then "chart 2.png".
  */
 export function freeFilePath(project: Project, name: string): string {
-  const dot = name.lastIndexOf(".");
+  // A diagram keeps both its endings: "model 2.figure.svg".
+  const dot = isDiagramPath(name)
+    ? name.length - ".figure.svg".length
+    : name.lastIndexOf(".");
   const stem = fileNameFor(dot > 0 ? name.slice(0, dot) : name);
   const extension =
     dot > 0

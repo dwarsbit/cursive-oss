@@ -21,6 +21,8 @@ export interface Peer {
   /** Their selection in that view of that page; null when unknown. */
   anchor: number | null;
   head: number | null;
+  /** The diagram they have open in the diagram editor, by its path; null when none. */
+  diagram?: string | null;
 }
 
 /** What this window shares. */
@@ -29,6 +31,8 @@ export interface Here {
   view: PageView;
   anchor: number | null;
   head: number | null;
+  /** The diagram open in the diagram editor. */
+  diagram?: string | null;
 }
 
 /** The project's presence as the app uses it: the others, and what you share. */
@@ -56,6 +60,7 @@ export function readPeers(presence: Presence): Peer[] {
               state.view === "markdown" ? ("markdown" as const) : ("visual" as const),
             anchor: position(state.anchor),
             head: position(state.head),
+            diagram: typeof state.diagram === "string" ? state.diagram : null,
           },
         ]
       : [],
@@ -99,7 +104,8 @@ export function usePresence(
         last.page === next.page &&
         last.view === next.view &&
         last.anchor === next.anchor &&
-        last.head === next.head
+        last.head === next.head &&
+        (last.diagram ?? null) === (next.diagram ?? null)
       )
         return;
       here.current = next;

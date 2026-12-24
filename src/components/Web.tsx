@@ -10,7 +10,14 @@ import {
   systemDetails,
   UpgradeProvider,
 } from "@scholarkit/account-menu";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import App, { type Status } from "@/App";
 import {
   BUTTON,
@@ -45,6 +52,7 @@ import {
   signInPage,
   unavailablePage,
 } from "@scholarkit/account-menu/addresses";
+import { workPage } from "@scholarkit/account-menu/work";
 import { ServerError } from "@scholarkit/editor/lib/account";
 import { BLANK, StartTemplates } from "./StartTemplates";
 import {
@@ -364,6 +372,14 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
     return () => window.removeEventListener("beforeunload", onLeave);
   }, [store]);
 
+  const openWork = useCallback(
+    (path: string) => {
+      const page = workPage(id, path);
+      if (page) window.open(pageAddress(page), "_blank", "noopener");
+    },
+    [id],
+  );
+
   // Cursive's first real step, counted for this project's pages.
   const activation = useMemo(
     () => ({ project: id, report: () => void server.reportActivation() }),
@@ -382,6 +398,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
       <App
         store={store}
         writing={writing}
+        onOpenWork={info?.writable ? openWork : undefined}
         posterSite={posterSite}
         onSwitchProject={() => go(ADDRESS.list)}
         activation={activation}

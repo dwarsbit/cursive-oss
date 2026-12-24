@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import { t } from "@scholarkit/i18n";
 import { pseudoText } from "./dom";
+import { shownOnly } from "./html";
 import type { ContentsLine, ExportJob } from "./job";
 import { equationSvg } from "./math";
 import { escape, questionOf, type Question } from "./questions";
@@ -335,7 +336,7 @@ async function imageBytes(
   try {
     const response = await fetch(src);
     if (!response.ok) return null;
-    const blob = await response.blob();
+    const blob = await shownOnly(await response.blob());
     return { bytes: new Uint8Array(await blob.arrayBuffer()), type: blob.type };
   } catch {
     return null;
