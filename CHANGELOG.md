@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.0 (unreleased)
+
+- **Loading screen**: the four shapes of the Scholarkit icon go round while Cursive opens. A ring turned there. They stand still when your device asks for less motion.
+
 ## 0.30.0 (2026-12-24)
 
 - **Learners sign in with a student account**: on a published tutorial, your students sign in with their name, university email and a code we send there. They need no Scholarkit account. What they did before stays theirs once they link the account they used.
