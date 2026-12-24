@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.33.0 (unreleased)
+## 0.33.0 (2026-12-24)
 
 - **Phone app**: every button, row and tab shows that you pressed it, and your phone gives a light tap when you switch tabs or save a quick note.
 - **Phone app**: when a change can't be saved on your phone, a message says so. It looked saved.
