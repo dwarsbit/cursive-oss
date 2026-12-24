@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.32.0 (unreleased)
+## 0.32.0 (2026-12-24)
 
 - **App list**: the list behind Cursive's icon at the top left has Automata, Figure and Logic too.
 - **Diagrams**: on a narrow screen, the shape you select stays in view when its options open below the drawing. It could end up behind them.
