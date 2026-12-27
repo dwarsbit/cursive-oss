@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.35.0 (unreleased)
+## 0.35.0 (2026-12-27)
 
 - **Find a symbol**: click **Find a symbol** while you edit an equation to search symbols by name or by what they mean, such as "element of", or draw the one you're after. It reads your drawing on your own device. It works on every plan, in the phone app too, and offline in the desktop app.
 - **Symbols in a sentence**: type `/symbol` to find one and put it in your text.
