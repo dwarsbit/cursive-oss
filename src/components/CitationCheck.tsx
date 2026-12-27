@@ -1,66 +1,35 @@
 import {
-  citationsInMarkdown,
-  citedIn,
   CitationPanel,
   type CheckRequest,
   type CheckResponse,
   type Cited,
+  referenceRows,
+  useVersions,
+  type CheckedWork,
   type CitationMark,
+  type Notices,
   type CitationModel,
-  type CitedWork,
   type UsageSource,
 } from "@scholarkit/assistant";
 import {
   replaceBeforeCitation,
-  setCitationMarks,
   showCitation,
 } from "@scholarkit/editor/editor/citation-marks";
 import { isPagePath } from "@scholarkit/editor/lib/paths";
 import { readPage, type Page } from "@scholarkit/editor/lib/page-file";
 import { useBinderSource } from "@scholarkit/editor/references/binders";
-import { passagesOf } from "@scholarkit/editor/references/passages";
-import {
-  familyName,
-  pageReferences,
-  type Reference,
-} from "@scholarkit/editor/references/reference";
+import { changeReference } from "@scholarkit/editor/references/reference";
 import { t } from "@scholarkit/i18n";
 import type { Editor as TiptapEditor } from "@tiptap/react";
+import { citationsOf } from "@/components/ReferenceMarks";
+import { citedOnPage } from "@/lib/citation-check";
+import { withFound, type ProjectWork } from "@/lib/reference-check";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-/** A reference as the check finds its work: by its Binder item, and by its details. */
-function workOf(ref: Reference): CitedWork {
-  const first = ref.author[0] ?? ref.editor[0] ?? "";
-  const work = {
-    ...(ref.doi ? { doi: ref.doi } : {}),
-    ...(ref.title ? { title: ref.title } : {}),
-    ...(ref.year ? { year: ref.year } : {}),
-    ...(first ? { author: familyName(first) } : {}),
-  };
-  return {
-    author: ref.author.length ? ref.author : ref.editor,
-    year: ref.year,
-    source: ref.binder
-      ? { binder: ref.binder.id, item: ref.binder.item, path: ref.binder.path, work }
-      : { work },
-    passages: passagesOf(ref) !== null,
-  };
-}
-
-/** The citations of one page, each with the reference the page keeps for it. */
-export function citedOnPage(path: string, markdown: string): Cited[] {
-  const found = citationsInMarkdown(markdown);
-  if (!found.length) return [];
-  const refs = new Map(pageReferences(markdown).map((ref) => [ref.key, ref]));
-  return citedIn(path, found, (key) => {
-    const ref = refs.get(key);
-    return ref ? workOf(ref) : null;
-  });
-}
-
 /**
- * The citation check, docked where the assistant docks: it reads the open
- * page or every page of the project, and marks what needs a look in the page.
+ * The check of citations and references, docked where the assistant docks: it
+ * reads the open page or every page of the project, and marks what needs a
+ * look in the page.
  */
 export function CitationCheckDock({
   projectKey,
@@ -73,6 +42,10 @@ export function CitationCheckDock({
   usage,
   onUsed,
   onOpenPage,
+  onChangePage,
+  works,
+  notices,
+  onMarks,
   onClose,
 }: {
   /** Names the project on this device. */
@@ -88,12 +61,18 @@ export function CitationCheckDock({
   usage: UsageSource | null;
   onUsed: () => void;
   onOpenPage: (path: string) => void;
+  /** Changes a page's Markdown. Throws when the page is gone. */
+  onChangePage: (path: string, change: (markdown: string) => string) => void;
+  /** The works the project refers to, and which were retracted. */
+  works: ProjectWork[];
+  notices: Notices;
+  /** What to mark in the open page; the app draws it. */
+  onMarks: (marks: CitationMark[]) => void;
   onClose: () => void;
 }) {
   const binders = useBinderSource();
   const [scope, setScope] = useState<"page" | "project">("page");
   const [selected, setSelected] = useState<string | null>(null);
-  const [marks, setMarks] = useState<CitationMark[]>([]);
   /** A citation to show once its page is open. */
   const [pending, setPending] = useState<Cited | null>(null);
 
@@ -112,37 +91,6 @@ export function CitationCheckDock({
     return paths.flatMap((path) => citedOnPage(path, read(path)));
   }, [scope, pages, active, openMarkdown]);
 
-  // The marks of the open page, drawn in its blocks. A page that just opened gets its blocks a
-  // moment later, so they are drawn again then.
-  useEffect(() => {
-    if (!visual) return;
-    const draw = () => {
-      const current = editor.current;
-      if (!current) return;
-      setCitationMarks(
-        current,
-        marks
-          .filter((mark) => mark.cited.file === active)
-          .map((mark) => ({
-            raw: mark.cited.found.raw,
-            nth: mark.cited.found.nth,
-            tone: mark.tone,
-            selected: mark.selected,
-          })),
-      );
-    };
-    draw();
-    const timer = window.setTimeout(draw, 120);
-    return () => window.clearTimeout(timer);
-  }, [marks, active, visual, editor]);
-  // Closing the panel takes the marks away.
-  useEffect(
-    () => () => {
-      if (editor.current) setCitationMarks(editor.current, []);
-    },
-    [editor],
-  );
-
   useEffect(() => {
     if (!pending || pending.file !== active) return;
     // The page's blocks are there a moment after it opens.
@@ -153,6 +101,23 @@ export function CitationCheckDock({
     }, 60);
     return () => window.clearTimeout(timer);
   }, [pending, active, editor]);
+
+  const scoped = useMemo(
+    () =>
+      scope === "project"
+        ? works
+        : works.filter((work) => work.copies.some(({ path }) => path === active)),
+    [scope, works, active],
+  );
+  const versions = useVersions(projectKey, scoped, binders?.findReferences);
+  const rows = useMemo(
+    () => referenceRows(scoped, notices, versions),
+    [scoped, notices, versions],
+  );
+  const citations = useCallback(
+    (work: CheckedWork) => citationsOf(cited, work),
+    [cited],
+  );
 
   const check = useMemo(
     () =>
@@ -172,6 +137,18 @@ export function CitationCheckDock({
     [active, onOpenPage],
   );
 
+  const scopes = {
+    options: [
+      { id: "page", label: t("This page") },
+      { id: "project", label: t("Whole project") },
+    ],
+    value: scope,
+    onChange: (id: string) => {
+      setSelected(null);
+      setScope(id === "project" ? "project" : "page");
+    },
+  };
+
   return (
     <aside className="assistant-dock">
       <CitationPanel
@@ -180,15 +157,28 @@ export function CitationCheckDock({
         cited={cited}
         where={scope === "project" ? t("in this project") : t("on this page")}
         draft="page"
-        scope={{
-          options: [
-            { id: "page", label: t("This page") },
-            { id: "project", label: t("Whole project") },
-          ],
-          value: scope,
-          onChange: (id) => {
-            setSelected(null);
-            setScope(id === "project" ? "project" : "page");
+        scope={scopes}
+        references={{
+          rows,
+          where: scope === "project" ? t("in this project") : t("on this page"),
+          scope: scopes,
+          notices,
+          versions,
+          signedIn: binders !== null,
+          citations,
+          onUse: async (uses) => {
+            for (const { work, proposal } of uses)
+              // The same work can be kept on several pages: each copy gets it.
+              for (const { path, key } of (work as ProjectWork).copies)
+                onChangePage(path, (markdown) =>
+                  changeReference(markdown, key, (ref) => withFound(ref, proposal)),
+                );
+          },
+          onShow: (work) => {
+            const [first] = citations(work);
+            const file = first?.file ?? (work as ProjectWork).copies[0]?.path;
+            if (file && file !== active) onOpenPage(file);
+            if (first) setPending(first);
           },
         }}
         check={check}
@@ -198,7 +188,7 @@ export function CitationCheckDock({
         onUsed={onUsed}
         selected={selected}
         onSelect={select}
-        onMarks={setMarks}
+        onMarks={onMarks}
         onReword={async (rewording) => {
           const current = editor.current;
           if (!visual || !current || rewording.cited.file !== active)

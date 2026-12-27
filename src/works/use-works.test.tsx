@@ -10,6 +10,15 @@ import { dialogFor, useWorks } from "./use-works";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+// A proof on screen looks for a counterexample in a worker, which happy-dom doesn't have.
+vi.stubGlobal(
+  "Worker",
+  class {
+    postMessage() {}
+    terminate() {}
+  },
+);
+
 let root: Root;
 /** The project's files. */
 let files: Map<string, string>;

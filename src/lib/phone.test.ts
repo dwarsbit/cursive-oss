@@ -90,6 +90,7 @@ describe("phone blocks", () => {
   it("offers the blocks that fit a phone", () => {
     expect(phoneOffers({ id: "to-do" })).toBe(true);
     expect(phoneOffers({ id: "image" })).toBe(true);
+    expect(phoneOffers({ id: "symbol" })).toBe(true);
     expect(phoneOffers({ id: "table" })).toBe(false);
     expect(phoneOffers({ id: "quiz" })).toBe(false);
   });

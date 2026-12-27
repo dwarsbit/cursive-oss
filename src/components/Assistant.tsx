@@ -17,6 +17,7 @@ import {
   Network,
   Search,
   SpellCheck,
+  Workflow,
 } from "lucide-react";
 import { ArgumentForm } from "@scholarkit/editor/components/ArgumentMap";
 import {
@@ -547,7 +548,10 @@ export function AssistantDock(props: AssistantProps & { papers: boolean }) {
 
 const ICON = "size-3.5";
 
-function menuGroups(papers: boolean, lookUp: boolean): MenuGroup[] {
+/** Opens the diagram editor instead of asking in the conversation. */
+const DRAW = "draw-diagram";
+
+function menuGroups(papers: boolean, lookUp: boolean, draws: boolean): MenuGroup[] {
   return [
     {
       label: t("Rewrite"),
@@ -580,6 +584,20 @@ function menuGroups(papers: boolean, lookUp: boolean): MenuGroup[] {
         },
       ],
     },
+    ...(draws
+      ? [
+          {
+            label: t("Diagram"),
+            items: [
+              {
+                id: DRAW,
+                label: t("Draw a diagram"),
+                icon: <Workflow className={ICON} />,
+              },
+            ],
+          },
+        ]
+      : []),
     {
       label: t("Sources"),
       items: [
@@ -618,6 +636,7 @@ export function AssistantMenuLayer({
   papers,
   lookUp,
   onAsked,
+  onDraw,
 }: {
   chat: CursiveChat;
   docked: boolean;
@@ -625,8 +644,10 @@ export function AssistantMenuLayer({
   lookUp: boolean;
   /** The question went: the page lets go of the selection. */
   onAsked: () => void;
+  /** Draws the selection. Missing where there is no diagram editor. */
+  onDraw?: (text: string) => void;
 }) {
-  const { menu } = useChat(chat);
+  const { menu, selection } = useChat(chat);
   if (menu === null) return null;
   const ask = (text: string) => {
     chat.closeMenu(true);
@@ -634,17 +655,21 @@ export function AssistantMenuLayer({
     chat.show(docked);
     void chat.ask(text);
   };
-  // Kept on screen: the menu is 384px wide and about 340px tall.
+  // Kept on screen: the menu is 384px wide and about 420px tall.
   const left = Math.max(8, Math.min(menu.left, window.innerWidth - 392));
-  const top = Math.min(menu.top, window.innerHeight - 360);
+  const top = Math.min(menu.top, window.innerHeight - 440);
   return createPortal(
     <>
       <div className="fixed inset-0 z-40" onMouseDown={() => chat.closeMenu()} />
       <div className="fixed z-50" style={{ left, top }}>
         <SelectionMenu
-          groups={menuGroups(papers, lookUp)}
+          groups={menuGroups(papers, lookUp, Boolean(onDraw))}
           placeholder={t("Ask about the selection…")}
-          onPick={ask}
+          onPick={(id) => {
+            if (id !== DRAW) return ask(id);
+            chat.closeMenu();
+            if (selection) onDraw?.(selection.text);
+          }}
           onAsk={ask}
           onClose={() => chat.closeMenu()}
         />

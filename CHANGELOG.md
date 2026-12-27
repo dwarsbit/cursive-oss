@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.35.0 (unreleased)
+
+- **Find a symbol**: click **Find a symbol** while you edit an equation to search symbols by name or by what they mean, such as "element of", or draw the one you're after. It reads your drawing on your own device. It works on every plan, in the phone app too, and offline in the desktop app.
+- **Symbols in a sentence**: type `/symbol` to find one and put it in your text.
+- **Draw a diagram from text**: select your method and choose **Ask**, then **Draw a diagram**. The diagram editor opens with a first drawing of it, and the assistant marks every number that isn't in your text. In every diagram, the bar at the bottom changes the drawing when you ask. It comes with Plus and Pro, or works with your own provider.
+- **Diagrams in Firefox**: **Ctrl+C**, **Ctrl+X** and **Ctrl+V** copy, cut and paste the shapes you selected. They did nothing.
+- **Reference check**: a paper that was retracted, or that its journal has published an expression of concern about, is marked where you cite it, in the reference list and in the menu that opens when you type `@`. **Check** at the top now has two tabs: **Citations**, as before, and **References**. There you see when and why a paper was retracted, and look up missing DOIs and the published version of a preprint. Your references change only when you choose **Add DOI** or **Use published version**.
+- **Links between notes**: a link to a note without a title follows the note when it gets one. It kept reading `[[Untitled]]` and led nowhere. Adding a note could also change links to the note you had open into `[[Untitled]]`.
+- **App list**: Automata, Figure and Logic have new icons, with a white page like the other apps, in the list behind Cursive's icon.
+
 ## 0.34.0 (2026-12-27)
 
 - **Templates for diagrams**: a new diagram shows four more: a procedure in lanes, a class diagram, a sequence diagram and a database model.

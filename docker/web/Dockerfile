@@ -25,6 +25,10 @@ COPY packages/logic/package.json packages/logic/
 COPY packages/logic-editor/package.json packages/logic-editor/
 COPY packages/formula/package.json packages/formula/
 COPY packages/formula-sheet/package.json packages/formula-sheet/
+COPY packages/plots/package.json packages/plots/
+COPY packages/chart/package.json packages/chart/
+COPY packages/chart-editor/package.json packages/chart-editor/
+COPY packages/symbols/package.json packages/symbols/
 COPY packages/argdown/package.json packages/argdown/
 COPY packages/passages/package.json packages/passages/
 COPY packages/i18n/package.json packages/i18n/
@@ -52,6 +56,10 @@ COPY packages/logic packages/logic
 COPY packages/logic-editor packages/logic-editor
 COPY packages/formula packages/formula
 COPY packages/formula-sheet packages/formula-sheet
+COPY packages/plots packages/plots
+COPY packages/chart packages/chart
+COPY packages/chart-editor packages/chart-editor
+COPY packages/symbols packages/symbols
 COPY packages/argdown packages/argdown
 COPY packages/passages packages/passages
 COPY packages/i18n packages/i18n

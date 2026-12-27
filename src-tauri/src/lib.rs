@@ -40,7 +40,8 @@ const APP: scholarkit_tauri::App = scholarkit_tauri::App {
     name: "Cursive",
     key: "cursive",
     version: env!("CARGO_PKG_VERSION"),
-    slow: &[],
+    // Formula's harder questions wait for a free place first.
+    slow: &[("/api/math", 40)],
     zotero: false,
 };
 

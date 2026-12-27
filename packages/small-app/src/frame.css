@@ -132,15 +132,11 @@
     height: 26px;
     flex: none;
   }
-  .logo rect {
+  .logo-tile {
     fill: var(--tint);
   }
-  .logo g {
-    fill: none;
-    stroke: var(--primary-foreground);
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .logo-page {
+    fill: #fafafa;
   }
   .bar-name {
     font-size: 15px;

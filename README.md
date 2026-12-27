@@ -196,3 +196,7 @@ pnpm build:web    # the browser app, into dist-web
 ## License
 
 [GPL-3.0](LICENSE)
+
+Cursive recognizes drawn symbols with the model of [Hand-TeX](https://github.com/VoxelCubes/Hand-TeX)
+(GPL-3.0). It learned from the drawings of [Detexify](https://github.com/kirel/detexify-data), which are
+available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).

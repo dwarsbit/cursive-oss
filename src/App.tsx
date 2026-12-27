@@ -22,6 +22,7 @@ import { AppLoading } from "@scholarkit/editor/components/AppShell";
 import type { Editor as TiptapEditor } from "@tiptap/core";
 import { Editor, type EditorChange } from "@scholarkit/editor/components/Editor";
 import { mergeMarkdown, type RemoteCaret } from "@scholarkit/editor/editor/collab";
+import { newDiagram } from "@scholarkit/editor/editor/diagrams";
 import {
   Faces,
   colorFor,
@@ -31,7 +32,8 @@ import {
   firstName,
 } from "@scholarkit/collab";
 import { useDiagramEditor } from "@scholarkit/diagrams";
-import { useFormulaHere } from "@/lib/formula";
+import { useChartHere } from "@/lib/chart";
+import { formulaServer, useFormulaHere } from "@/lib/formula";
 import { dialogFor, useWorks } from "./works/use-works";
 import type { RemoteCursor } from "@scholarkit/collab/codemirror";
 import { MarkdownEditor } from "@scholarkit/editor/components/MarkdownEditor";
@@ -55,6 +57,7 @@ import {
   type Field,
 } from "@scholarkit/editor/lib/database";
 import { saveExport } from "@/export/save";
+import { symbolHost } from "@/components/FindSymbol";
 import { clampWidth, Sidebar } from "@/components/Sidebar";
 import type { DropPlace } from "@/lib/tree-drag";
 import { Dialog, HEADER_BUTTON } from "@scholarkit/editor/components/Dialog";
@@ -115,6 +118,7 @@ import {
   fileNameFor,
   freeFilePath,
   freePath,
+  untitledPath,
   orderPages,
   parentOf,
   removeFrom,
@@ -124,13 +128,14 @@ import {
   type ProjectStore,
   type TreeNode,
 } from "@/lib/project";
-import { dragWindow, isDesktop, shortcut } from "@scholarkit/editor/lib/platform";
+import { dragWindow, shortcut } from "@scholarkit/editor/lib/platform";
 import {
   backlinks,
   linkIndex,
   linkablePages,
   rebaseLinks,
   retargetLinks,
+  retitledLinks,
 } from "@scholarkit/editor/lib/links";
 import {
   WorkspaceProvider,
@@ -178,11 +183,15 @@ import type { WritingChecks } from "@scholarkit/writing";
 import {
   judgeWith,
   suggestWith,
+  type CitationMark,
   type CitationModel,
   type SendTurn,
   type TeamAi,
+  usePlusNeeded,
 } from "@scholarkit/assistant";
 import { CitationCheckDock } from "@/components/CitationCheck";
+import { useDrawnMarks, useReferenceMarks } from "@/components/ReferenceMarks";
+import { PaperMarksProvider } from "@scholarkit/editor/references/paper-marks";
 import type { MemoryHere } from "@scholarkit/editor/lib/memory";
 import type { Usage } from "@scholarkit/editor/lib/account";
 import { addReference } from "@scholarkit/editor/components/CiteMenu";
@@ -764,18 +773,8 @@ export default function App({
   const retitleLinks = (current: Project | null, path = active): Project | null => {
     const known = linked.current;
     if (!current || !path || !known || !(path in current.pages)) return current;
-    const title = readPage(current.pages[path]).title.trim();
-    linked.current = { path, title };
-    // A new page had no title that links could name.
-    if (!known.title || (known.path === path && known.title === title)) return current;
-    // The pages as they were before: the page under its old path and title.
-    const before = { ...current.pages };
-    delete before[path];
-    before[known.path] = writePage({
-      ...readPage(current.pages[path]),
-      title: known.title,
-    });
-    return relink(current, before, known.path, path);
+    linked.current = { path, title: readPage(current.pages[path]).title.trim() };
+    return writeLinks(current, retitledLinks(current.pages, known, path));
   };
 
   /** Writes the pages whose links to a page that moved or got a new title must change. */
@@ -784,8 +783,10 @@ export default function App({
     before: Record<string, string>,
     from: string,
     to: string,
-  ): Project => {
-    const writes = retargetLinks(before, current.pages, from, to);
+  ): Project => writeLinks(current, retargetLinks(before, current.pages, from, to));
+
+  /** Writes the pages whose links changed. */
+  const writeLinks = (current: Project, writes: Array<[string, string]>): Project => {
     if (!writes.length) return current;
     const next = {
       ...current,
@@ -919,14 +920,13 @@ export default function App({
   const newPage = (folder: string, file = "", title = "") => {
     const current = syncFileName();
     if (!current) return;
-    const path = freePath(
-      current,
-      folder,
-      title ? fileNameFor(title) : t("Untitled"),
-      ".md",
-    );
+    const path = title
+      ? freePath(current, folder, fileNameFor(title), ".md")
+      : untitledPath(current, folder, t("Untitled"));
     commit({ ...current, pages: { ...current.pages, [path]: file } });
     setActive(path);
+    // The page open before can have had this same path until it got its title.
+    linked.current = { path, title: readPage(file).title.trim() };
     setOpened((n) => n + 1);
     setMode("visual");
     saveOpenPage(path);
@@ -986,6 +986,28 @@ export default function App({
     setFilesVersion((n) => n + 1);
   };
 
+  // The assistant: where it runs and whether it can answer now.
+  const assistantSettings = useSyncExternalStore(subscribeAssistant, assistantSnapshot);
+  const signedIn = Boolean(assistant);
+  const ours = sourceOf(assistantSettings, signedIn) === "scholarkit";
+  const [chat] = useState(
+    () => new CursiveChat({ papers: signedIn, lookUp: signedIn }),
+  );
+  const chatState = useChat(chat);
+  const answering = sourceInfo(
+    assistantSettings,
+    signedIn,
+    chatState.usage,
+    ownReady(assistantSettings),
+    assistant?.ai,
+  );
+  const answers = (): SendTurn | null =>
+    ours
+      ? (assistant?.turn ?? null)
+      : ownReady(assistantSettings)
+        ? ownTurn(assistantSettings)
+        : null;
+
   // Diagrams: pictures in the attachments folder that open again in the diagram editor.
   const drawnBy = useCallback(
     (path: string) => {
@@ -994,6 +1016,7 @@ export default function App({
     },
     [peers, me],
   );
+  const plusNeeded = usePlusNeeded(true);
   const readFile = async (path: string) => {
     const url = await store.fileUrl?.(path);
     if (!url) throw new Error(path);
@@ -1021,11 +1044,27 @@ export default function App({
         return (await fetch(url)).blob();
       },
     },
+    assistant: {
+      send: answers,
+      model: answering.label,
+      plan: chatState.usage?.plan ?? null,
+      blocked: answering.plus
+        ? plusNeeded
+        : answering.blocked === null
+          ? null
+          : { words: answering.blocked },
+      onAnswered: () => void chat.refreshUsage(),
+    },
     editing: drawnBy,
     onEditing: setDrawing,
     onProblem: setProblem,
   });
   const { create: createDiagram, edit: editDiagram } = diagramEditor;
+  const drawingNow = diagramEditor.dialog !== null;
+  useEffect(() => {
+    // The month's use says whether the assistant can draw on our model.
+    if (drawingNow && ours) void chat.refreshUsage();
+  }, [drawingNow, ours, chat]);
   // Plots: pictures in the attachments folder that hold their formulas.
   const formula = useFormulaHere({
     read: readFile,
@@ -1041,8 +1080,7 @@ export default function App({
       if (!made) throw new Error(t("The plot couldn’t be saved. Try again."));
       return made;
     },
-    // The desktop app asks from Rust, which doesn't know Formula yet.
-    server: isDesktop ? null : {},
+    server: formulaServer(),
     tint: "#9a4a1c",
     words: () => ({ add: t("Add below") }),
     editing: drawnBy,
@@ -1050,6 +1088,31 @@ export default function App({
     onProblem: setProblem,
   });
   const [FormulaCard, editPlot] = [formula?.Card, formula?.edit];
+
+  // Charts: pictures in the attachments folder that hold their tables.
+  const chart = useChartHere({
+    read: readFile,
+    save: async (path, { svg, name }) => {
+      const file = new File([svg], `${name || t("Chart")}.chart.svg`, {
+        type: "image/svg+xml",
+      });
+      if (path) {
+        await replaceFile(path, file);
+        return path;
+      }
+      const [made] = await addFiles([file]);
+      if (!made) throw new Error(t("The chart couldn’t be saved. Try again."));
+      return made;
+    },
+    editing: drawnBy,
+    onEditing: setDrawing,
+    onProblem: setProblem,
+  });
+  const [makeChart, editChart, chartChanged] = [
+    chart?.make,
+    chart?.edit,
+    chart?.changed,
+  ];
 
   // Automata, grammars, truth tables and proofs, which open again in the dialog of Automata or Logic.
   const works = useWorks({
@@ -1555,6 +1618,19 @@ export default function App({
         FormulaCard && editPlot && store.writeFile
           ? { Card: FormulaCard, edit: editPlot, editing: drawnBy }
           : undefined,
+      charts:
+        makeChart && editChart && chartChanged && store.writeFile
+          ? {
+              create: async (start) => {
+                const made = await makeChart(start);
+                return made && { path: made.path, name: made.files.name };
+              },
+              edit: (path) => void editChart(path),
+              editing: drawnBy,
+              changed: chartChanged,
+            }
+          : undefined,
+      symbols: symbolHost,
       works: store.writeFile
         ? {
             create: createWork,
@@ -1579,6 +1655,9 @@ export default function App({
       editDiagram,
       FormulaCard,
       editPlot,
+      makeChart,
+      editChart,
+      chartChanged,
       createWork,
       editWork,
       drawnBy,
@@ -1588,14 +1667,6 @@ export default function App({
   );
 
   // ---------- the assistant ----------
-  const assistantSettings = useSyncExternalStore(subscribeAssistant, assistantSnapshot);
-  const signedIn = Boolean(assistant);
-  const ours = sourceOf(assistantSettings, signedIn) === "scholarkit";
-  const [chat] = useState(
-    () => new CursiveChat({ papers: signedIn, lookUp: signedIn }),
-  );
-  const chatState = useChat(chat);
-
   /** Changes a page's Markdown, also the one open now, as a change from elsewhere would. */
   const changePage = (path: string, change: (markdown: string) => string) => {
     const latest = fresh.current;
@@ -1655,12 +1726,7 @@ export default function App({
       return search.search(q);
     },
     lookUp: (kind, id) => lookUp({ kind, id }, []),
-    send: () =>
-      ours
-        ? (assistant?.turn ?? null)
-        : ownReady(assistantSettings)
-          ? ownTurn(assistantSettings)
-          : null,
+    send: answers,
     ours: () => ours,
     openPage: () =>
       active && page
@@ -1723,13 +1789,7 @@ export default function App({
   const assistantProps: AssistantProps = {
     chat,
     openPage: active && page ? { path: active, title: page.title.trim() } : null,
-    source: sourceInfo(
-      assistantSettings,
-      signedIn,
-      chatState.usage,
-      ownReady(assistantSettings),
-      assistant?.ai,
-    ),
+    source: answering,
     onOpenQuote: (card) => {
       if (card.path !== active) open(card.path);
       requestAnimationFrame(() => openFind(card.quote));
@@ -1778,6 +1838,15 @@ export default function App({
     setChecking((on) => !on);
   };
   const checkDock = checking && Boolean(page) && !mapView;
+  const checkKey = activation?.project ?? `${store.place}:${project?.name ?? ""}`;
+  const references = useReferenceMarks(checkKey, pages, active, page);
+  const [checkMarks, setCheckMarks] = useState<CitationMark[]>([]);
+  // What the check found about a sentence comes before what is known about the work it cites.
+  const marks = useMemo(
+    () => [...checkMarks, ...references.marks],
+    [checkMarks, references.marks],
+  );
+  useDrawnMarks(pageEditor, active, mode === "visual" && !isDeck, marks);
   // The assistant's panel and the check share the dock: opening one closes the other.
   const assistantShown = docked && chatState.dockShown;
   const [assistantWasShown, setAssistantWasShown] = useState(assistantShown);
@@ -2039,11 +2108,14 @@ export default function App({
                     "border-tint-edge bg-tint-soft text-tint-foreground hover:bg-tint-soft",
                 )}
                 aria-pressed={checking}
-                title={t("Check this page's citations against their sources in Binder")}
+                title={t("Check this page's citations and references")}
                 onClick={toggleChecking}
               >
                 <BookOpenCheck className="size-3.5" aria-hidden />
-                <span className="check-label">{t("Check citations")}</span>
+                <span className="check-label">{t("Check")}</span>
+                {references.marks.length > 0 && !checking && (
+                  <span className="check-alert" aria-hidden />
+                )}
               </button>
             )}
           {page && !deck && !poster && !database && !mapView && (
@@ -2301,7 +2373,7 @@ export default function App({
       </main>
       {checkDock ? (
         <CitationCheckDock
-          projectKey={activation?.project ?? `${store.place}:${project.name}`}
+          projectKey={checkKey}
           pages={project.pages}
           active={active}
           page={page}
@@ -2311,6 +2383,10 @@ export default function App({
           usage={assistantProps.source.usage}
           onUsed={() => void chat.refreshUsage()}
           onOpenPage={(path) => open(path)}
+          onChangePage={changePage}
+          works={references.works}
+          notices={references.notices}
+          onMarks={setCheckMarks}
           onClose={() => setChecking(false)}
         />
       ) : (
@@ -2326,6 +2402,15 @@ export default function App({
           if (editor && !editor.isDestroyed)
             editor.commands.setTextSelection(editor.state.selection.to);
         }}
+        onDraw={
+          store.writeFile
+            ? (text) => {
+                const editor = pageEditor.current;
+                if (editor && !editor.isDestroyed)
+                  void newDiagram(editor, workspace, text);
+              }
+            : undefined
+        }
       />
 
       {deck?.presenting && <Presenter deck={deck} />}
@@ -2405,6 +2490,7 @@ export default function App({
       )}
       {diagramEditor.dialog}
       {formula?.dialog}
+      {chart?.dialog}
       {works.dialog}
       {searching !== null && (
         <SearchDialog
@@ -2437,7 +2523,7 @@ export default function App({
         live
         addElsewhere={addElsewhere}
       >
-        {shell}
+        <PaperMarksProvider value={references.papers}>{shell}</PaperMarksProvider>
       </ReferencesProvider>
     </WorkspaceProvider>
   );

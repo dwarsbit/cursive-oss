@@ -214,6 +214,7 @@ export const PHONE_BLOCKS = new Set([
   "image",
   "page-link",
   "citation",
+  "symbol",
 ]);
 
 /** Whether the phone's slash menu offers a block. */

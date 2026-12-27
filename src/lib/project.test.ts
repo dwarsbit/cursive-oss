@@ -10,6 +10,7 @@ import {
   pageOrder,
   removeFrom,
   renameIn,
+  untitledPath,
   type Project,
   type TreeNode,
 } from "./project";
@@ -31,6 +32,16 @@ const outline = (nodes: TreeNode[], depth = 0): string[] =>
     `${"  ".repeat(depth)}${node.kind === "folder" ? "+" : "-"} ${node.label}`,
     ...outline(node.children, depth + 1),
   ]);
+
+describe("untitledPath", () => {
+  it("leaves out names that links to no page have", () => {
+    const pages = { "Diary.md": "- [[Untitled]]\n- [[ideas]]", "ideas.md": "" };
+    const diary: Project = { name: "Diary", folders: [], pages };
+    expect(untitledPath(diary, "", "Untitled")).toBe("Untitled 2.md");
+    expect(untitledPath(diary, "Notes", "Untitled")).toBe("Notes/Untitled 2.md");
+    expect(untitledPath(project, "", "Untitled")).toBe("Untitled.md");
+  });
+});
 
 describe("buildTree", () => {
   it("lists folders first, then pages, each by name", () => {

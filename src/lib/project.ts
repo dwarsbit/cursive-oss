@@ -1,5 +1,6 @@
 import { readPage, writePage } from "@scholarkit/editor/lib/page-file";
 import { entriesFolder, isDatabase } from "@scholarkit/editor/lib/database";
+import { missingTargets } from "@scholarkit/editor/lib/links";
 import { formatProperties, parseProperties } from "@scholarkit/editor/lib/properties";
 import type { PageChange } from "@scholarkit/editor/lib/project-doc";
 import {
@@ -223,12 +224,24 @@ export function freePath(
 }
 
 /**
+ * A free path in `dir` for a page without a title. It leaves out names
+ * that links to no page have, so such a link doesn't lead to the new page.
+ */
+export function untitledPath(project: Project, dir: string, name: string): string {
+  const linked = missingTargets(project.pages).map((target) =>
+    join(dir, `${fileNameFor(baseName(target))}.md`),
+  );
+  const files = [...(project.files ?? []), ...linked];
+  return freePath({ ...project, files }, dir, name, ".md");
+}
+
+/**
  * A free path in the attachments folder for a file named `name`:
  * "chart.png", then "chart 2.png".
  */
 export function freeFilePath(project: Project, name: string): string {
   // Work of a small app keeps both its endings: "model 2.figure.svg".
-  const both = madeIn(name)?.ending ?? /\.formula\.svg$/i.exec(name)?.[0];
+  const both = madeIn(name)?.ending ?? /\.(?:formula|chart)\.svg$/i.exec(name)?.[0];
   const dot = both ? name.length - both.length : name.lastIndexOf(".");
   const stem = fileNameFor(dot > 0 ? name.slice(0, dot) : name);
   const extension =

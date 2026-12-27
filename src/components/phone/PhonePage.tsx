@@ -23,6 +23,7 @@ import {
 import type { Project } from "@/lib/project";
 import type { ProjectPresence } from "@/lib/presence";
 import { KindIcon } from "./PhoneProject";
+import { symbolHost } from "../FindSymbol";
 import { shrinkPhoto } from "./photo";
 import { WritingBar } from "./WritingBar";
 
@@ -117,6 +118,7 @@ export function PhonePage({
       openFile: () => {},
       addFiles,
       canAddFiles: writing && canAddFiles,
+      symbols: symbolHost,
     }),
     [pages, files, path, onOpen, fileUrl, addFiles, writing, canAddFiles],
   );
