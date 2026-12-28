@@ -20,6 +20,7 @@ import { isPagePath } from "@scholarkit/editor/lib/paths";
 import { readPage, type Page } from "@scholarkit/editor/lib/page-file";
 import { useBinderSource } from "@scholarkit/editor/references/binders";
 import { changeReference } from "@scholarkit/editor/references/reference";
+import { isShown } from "@scholarkit/features";
 import { t } from "@scholarkit/i18n";
 import type { Editor as TiptapEditor } from "@tiptap/react";
 import { citationsOf } from "@/components/ReferenceMarks";
@@ -240,7 +241,7 @@ export function CitationCheckDock({
           },
         }}
         numbers={
-          __CHART_TESTS__
+          __CHART_TESTS__ && isShown("chart-tests")
             ? {
                 count: numbers.count,
                 wrong: numbers.wrong.length,

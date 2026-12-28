@@ -1,3 +1,4 @@
+import { isShown } from "@scholarkit/features";
 import {
   serverThrough,
   useFormula,
@@ -8,10 +9,9 @@ import { desktopTransport } from "@/lib/server";
 
 type Formula = ReturnType<typeof useFormula>;
 
-/** What can be done with an equation. Null while Formula is hidden: vite.config.ts says when. */
-export const useFormulaHere: (host: FormulaHost) => Formula | null = __FORMULA__
-  ? useFormula
-  : () => null;
+/** What can be done with an equation. Null while Formula is hidden. */
+export const useFormulaHere: (host: FormulaHost) => Formula | null =
+  __FORMULA__ && isShown("formula") ? useFormula : () => null;
 
 /** How Formula asks our server: the desktop app through its Rust side, which adds the token. */
 export const formulaServer = (): FormulaHost["server"] =>
