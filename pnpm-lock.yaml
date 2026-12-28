@@ -334,6 +334,9 @@ importers:
       '@scholarkit/automata-editor':
         specifier: workspace:*
         version: link:packages/automata-editor
+      '@scholarkit/chart':
+        specifier: workspace:*
+        version: link:packages/chart
       '@scholarkit/chart-editor':
         specifier: workspace:*
         version: link:packages/chart-editor

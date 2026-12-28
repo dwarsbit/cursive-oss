@@ -31,6 +31,7 @@ import {
   useSettledConnection,
   firstName,
 } from "@scholarkit/collab";
+import { testedIn } from "@scholarkit/chart-editor/host";
 import { useDiagramEditor } from "@scholarkit/diagrams";
 import { useChartHere } from "@/lib/chart";
 import { formulaServer, useFormulaHere } from "@/lib/formula";
@@ -190,6 +191,7 @@ import {
   usePlusNeeded,
 } from "@scholarkit/assistant";
 import { CitationCheckDock } from "@/components/CitationCheck";
+import { testsOnPage } from "@/lib/number-check";
 import { useDrawnMarks, useReferenceMarks } from "@/components/ReferenceMarks";
 import { PaperMarksProvider } from "@scholarkit/editor/references/paper-marks";
 import type { MemoryHere } from "@scholarkit/editor/lib/memory";
@@ -1623,11 +1625,25 @@ export default function App({
           ? {
               create: async (start) => {
                 const made = await makeChart(start);
-                return made && { path: made.path, name: made.files.name };
+                return (
+                  made && {
+                    path: made.path,
+                    name: made.files.name,
+                    sentence: made.files.sentence?.pieces,
+                  }
+                );
               },
-              edit: (path) => void editChart(path),
+              edit: async (path) => testedIn(await editChart(path)),
               editing: drawnBy,
-              changed: chartChanged,
+              changed: async (path, tables) => {
+                const change = await chartChanged(path, tables);
+                return (
+                  change && {
+                    ...change,
+                    update: async () => testedIn(await change.update()),
+                  }
+                );
+              },
             }
           : undefined,
       symbols: symbolHost,
@@ -1799,9 +1815,14 @@ export default function App({
   };
   // ---------- the citation check ----------
   const [checking, setChecking] = useState(false);
-  const hasCitations = useMemo(
-    () => Boolean(page && citedKeys(page.markdown).size),
-    [page],
+  const canCheck = useMemo(
+    () =>
+      Boolean(
+        page &&
+        active &&
+        (citedKeys(page.markdown).size || testsOnPage(active, page.markdown).length),
+      ),
+    [page, active],
   );
   // Paraphrases get their verdict from the assistant's model, where one is set up.
   const citationModel = useMemo<CitationModel>(() => {
@@ -2098,7 +2119,7 @@ export default function App({
             !poster &&
             !database &&
             !mapView &&
-            (hasCitations || checking) && (
+            (canCheck || checking) && (
               <button
                 type="button"
                 className={cn(

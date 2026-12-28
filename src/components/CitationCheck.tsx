@@ -15,6 +15,7 @@ import {
   replaceBeforeCitation,
   showCitation,
 } from "@scholarkit/editor/editor/citation-marks";
+import { setTextMarks, showText } from "@scholarkit/editor/editor/text-marks";
 import { isPagePath } from "@scholarkit/editor/lib/paths";
 import { readPage, type Page } from "@scholarkit/editor/lib/page-file";
 import { useBinderSource } from "@scholarkit/editor/references/binders";
@@ -23,8 +24,18 @@ import { t } from "@scholarkit/i18n";
 import type { Editor as TiptapEditor } from "@tiptap/react";
 import { citationsOf } from "@/components/ReferenceMarks";
 import { citedOnPage } from "@/lib/citation-check";
+import { testsOnPage } from "@/lib/number-check";
 import { withFound, type ProjectWork } from "@/lib/reference-check";
+import {
+  NumberTab,
+  testsIn,
+  useNumbers,
+  type NumberFound,
+  type NumberMark,
+} from "@scholarkit/chart-editor/number-check";
 import { useCallback, useEffect, useMemo, useState } from "react";
+
+const findTests = (text: string) => testsIn(text, "markdown");
 
 /**
  * The check of citations and references, docked where the assistant docks: it
@@ -77,19 +88,26 @@ export function CitationCheckDock({
   const [pending, setPending] = useState<Cited | null>(null);
 
   const openMarkdown = page?.markdown;
-  const cited = useMemo(() => {
-    const read = (path: string) =>
-      path === active && openMarkdown !== undefined
-        ? openMarkdown
-        : readPage(pages[path] ?? "").markdown;
+  const { cited, tested } = useMemo(() => {
     const paths =
       scope === "project"
         ? Object.keys(pages).filter(isPagePath).sort()
         : active
           ? [active]
           : [];
-    return paths.flatMap((path) => citedOnPage(path, read(path)));
+    const texts = paths.map((path) => ({
+      path,
+      markdown:
+        path === active && openMarkdown !== undefined
+          ? openMarkdown
+          : readPage(pages[path] ?? "").markdown,
+    }));
+    return {
+      cited: texts.flatMap(({ path, markdown }) => citedOnPage(path, markdown)),
+      tested: texts.flatMap(({ path, markdown }) => testsOnPage(path, markdown)),
+    };
   }, [scope, pages, active, openMarkdown]);
+  const numbers = useNumbers(projectKey, tested);
 
   useEffect(() => {
     if (!pending || pending.file !== active) return;
@@ -137,6 +155,46 @@ export function CitationCheckDock({
     [active, onOpenPage],
   );
 
+  /** A result of a test to show once its page is open. */
+  const [toShow, setToShow] = useState<NumberFound | null>(null);
+  useEffect(() => {
+    if (!toShow || toShow.file !== active) return;
+    const timer = window.setTimeout(() => {
+      if (editor.current) showText(editor.current, findTests, toShow.said, toShow.nth);
+      setToShow(null);
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [toShow, active, editor]);
+  const [numberMarks, setNumberMarks] = useState<NumberMark[]>([]);
+  useEffect(() => {
+    if (!visual) return;
+    const draw = () => {
+      if (!editor.current) return;
+      setTextMarks(
+        editor.current,
+        findTests,
+        numberMarks
+          .filter(({ found }) => found.file === active)
+          .map(({ found: { said, nth }, tone, selected }) => ({
+            said,
+            nth,
+            tone,
+            selected,
+          })),
+      );
+    };
+    draw();
+    // A page that just opened gets its blocks a moment later.
+    const timer = window.setTimeout(draw, 120);
+    return () => window.clearTimeout(timer);
+  }, [numberMarks, active, visual, editor]);
+  useEffect(
+    () => () => {
+      if (editor.current) setTextMarks(editor.current, findTests, []);
+    },
+    [editor],
+  );
+
   const scopes = {
     options: [
       { id: "page", label: t("This page") },
@@ -181,6 +239,29 @@ export function CitationCheckDock({
             if (first) setPending(first);
           },
         }}
+        numbers={
+          __CHART_TESTS__
+            ? {
+                count: numbers.count,
+                wrong: numbers.wrong.length,
+                tab: (
+                  <NumberTab
+                    numbers={numbers}
+                    where={
+                      scope === "project" ? t("in this project") : t("on this page")
+                    }
+                    scope={scopes}
+                    place={() => t("Show on the page")}
+                    onShow={(found) => {
+                      if (found.file !== active) onOpenPage(found.file);
+                      setToShow(found);
+                    }}
+                    onMarks={setNumberMarks}
+                  />
+                ),
+              }
+            : undefined
+        }
         check={check}
         model={model}
         meaning={model.state === "ready" && model.ours}
