@@ -1,12 +1,4 @@
-import {
-  BookOpenCheck,
-  History,
-  PanelLeft,
-  Play,
-  Sparkles,
-  Upload,
-  Waypoints,
-} from "lucide-react";
+import { BookOpenCheck, History, PanelLeft, Play, Waypoints } from "lucide-react";
 import {
   useCallback,
   useDeferredValue,
@@ -62,8 +54,9 @@ import { saveExport } from "@/export/save";
 import { symbolHost } from "@/components/FindSymbol";
 import { clampWidth, Sidebar } from "@/components/Sidebar";
 import type { DropPlace } from "@/lib/tree-drag";
-import { Dialog, HEADER_BUTTON } from "@scholarkit/editor/components/Dialog";
+import { Dialog } from "@scholarkit/editor/components/Dialog";
 import { SettingsDialog } from "@/components/SettingsDialog";
+import { ShareMenu } from "@/components/ShareMenu";
 import { Backlinks } from "@scholarkit/editor/components/PageLinks";
 import { FindBar } from "@/components/Search";
 import { SearchDialog } from "@scholarkit/editor/components/SearchDialog";
@@ -333,6 +326,38 @@ function firstPage(nodes: TreeNode[]): string | null {
   return null;
 }
 
+/** A button in the header that shows only its icon; the name is its tooltip. */
+function HeaderIcon({
+  label,
+  on,
+  onClick,
+  children,
+}: {
+  label: string;
+  /** For what opens and closes: whether it is open. */
+  on?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={cn(
+        "relative inline-flex size-7 flex-none items-center justify-center rounded-md",
+        on
+          ? "bg-tint-soft text-tint-foreground"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+      )}
+      aria-label={label}
+      aria-pressed={on}
+      title={label}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function App({
   store,
   firstOpen,
@@ -341,6 +366,8 @@ export default function App({
   switcher,
   name,
   onRenameProject,
+  onShare,
+  onPublish,
   actions,
   accountSettings,
   sync,
@@ -375,8 +402,12 @@ export default function App({
   name?: string;
   /** Gives the project another name, where the app can. Rejects with why not. */
   onRenameProject?: (name: string) => Promise<void>;
+  /** Shares the project with others, where the project lives in an account or can move there. */
+  onShare?: () => void;
+  /** Publishes the project as a site, for who may. */
+  onPublish?: () => void;
   /**
-   * Buttons at the end of the header: the account, publishing. A
+   * Buttons at the end of the header, such as the account. A
    * function puts the assistant's Ask button among them, next to the
    * account; otherwise it goes before them.
    */
@@ -2120,84 +2151,49 @@ export default function App({
               <span className="present-label">{t("Present")}</span>
             </button>
           )}
-          {page && !deck && !mapView && (
-            <button
-              type="button"
-              className={cn(
-                HEADER_BUTTON,
-                "map-button",
-                mapOpen &&
-                  "border-tint-edge bg-tint-soft text-tint-foreground hover:bg-tint-soft",
-              )}
-              aria-pressed={mapOpen}
-              title={t("Map of this page")}
-              onClick={toggleMap}
-            >
-              <Waypoints className="size-3.5" aria-hidden />
-              {t("Map")}
-            </button>
-          )}
-          {page && store.history && !mapView && (
-            <button
-              type="button"
-              className="inline-flex size-6 flex-none items-center justify-center rounded-[5px] text-muted-foreground hover:bg-muted hover:text-foreground"
-              aria-label={t("History")}
-              title={t("History")}
-              onClick={() => setShowHistory(true)}
-            >
-              <History className="size-3.5" aria-hidden />
-            </button>
-          )}
-          {page &&
-            !deck &&
-            !poster &&
-            !database &&
-            !mapView &&
-            (canCheck || checking) && (
-              <button
-                type="button"
-                className={cn(
-                  HEADER_BUTTON,
-                  "check-button",
-                  checking &&
-                    "border-tint-edge bg-tint-soft text-tint-foreground hover:bg-tint-soft",
-                )}
-                aria-pressed={checking}
-                title={t("Check this page's citations and references")}
-                onClick={toggleChecking}
-              >
-                <BookOpenCheck className="size-3.5" aria-hidden />
-                <span className="check-label">{t("Check")}</span>
-                {references.marks.length > 0 && !checking && (
-                  <span className="check-alert" aria-hidden />
-                )}
-              </button>
-            )}
-          {page && !deck && !poster && !database && !mapView && (
-            <button
-              type="button"
-              className={cn(HEADER_BUTTON, "draft-button")}
-              title={t("Draft a talk or a poster from this page")}
-              onClick={() => {
-                setDrafting(true);
-                void chat.refreshUsage();
-              }}
-            >
-              <Sparkles className="size-3.5" aria-hidden />
-              <span className="draft-label">{t("Draft talk or poster")}</span>
-            </button>
-          )}
           {page && !mapView && (
-            <button
-              type="button"
-              className={HEADER_BUTTON}
-              title={`${t("Export")} (${shortcut("Mod+P")})`}
-              onClick={() => setExporting(true)}
-            >
-              <Upload className="size-3.5" aria-hidden />
-              {t("Export…")}
-            </button>
+            <div className="flex flex-none items-center gap-0.5">
+              {!deck && (
+                <HeaderIcon
+                  label={t("Map of this page")}
+                  on={mapOpen}
+                  onClick={toggleMap}
+                >
+                  <Waypoints className="size-4" aria-hidden />
+                </HeaderIcon>
+              )}
+              {!deck && !poster && !database && (canCheck || checking) && (
+                <HeaderIcon
+                  label={t("Check this page's citations and references")}
+                  on={checking}
+                  onClick={toggleChecking}
+                >
+                  <BookOpenCheck className="size-4" aria-hidden />
+                  {references.marks.length > 0 && !checking && (
+                    <span className="check-alert" aria-hidden />
+                  )}
+                </HeaderIcon>
+              )}
+              {store.history && (
+                <HeaderIcon label={t("History")} onClick={() => setShowHistory(true)}>
+                  <History className="size-4" aria-hidden />
+                </HeaderIcon>
+              )}
+            </div>
           )}
+          <ShareMenu
+            onShare={onShare}
+            onPublish={onPublish}
+            onExport={page && !mapView ? () => setExporting(true) : undefined}
+            onDraft={
+              page && !deck && !poster && !database && !mapView
+                ? () => {
+                    setDrafting(true);
+                    void chat.refreshUsage();
+                  }
+                : undefined
+            }
+          />
           <Faces
             people={people}
             here={active}

@@ -154,6 +154,8 @@
     align-items: center;
     gap: 6px 26px;
     margin-top: 10px;
+    /* Kept free without any yet, so the first state doesn't push the canvas down. */
+    min-height: 28px;
     font-size: 13.5px;
   }
   .facts > div {

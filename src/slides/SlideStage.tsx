@@ -179,6 +179,7 @@ export function SlideStage({
             editorRef={editor}
             focusRef={focusEditor}
             inSlide
+            onSlide
           />
         </SlideFrame>
 

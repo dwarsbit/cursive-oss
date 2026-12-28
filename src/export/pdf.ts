@@ -3,6 +3,7 @@ import { isDesktop } from "@/lib/desktop-store";
 import { makeHtml } from "./html";
 import { fileName, sheetRule, type ExportJob, type Sheet } from "./job";
 import { saveExport } from "./save";
+import { failedMessage } from "@scholarkit/editor/lib/account";
 import { t } from "@scholarkit/i18n";
 
 /**
@@ -41,7 +42,7 @@ async function problemOf(response: Response): Promise<string> {
     return t(
       "This server doesn’t make PDFs. Choose Print… and save it from the print window.",
     );
-  return message || t("The server answered {status}.", { status: response.status });
+  return message || failedMessage(response.status);
 }
 
 /** Saves the export as a PDF. Gives the saved file's name, or null when the reader cancels. */

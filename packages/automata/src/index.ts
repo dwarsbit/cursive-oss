@@ -5,6 +5,7 @@ export * from "./pda.js";
 export * from "./tm.js";
 export * from "./layout.js";
 export * from "./geometry.js";
+export * from "./math.js";
 export * from "./picture.js";
 export * from "./pdf.js";
 export * from "./tikz.js";

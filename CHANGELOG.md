@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.35.3 (unreleased)
+
+- **App list**: the list behind Cursive's icon at the top left shows the main apps and the smaller ones side by side, so it fits on your screen. **Dashboard** opens all your projects, and **Scholarkit home** and **Documentation** open our website.
+- **Dates**: a date in a page's properties, or in a database's filter, opens our own calendar, in Cursive's color, instead of the browser's.
+- **Top bar**: calmer, so the page's name keeps its place. **Map**, **Check** and **History** are icons now. **Share** opens a menu to share the project, publish it as a site, export the page or draft a talk or poster from it.
+- **Check**: our model checks your citations faster.
+- **Reference check**: **Look it up** says so when it finds nothing.
+- **Presentations**: type `/slide` to go on with a new slide, or click **Add slide** under the slides in the sidebar.
+- **Equations**: `/formula` finds **Equation** right away.
+- **Automata**: a new or changed automaton shows its states and symbols in math type on your page, with q₀ for q0, as in its editor.
+- **PDF**: a picture at the top of a page no longer prints with an outline. The reference list leaves out **Retracted** and **Read the notice**, which are there for you while you write.
+
 ## 0.35.2 (2026-12-28)
 
 - **App list**: in dark mode, the Scholarkit icon in the list behind Cursive's icon has a dark tile and lighter colors, so its shapes are easier to see.

@@ -363,11 +363,6 @@ function Rows({
                     >
                       {node.label}
                     </button>
-                    {slides && current && props.onNewSlide && (
-                      <RowButton label={t("Add slide")} onClick={props.onNewSlide}>
-                        <Plus className="size-3.5" aria-hidden />
-                      </RowButton>
-                    )}
                     {node.database && (
                       <RowButton
                         label={t("Add entry in {label}", { label: node.label })}
@@ -453,6 +448,22 @@ function Slides({
             <SlotAt row={rowKey(path, index)} place="after" depth={depth} />
           </li>
         ),
+      )}
+      {path === props.active && props.onNewSlide && (
+        <li>
+          <div className="row" style={{ paddingLeft: 4 + depth * 16 }}>
+            <span className="grid w-5 flex-none place-items-center text-muted-foreground">
+              <Plus className="size-3" aria-hidden />
+            </span>
+            <button
+              type="button"
+              onClick={props.onNewSlide}
+              className="row-main min-w-0 flex-1 truncate text-left text-muted-foreground"
+            >
+              {t("Add slide")}
+            </button>
+          </div>
+        </li>
       )}
     </ul>
   );

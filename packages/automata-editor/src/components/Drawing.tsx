@@ -3,7 +3,8 @@ import {
   CHAR,
   edgePath,
   LINE,
-  nameSize,
+  LABEL_MATH,
+  nameMathSize,
   noteAt,
   RADIUS,
   START_ARROW,
@@ -15,7 +16,6 @@ import { expressionMath, nameMath } from "../lib/math";
 import { SvgMath } from "./Maths";
 
 /** Letters as wide as `CHAR` on average, so a label has the room it needs. */
-const LABEL = 17.5;
 
 export interface Looks {
   /** The states filled in: where a run is, or what a step is about. */
@@ -125,7 +125,7 @@ export function Drawing({
               pieces={nameMath(state.name)}
               x={x}
               y={y}
-              size={nameSize(state.name) * ([...state.name].length < 4 ? 1.45 : 1.15)}
+              size={nameMathSize(state.name)}
             />
             {note && (
               <SvgMath
@@ -167,7 +167,7 @@ export function Drawing({
                 pieces={expressionMath(line)}
                 x={edge.label.x}
                 y={edge.label.y + (i - (edge.lines.length - 1) / 2) * LINE}
-                size={LABEL}
+                size={LABEL_MATH}
               />
             ))}
           </g>

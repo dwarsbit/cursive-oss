@@ -1,4 +1,3 @@
-import { Send, Users } from "lucide-react";
 import {
   AGREEMENT_DRAFT_PDF,
   AgreementProvider,
@@ -22,7 +21,6 @@ import App, { type Status } from "@/App";
 import {
   BUTTON,
   Dialog,
-  HEADER_BUTTON,
   messageOf,
   PRIMARY_BUTTON,
 } from "@scholarkit/editor/components/Dialog";
@@ -413,28 +411,16 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
         presence={presence}
         assistant={assistant}
         accountSettings={accountMenu(account, "settings")}
+        onShare={info ? () => setSharing(true) : undefined}
+        // A team that turned publishing off hides it; sites already up stay.
+        onPublish={
+          info?.role === "owner" && info.policies?.publishing !== false
+            ? () => setPublishing(true)
+            : undefined
+        }
         actions={(ask) =>
           info && (
             <>
-              <button
-                type="button"
-                className={HEADER_BUTTON}
-                onClick={() => setSharing(true)}
-              >
-                <Users className="size-3.5" aria-hidden />
-                {t("Share")}
-              </button>
-              {/* A team that turned publishing off hides it; sites already up stay. */}
-              {info.role === "owner" && info.policies?.publishing !== false && (
-                <button
-                  type="button"
-                  className={HEADER_BUTTON}
-                  onClick={() => setPublishing(true)}
-                >
-                  <Send className="size-3.5" aria-hidden />
-                  {t("Publish")}
-                </button>
-              )}
               {ask}
               {accountMenu(account)}
             </>

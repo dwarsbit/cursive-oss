@@ -112,6 +112,9 @@ describe("a presentation's file", () => {
       "Timing per item",
     );
     expect(slideTitle(readDeck("```r\nx\n```")[0])).toBe("");
+    expect(slideTitle(readDeck("&nbsp;\n\nAfter an empty line")[0])).toBe(
+      "After an empty line",
+    );
   });
 
   it("shows a slide's settings and notes as code in other tools", () => {

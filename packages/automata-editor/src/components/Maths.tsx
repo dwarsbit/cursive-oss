@@ -1,3 +1,4 @@
+import { shiftOf, SMALL } from "@scholarkit/automata";
 import {
   asExpression,
   asSide,
@@ -53,11 +54,6 @@ export const Side = ({ children, spaced }: { children: string; spaced: boolean }
   <Said>{asSide(spaced)(children)}</Said>
 );
 
-/** How far a low or a high piece moves, and how small it is, for the size around it. */
-const LOW = 0.2;
-const HIGH = -0.36;
-const SMALL = 0.7;
-
 /** Math type in a drawing, with its middle at a point. */
 export function SvgMath({
   pieces,
@@ -72,8 +68,6 @@ export function SvgMath({
   size: number;
   className?: string;
 }) {
-  const shift = ({ look }: Piece) =>
-    look === "low" ? LOW : look === "high" ? HIGH : 0;
   return (
     <text
       className={`svg-math ${className ?? ""}`}
@@ -82,8 +76,8 @@ export function SvgMath({
       fontSize={size}
     >
       {pieces.map((piece, i) => {
-        const before = i ? shift(pieces[i - 1]) : 0;
-        const own = shift(piece);
+        const before = i ? shiftOf(pieces[i - 1]) : 0;
+        const own = shiftOf(piece);
         return (
           <tspan
             key={i}

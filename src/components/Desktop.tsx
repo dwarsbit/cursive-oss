@@ -1,5 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import { Send, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import App, { type Status } from "@/App";
 import { AccountDialog, type AccountAsk } from "@/components/AccountDialog";
@@ -774,19 +773,15 @@ export function Desktop() {
                 />
               )
             }
+            onShare={share}
+            onPublish={
+              (!session.info || session.info.role === "owner") &&
+              session.info?.policies?.publishing !== false
+                ? publish
+                : undefined
+            }
             actions={(ask) => (
               <>
-                <button type="button" className={HEADER_BUTTON} onClick={share}>
-                  <Users className="size-3.5" aria-hidden />
-                  {t("Share")}
-                </button>
-                {(!session.info || session.info.role === "owner") &&
-                  session.info?.policies?.publishing !== false && (
-                    <button type="button" className={HEADER_BUTTON} onClick={publish}>
-                      <Send className="size-3.5" aria-hidden />
-                      {t("Publish")}
-                    </button>
-                  )}
                 {ask}
                 {signedIn ? (
                   <AccountMenu

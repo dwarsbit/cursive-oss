@@ -11,6 +11,7 @@ import {
   type Edge,
   type Point,
 } from "./geometry.js";
+import { expressionMath, nameMath, shiftOf, SMALL, type Piece } from "./math.js";
 import type { AutomatonDoc, State } from "./model.js";
 
 /** What a picture is made of: enough for an automaton, a parse tree and an L-system. */
@@ -34,6 +35,8 @@ export type Mark =
       text: string;
       size: number;
       mono?: boolean;
+      /** The same text as math, q₀ for q0, at its own size, where a picture can set it. */
+      math?: { pieces: Piece[]; size: number };
       quiet?: boolean;
     };
 
@@ -43,6 +46,8 @@ export interface Picture {
 }
 
 const MARGIN = 12;
+/** What is on an arrow, in math type. */
+export const LABEL_MATH = 17.5;
 
 export const padded = ({ x, y, width, height }: Box, by = MARGIN): Box => ({
   x: x - by,
@@ -79,6 +84,7 @@ export function drawAutomaton(
         text,
         size: 14,
         mono: true,
+        math: { pieces: expressionMath(text), size: LABEL_MATH },
       }),
     );
   }
@@ -100,6 +106,7 @@ export function drawAutomaton(
       at: { x, y },
       text: state.name,
       size: nameSize(state.name),
+      math: { pieces: nameMath(state.name), size: nameMathSize(state.name) },
     });
     if (state.note)
       marks.push({
@@ -117,6 +124,10 @@ export function drawAutomaton(
 /** A long name gets smaller so it stays inside its circle. */
 export const nameSize = (name: string): number =>
   Math.max(7, Math.min(14, 84 / Math.max(1, [...name].length)));
+
+/** The same in math type, whose letters are smaller for their size. */
+export const nameMathSize = (name: string): number =>
+  nameSize(name) * ([...name].length < 4 ? 1.45 : 1.15);
 
 /** The three points of an arrow's head at its end, coming from the last point before it. */
 export function arrowHead(end: Point, before: Point, size = 9): [Point, Point, Point] {
@@ -157,12 +168,34 @@ export interface SvgOptions {
   scale?: number;
 }
 
+/** Math type: KaTeX's fonts where they are, or the serif fonts every computer has. */
+function mathText(
+  { x, y }: Point,
+  { pieces, size }: { pieces: Piece[]; size: number },
+  ink: string,
+): string {
+  const spans = pieces.map((piece, i) => {
+    const own = shiftOf(piece);
+    const move = own - (i ? shiftOf(pieces[i - 1]!) : 0);
+    const look = [
+      piece.look === "letter" &&
+        ` font-family="KaTeX_Math, 'Times New Roman', Times, serif" font-style="italic"`,
+      move && ` dy="${round(move * size)}"`,
+      own && ` font-size="${round(size * SMALL)}"`,
+    ];
+    return `<tspan${look.filter(Boolean).join("")}>${escape(piece.text)}</tspan>`;
+  });
+  return `<text x="${round(x)}" y="${round(y + size * 0.27)}" font-family="KaTeX_Main, 'Times New Roman', Times, serif" font-size="${round(size)}" text-anchor="middle" fill="${ink}" xml:space="preserve">${spans.join("")}</text>`;
+}
+
 /** A picture as an SVG file, with fonts every computer has. */
 export function toSvg({ box, marks }: Picture, options: SvgOptions = {}): string {
   const { ink = "#111111", quiet = "#6b6470", paper, scale = 1 } = options;
   const out = marks.map((mark) => {
     if (mark.is === "circle")
       return `<circle cx="${round(mark.at.x)}" cy="${round(mark.at.y)}" r="${mark.radius}" fill="${mark.radius === RADIUS ? (paper ?? "#ffffff") : "none"}" stroke="${ink}" stroke-width="${mark.width}"/>`;
+    if (mark.is === "text" && mark.math)
+      return mathText(mark.at, mark.math, mark.quiet ? quiet : ink);
     if (mark.is === "text")
       return `<text x="${round(mark.at.x)}" y="${round(mark.at.y + mark.size * 0.35)}" font-family="${mark.mono ? "ui-monospace, Menlo, Consolas, monospace" : "Helvetica, Arial, sans-serif"}" font-size="${round(mark.size)}" text-anchor="middle" fill="${mark.quiet ? quiet : ink}">${escape(mark.text)}</text>`;
     const path = linePath(mark);

@@ -234,7 +234,10 @@ export function slideTitle(slide: Slide): string {
   for (const block of fences(lines)) {
     for (let line = block.from; line < block.to; line++) fenced.add(line);
   }
-  const text = lines.filter((line, index) => !fenced.has(index) && line.trim() !== "");
+  // An empty line that you typed is kept as &nbsp;.
+  const text = lines.filter(
+    (line, index) => !fenced.has(index) && !/^(?:\s|&nbsp;)*$/.test(line),
+  );
   const heading = text.find((line) => /^ {0,3}#{1,6}\s/.test(line));
   return withoutFootnotes(heading ?? text[0] ?? "")
     .replace(/^\s*(?:>\s?)*(?:#{1,6}|[-*+]|\d+\.)?\s*(?:\[[ xX]\]\s+)?/, "")
