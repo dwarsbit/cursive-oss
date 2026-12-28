@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.35.3 (unreleased)
+## 0.35.3 (2026-12-28)
 
 - **App list**: the list behind Cursive's icon at the top left shows the main apps and the smaller ones side by side, so it fits on your screen. **Dashboard** opens all your projects, and **Scholarkit home** and **Documentation** open our website.
 - **Dates**: a date in a page's properties, or in a database's filter, opens our own calendar, in Cursive's color, instead of the browser's.
