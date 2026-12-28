@@ -241,7 +241,8 @@ export function untitledPath(project: Project, dir: string, name: string): strin
  */
 export function freeFilePath(project: Project, name: string): string {
   // Work of a small app keeps both its endings: "model 2.figure.svg".
-  const both = madeIn(name)?.ending ?? /\.(?:formula|chart)\.svg$/i.exec(name)?.[0];
+  const both =
+    madeIn(name)?.ending ?? /\.(?:formula|chart|molecule)\.svg$/i.exec(name)?.[0];
   const dot = both ? name.length - both.length : name.lastIndexOf(".");
   const stem = fileNameFor(dot > 0 ? name.slice(0, dot) : name);
   const extension =

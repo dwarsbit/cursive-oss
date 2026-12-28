@@ -34,6 +34,7 @@ import {
 import { testedIn } from "@scholarkit/chart-editor/host";
 import { useDiagramEditor } from "@scholarkit/diagrams";
 import { useChartHere } from "@/lib/chart";
+import { moleculeNames, useMoleculeHere } from "@/lib/molecule";
 import { formulaServer, useFormulaHere } from "@/lib/formula";
 import { dialogFor, useWorks } from "./works/use-works";
 import type { RemoteCursor } from "@scholarkit/collab/codemirror";
@@ -1116,6 +1117,26 @@ export default function App({
     chart?.changed,
   ];
 
+  // Molecules and reactions: pictures in the attachments folder that hold their drawing.
+  const molecule = useMoleculeHere({
+    read: readFile,
+    save: async (path, { svg, name }) => {
+      const file = new File([svg], `${name}.molecule.svg`, { type: "image/svg+xml" });
+      if (path) {
+        await replaceFile(path, file);
+        return path;
+      }
+      const [made] = await addFiles([file]);
+      if (!made) throw new Error(t("The molecule couldn’t be saved. Try again."));
+      return made;
+    },
+    lookup: moleculeNames,
+    editing: drawnBy,
+    onEditing: setDrawing,
+    onProblem: setProblem,
+  });
+  const [makeMolecule, editMolecule] = [molecule?.make, molecule?.edit];
+
   // Automata, grammars, truth tables and proofs, which open again in the dialog of Automata or Logic.
   const works = useWorks({
     read: readFile,
@@ -1646,6 +1667,17 @@ export default function App({
               },
             }
           : undefined,
+      molecules:
+        makeMolecule && editMolecule && store.writeFile
+          ? {
+              create: async () => {
+                const made = await makeMolecule();
+                return made && { path: made.path, name: made.files.name };
+              },
+              edit: (path) => void editMolecule(path),
+              editing: drawnBy,
+            }
+          : undefined,
       symbols: symbolHost,
       works: store.writeFile
         ? {
@@ -1674,6 +1706,8 @@ export default function App({
       makeChart,
       editChart,
       chartChanged,
+      makeMolecule,
+      editMolecule,
       createWork,
       editWork,
       drawnBy,
@@ -2512,6 +2546,7 @@ export default function App({
       {diagramEditor.dialog}
       {formula?.dialog}
       {chart?.dialog}
+      {molecule?.dialog}
       {works.dialog}
       {searching !== null && (
         <SearchDialog

@@ -1,4 +1,5 @@
 import { chartShown, testsShown } from "@scholarkit/chart-editor/shown";
+import { moleculeShown } from "@scholarkit/molecule-editor/shown";
 import { formulaShown } from "@scholarkit/formula-sheet/shown";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -43,10 +44,11 @@ export default defineConfig(({ mode, command }) => ({
   ],
   define: {
     __APP_VERSION__: JSON.stringify(version),
-    // Formula and Chart: in a build once their packages say so, always while developing.
+    // Formula, Chart and Molecule: in a build once their packages say so, always while developing.
     __FORMULA__: JSON.stringify(command === "serve" || formulaShown),
     __CHART__: JSON.stringify(command === "serve" || chartShown),
     __CHART_TESTS__: JSON.stringify(command === "serve" || testsShown),
+    __MOLECULE__: JSON.stringify(command === "serve" || moleculeShown),
   },
   resolve: {
     alias: [
