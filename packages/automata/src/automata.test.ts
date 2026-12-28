@@ -289,7 +289,7 @@ describe("pushdown automata", () => {
 
   it("stop when they never do", () => {
     const grows = pda([["q0", "", "", "a", "q0"]], "none");
-    expect(runPda(grows, "b").verdict).toBe("unknown");
+    expect(runPda(grows, "b", 2000).verdict).toBe("unknown");
   });
 });
 
@@ -369,6 +369,6 @@ describe("Turing machines", () => {
         { from: "right", to: "right", tapes: [{ read: "~", write: "1", move: "R" }] },
       ],
     };
-    expect(runTm(away, "").verdict).toBe("unknown");
+    expect(runTm(away, "", 1000).verdict).toBe("unknown");
   });
 });
