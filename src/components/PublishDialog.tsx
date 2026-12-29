@@ -575,7 +575,7 @@ export function PublishDialog({
       <span className="truncate">{domain.domain}</span>
       <DomainPill info={domain} />
     </>
-  ) : domains && !domains.available ? (
+  ) : domains?.limit === 0 ? (
     <span className="rounded-full bg-tint-soft px-1.5 text-2xs leading-[18px] font-medium text-tint-foreground">
       {t("Pro")}
     </span>
@@ -680,7 +680,7 @@ export function PublishDialog({
                 </span>
               </Row>
             )}
-            {site && (
+            {site && domains?.available !== false && (
               <Row
                 id="domain"
                 icon={Globe}
