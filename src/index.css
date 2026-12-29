@@ -2553,3 +2553,13 @@ button.cursive-phone-row,
 .cursive-phone-slide-preview:active {
   opacity: 0.8;
 }
+
+/* The list of work in the background: over the page, above the status bar, beside a docked panel. */
+:root {
+  --task-tray-bottom: 40px;
+}
+@media (min-width: 861px) {
+  :root:has(.app.has-dock) {
+    --task-tray-right: 384px;
+  }
+}

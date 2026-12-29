@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   Image as ImageIcon,
   LayoutPanelTop,
-  LoaderCircle,
   Presentation,
   Sparkles,
   Table,
@@ -34,8 +33,8 @@ const FIRST_FIGURES = 4;
 
 /**
  * Draft from this paper: a talk or a poster, written by the assistant as
- * a new page next to the paper. The dialog stays open while it drafts,
- * and closes once the new page opens.
+ * a new page next to the paper. The draft is work in the background: the
+ * dialog closes once it started, and the tray says when the page is ready.
  */
 export function DraftDialog({
   title,
@@ -50,8 +49,8 @@ export function DraftDialog({
   paper: Paper;
   /** Where the answers come from, and whether one can be asked for now. */
   source: SourceInfo;
-  /** Drafts and opens the new page. Rejects with what went wrong. */
-  onDraft: (options: DraftOptions, signal: AbortSignal) => Promise<void>;
+  /** Starts the draft in the background. Rejects with why it can't. */
+  onDraft: (options: DraftOptions) => Promise<void>;
   onSettings: () => void;
   onClose: () => void;
 }) {
@@ -68,8 +67,6 @@ export function DraftDialog({
   );
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const running = useRef<AbortController | null>(null);
-  useEffect(() => () => running.current?.abort(), []);
 
   const toggle = (id: string, on: boolean) =>
     setUse((before) => (on ? [...before, id] : before.filter((one) => one !== id)));
@@ -79,21 +76,15 @@ export function DraftDialog({
       kind === "talk"
         ? { kind, minutes, audience, notes, questions, use }
         : { kind, size, landscape, columns, use };
-    const controller = new AbortController();
-    running.current = controller;
     setBusy(true);
     setProblem(null);
     try {
-      await onDraft(options, controller.signal);
+      await onDraft(options);
+      onClose();
     } catch (error) {
-      if (controller.signal.aborted) return;
       setProblem(messageOf(error));
       setBusy(false);
     }
-  };
-  const cancel = () => {
-    running.current?.abort();
-    onClose();
   };
 
   const pieces = [
@@ -117,7 +108,7 @@ export function DraftDialog({
   return (
     <Dialog
       title={t("Draft from this paper")}
-      onClose={cancel}
+      onClose={onClose}
       className="draft-dialog"
     >
       <form
@@ -297,28 +288,13 @@ export function DraftDialog({
           </p>
         </fieldset>
 
-        {(problem || source.blocked || busy) && (
-          <div
-            className={cn(
-              "mt-3 flex items-start gap-2 text-xs leading-relaxed",
-              problem || source.blocked ? "text-destructive" : "text-muted-foreground",
-            )}
+        {(problem || source.blocked) && (
+          <p
+            className="mt-3 text-xs leading-relaxed text-destructive"
             role={problem ? "alert" : "status"}
           >
-            {busy && !problem && (
-              <LoaderCircle
-                className="mt-px size-3.5 flex-none animate-spin"
-                aria-hidden
-              />
-            )}
-            <span className="min-w-0 flex-1">
-              {problem ??
-                source.blocked ??
-                (kind === "talk"
-                  ? t("Drafting the talk… This takes up to a minute.")
-                  : t("Drafting the poster… This takes up to a minute."))}
-            </span>
-          </div>
+            {problem ?? source.blocked}
+          </p>
         )}
 
         <div className="mt-4 flex items-center gap-2 border-t pt-3">
@@ -327,7 +303,7 @@ export function DraftDialog({
               ? t("With Plus and Pro, from your assistant allowance")
               : t("Uses {model}", { model: source.label })}
           </span>
-          <button type="button" className={QUIET_BUTTON} onClick={cancel}>
+          <button type="button" className={QUIET_BUTTON} onClick={onClose}>
             {t("Cancel")}
           </button>
           {source.plus ? (

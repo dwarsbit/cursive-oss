@@ -26,9 +26,11 @@ import {
   AGREEMENT_DRAFT_PDF,
   AgreementProvider,
   AppSwitcher,
+  connectTasks,
   FeedbackProvider,
   SupportProvider,
   systemDetails,
+  TaskTray,
   UpgradeProvider,
 } from "@scholarkit/account-menu";
 import { contactSupportSignedOut } from "@scholarkit/editor/lib/account";
@@ -327,6 +329,10 @@ export function Desktop() {
     setBinderSource(signedIn ? accountBinderSource(server, openAccountPage) : null);
     return () => setBinderSource(null);
   }, [signedIn]);
+  useEffect(
+    () => (signedIn ? connectTasks(server.tasks(false)) : undefined),
+    [signedIn],
+  );
   const [account, setAccount] = useState<Account | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   // Counts the changes to the folder's link: each one opens the folder anew.
@@ -625,6 +631,17 @@ export function Desktop() {
     };
   }, [signedIn, session]);
 
+  // Work in the background belongs to the project in the account, or to the folder.
+  const place = useMemo(
+    () =>
+      !session
+        ? undefined
+        : session.projectId
+          ? { project: session.projectId }
+          : { device: folderMemoryId(MEMORY_FOLDERS, session.dir) ?? "here" },
+    [session],
+  );
+
   const status = useMemo<Status | undefined>(() => {
     if (!session?.projectId) return undefined;
     if (!signedIn) return STATUS["signed-out"];
@@ -701,6 +718,7 @@ export function Desktop() {
           }
         />
         {accountDialog}
+        <TaskTray app="cursive" openPage={openAccountPage} />
       </>
     );
   }
@@ -741,6 +759,8 @@ export function Desktop() {
           <App
             key={session.id}
             store={session.appStore}
+            place={place}
+            openPage={openAccountPage}
             writing={writing}
             sites={sites}
             onOpenWork={workProject ? openWork : undefined}

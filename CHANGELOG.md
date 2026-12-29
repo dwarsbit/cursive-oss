@@ -2,6 +2,7 @@
 
 ## 0.36.0 (unreleased)
 
+- **Work in the background**: drafting a talk or poster, checking citations and **Fill column** go on while you write, and also when you close Cursive, if you use our model. A button at the bottom right shows how far they are, and a card says when one is ready. You see the work from your other Scholarkit apps there too. Results wait for you for 7 days.
 - **Do not index**: a new switch in the **Publish** dialog keeps a site out of search engines, with its pictures and files. It's off until you turn it on.
 - **History after a break**: in the browser, a page's history goes by the days you worked on the project, so one you leave alone for months keeps its snapshots. When you start again, the pages as you left them are kept too. Snapshots now count toward your storage, and the oldest ones make room when it's full.
 - **Dates**: a date in a page's properties or in a database shows one calendar icon, beside its name, instead of two.

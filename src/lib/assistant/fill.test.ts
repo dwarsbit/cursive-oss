@@ -1,8 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
-import type { SendTurn } from "@scholarkit/assistant";
+import { describe, expect, it } from "vitest";
 import type { Entry, Field } from "@scholarkit/editor/lib/database";
 import { writePage } from "@scholarkit/editor/lib/page-file";
-import { fillMessages, fillValue } from "./fill";
+import { fillMessages, fillTask } from "./fill";
 
 const entry: Entry = {
   path: "Reading list/Logg 2019.md",
@@ -48,22 +47,16 @@ describe("Fill column", () => {
     );
   });
 
-  it("reads the answer for the property's kind", async () => {
-    const send = vi.fn<SendTurn>(async () => ({
-      role: "assistant" as const,
-      content: "6 experiments, N = 1,260",
-    }));
-    const signal = new AbortController().signal;
-    expect(await fillValue(send, sample, "", entry, source, signal)).toBe(
-      "6 experiments, N = 1,260",
-    );
-    expect(send.mock.calls[0][1]).toEqual([]);
-    // A short, simple job: the small model will do.
-    expect(send.mock.calls[0][4]).toEqual({ small: true });
-    expect(
-      await fillValue(send, { key: "n", kind: "number" }, "", entry, source, signal),
-    ).toBe(6);
-    send.mockResolvedValueOnce({ role: "assistant", content: "UNKNOWN" });
-    expect(await fillValue(send, sample, "", entry, source, signal)).toBeNull();
+  it("asks about every entry in one task, which says which entry each answer is for", () => {
+    const place = { project: "p1", path: "Reading list.md" };
+    const task = fillTask("Sample", place, sample, "", [{ entry, source }]);
+    expect(task).toMatchObject({
+      app: "cursive",
+      kind: "fill",
+      place,
+      data: { field: sample, entries: [entry.path] },
+      // A short, simple job: the small model will do.
+      work: { kind: "turns", turns: [{ size: "small" }] },
+    });
   });
 });

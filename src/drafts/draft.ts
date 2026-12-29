@@ -1,4 +1,6 @@
-import type { ChatMessage } from "@scholarkit/assistant";
+import type { TaskPlace, TaskRequest, TaskResult } from "@scholarkit/account-menu";
+import { answerText, type ChatMessage } from "@scholarkit/assistant";
+import { t } from "@scholarkit/i18n";
 import { readPage, writePage, type Page } from "@scholarkit/editor/lib/page-file";
 import { readDeck, writeDeck, type Layout, type Slide } from "@/slides/deck";
 import {
@@ -10,6 +12,7 @@ import {
   type PosterSettings,
   type PosterSize,
 } from "@/posters/poster";
+import { pageName } from "@/lib/project";
 import type { Paper } from "./paper";
 
 /**
@@ -141,6 +144,76 @@ The shape:
     { role: "system", content: system },
     { role: "user", content: shared },
   ];
+}
+
+// ---------- The work in the background ----------
+
+/** What a draft's task keeps, to make the page once the answer is in: all but the paper's text. */
+interface DraftData {
+  options: DraftOptions;
+  paperPath: string;
+  title: string;
+  properties: string;
+  paper: Omit<Paper, "text">;
+}
+
+/** The task that drafts from a paper: one question, answered with the draft as JSON. */
+export function draftTask(
+  place: TaskPlace,
+  paperPath: string,
+  source: Page,
+  paper: Paper,
+  options: DraftOptions,
+): TaskRequest {
+  const title = source.title.trim() || pageName(paperPath);
+  const { text: _text, ...rest } = paper;
+  return {
+    app: "cursive",
+    kind: options.kind === "talk" ? "draft-talk" : "draft-poster",
+    name: title,
+    place: { ...place, path: paperPath },
+    data: {
+      options,
+      paperPath,
+      title,
+      properties: source.properties,
+      paper: rest,
+    } satisfies DraftData,
+    work: {
+      kind: "turns",
+      turns: [
+        {
+          messages: draftMessages(title, paper, options, source.properties),
+          json: true,
+        },
+      ],
+    },
+  };
+}
+
+/** The new page of a task that is done. Throws when the answer holds no draft. */
+export function draftOfTask({ data, answers }: Pick<TaskResult, "data" | "answers">): {
+  paperPath: string;
+  file: string;
+} {
+  const { options, paperPath, title, properties, paper } = data as unknown as DraftData;
+  const answer = answerText(answers[0]) ?? "";
+  const whole: Paper = { ...paper, text: "" };
+  const made =
+    options.kind === "talk"
+      ? talkFile(answer, whole, paperPath, t("Talk"), options)
+      : posterFile(
+          answer,
+          whole,
+          paperPath,
+          { title, properties, markdown: "" },
+          options,
+        );
+  if (!made)
+    throw new Error(
+      t("The draft came back incomplete. Try again, or ask for a shorter one."),
+    );
+  return { paperPath, file: made.file };
 }
 
 // ---------- The model's answer ----------

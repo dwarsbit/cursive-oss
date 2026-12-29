@@ -38,6 +38,7 @@ import {
   entriesFolder,
   fromCsv,
   isDatabase,
+  fieldName,
   joinEntryProperties,
   newEntry,
   readDatabase,
@@ -160,15 +161,23 @@ import { Presenter } from "@/slides/Presenter";
 import { SlideStage } from "@/slides/SlideStage";
 import type { PosterSite } from "@/posters/qr";
 import { PosterStage } from "@/posters/PosterStage";
+import {
+  dismissTask,
+  samePlace,
+  taskResult,
+  TaskTray,
+  type TaskInfo,
+  type TaskPlace,
+} from "@scholarkit/account-menu";
 import { DraftBanner } from "@/drafts/DraftBanner";
 import { DraftDialog } from "@/drafts/DraftDialog";
+import { pageName } from "@/lib/project";
 import {
-  draftMessages,
   draftOf,
+  draftOfTask,
   draftSources,
+  draftTask,
   keepDraft,
-  posterFile,
-  talkFile,
   type DraftOptions,
 } from "@/drafts/draft";
 import { numbersNotIn, readPaper } from "@/drafts/paper";
@@ -177,7 +186,7 @@ import { useDeck } from "@/slides/use-deck";
 import { formatNumber, t, tn } from "@scholarkit/i18n";
 import type { WritingChecks } from "@scholarkit/writing";
 import {
-  judgeWith,
+  startWork,
   suggestWith,
   type CitationMark,
   type CitationModel,
@@ -227,7 +236,7 @@ import {
 } from "@/lib/assistant/providers";
 import { ownTurn } from "@/lib/assistant/transport";
 import { replaceIn } from "@/lib/assistant/tools";
-import { fillValue } from "@/lib/assistant/fill";
+import { fillTask } from "@/lib/assistant/fill";
 
 /** Cursive's first real step (activation, for Insights): words of your own on this many pages. */
 const ACTIVATION_PAGES = 3;
@@ -276,13 +285,8 @@ function deleteQuestion(node: TreeNode, place: ProjectStore["place"]): string {
         );
 }
 
-/** What the status bar says when everything is saved. */
-/** "Thesis/Pilot study plan.md" as "Pilot study plan", for the faces' names. */
-const pageName = (path: string) =>
-  path
-    .slice(path.lastIndexOf("/") + 1)
-    .replace(/\.md$/i, "")
-    .trim();
+/** The project of a store without an account or a folder, such as the sample. */
+const HERE: TaskPlace = { device: "here" };
 
 const SAVED: Record<ProjectStore["place"], string> = {
   disk: t("Saved"),
@@ -379,6 +383,8 @@ export default function App({
   activation,
   writing,
   onOpenWork,
+  place = HERE,
+  openPage,
   sites,
 }: {
   store: ProjectStore;
@@ -435,6 +441,10 @@ export default function App({
     /** What the project's team allows for AI; missing when no team shares it. */
     ai?: TeamAi;
   };
+  /** Where the list of work in the background has this project, in every app. */
+  place?: TaskPlace;
+  /** Opens another page of Scholarkit, outside this app. */
+  openPage?: (path: string) => void;
 }) {
   const [project, setProject] = useState<Project | null>(null);
   // The project as of the last change, also before the screen shows it:
@@ -1634,15 +1644,23 @@ export default function App({
         works ??= citationsIn(now);
         return works;
       },
-      fill: (entry, field, ask, signal) => {
-        const model = latestModel.current();
-        if (!model) throw new Error(t("Set up the assistant in Settings to ask."));
-        const source = fresh.current?.pages[entry.path];
-        if (source === undefined) throw new Error(t("The page is gone."));
-        return fillValue(model, field, ask, entry, source, signal);
+      fill: {
+        app: "cursive",
+        place,
+        start: async (path, field, ask, entries) => {
+          const all = fresh.current?.pages ?? {};
+          const read = entries.flatMap((entry) => {
+            const source = all[entry.path];
+            return source === undefined ? [] : [{ entry, source }];
+          });
+          await startWork(
+            fillTask(fieldName(field), { ...place, path }, field, ask, read),
+            latestModel.current(),
+          );
+        },
       },
     };
-  }, [pages, pageList, index, active]);
+  }, [pages, pageList, index, active, place]);
 
   const workspace = useMemo<Workspace>(
     () => ({
@@ -1834,10 +1852,16 @@ export default function App({
     usage: assistant?.usage,
     memory: () => assistant?.memory ?? null,
   };
+  /** The model for work in the background: the person's own, or null for ours. */
+  const workModel = (): SendTurn | null => {
+    const send = answers();
+    if (!send) throw new Error(t("Set up the assistant in Settings to ask."));
+    return ours ? null : send;
+  };
   // The tools reach the project as it is now.
   useEffect(() => {
     chat.setHost(host);
-    latestModel.current = host.send;
+    latestModel.current = workModel;
   });
 
   /** The selection in the open page, with where the Ask menu goes; null without one. */
@@ -1887,6 +1911,7 @@ export default function App({
   };
   // ---------- the citation check ----------
   const [checking, setChecking] = useState(false);
+  const [checkScope, setCheckScope] = useState<"page" | "project">("page");
   const canCheck = useMemo(
     () =>
       Boolean(
@@ -1918,7 +1943,7 @@ export default function App({
       ours,
       provider: ours ? OUR_MODEL : providerLabel(assistantSettings, signedIn),
       local: !ours && isLocalUrl(assistantSettings.baseUrl),
-      judge: judgeWith(send),
+      own: ours ? null : send,
       suggest: suggestWith(send),
     };
   }, [assistantSettings, signedIn, chatState.usage, assistant, ours]);
@@ -1949,37 +1974,50 @@ export default function App({
   }
 
   /** Asks the model for a talk or poster from the open page, and opens it as a new page next to it. */
-  const runDraft = async (options: DraftOptions, signal: AbortSignal) => {
-    const send = host.send();
-    if (!send || !active || !page || !project)
-      throw new Error(t("Set up the assistant in Settings to ask."));
+  const startDraft = async (options: DraftOptions) => {
+    const own = workModel();
+    if (!active || !page || !project) return;
     // The paper's file takes its title's name first, as it would when the new page opens.
     syncFileName();
     const paperPath = page.title.trim()
       ? freePath(project, parentOf(active), fileNameFor(page.title), ".md", active)
       : active;
-    const source = page;
-    const title = source.title.trim() || pageName(paperPath);
-    const paper = readPaper(source.markdown);
-    const reply = await send(
-      draftMessages(title, paper, options, source.properties),
-      [],
-      () => {},
-      signal,
+    await startWork(
+      draftTask(place, paperPath, page, readPaper(page.markdown), options),
+      own,
     );
-    if (host.ours()) void chat.refreshUsage();
-    if (signal.aborted) return;
-    const answer = reply.content ?? "";
-    const made =
-      options.kind === "talk"
-        ? talkFile(answer, paper, paperPath, t("Talk"), options)
-        : posterFile(answer, paper, paperPath, source, options);
-    if (!made)
-      throw new Error(
-        t("The draft came back incomplete. Try again, or ask for a shorter one."),
-      );
-    setDrafting(false);
-    newPage(parentOf(paperPath), made.file, readPage(made.file).title);
+  };
+
+  /** Opens what the background has ready for this project. */
+  const openTask = async (task: TaskInfo): Promise<boolean> => {
+    if (!samePlace(task.place, place)) return false;
+    const { path } = task.place;
+    const there = path !== undefined && fresh.current?.pages[path] !== undefined;
+    switch (task.kind) {
+      case "draft-talk":
+      case "draft-poster": {
+        const { paperPath, file } = draftOfTask(await taskResult(task.id));
+        newPage(parentOf(paperPath), file, readPage(file).title);
+        setMapView(false);
+        await dismissTask(task.id);
+        return true;
+      }
+      case "fill":
+        if (!path || !there) throw new Error(t("The page is gone."));
+        open(path);
+        return true;
+      case "citations":
+        // The panel reads the verdicts, also of a page that is gone.
+        if (path && there) open(path);
+        else if (!active) open(Object.keys(fresh.current?.pages ?? {})[0] ?? "");
+        setMapView(false);
+        setCheckScope(path && there ? "page" : "project");
+        chat.hide();
+        setChecking(true);
+        return true;
+      default:
+        return false;
+    }
   };
   /** The draft as the author keeps it: without the marks of where it came from. */
   const keepTheDraft = () =>
@@ -2444,6 +2482,9 @@ export default function App({
           onChangePage={changePage}
           works={references.works}
           notices={references.notices}
+          background={{ place, name: project.name }}
+          scope={checkScope}
+          onScope={setCheckScope}
           onMarks={setCheckMarks}
           onClose={() => setChecking(false)}
         />
@@ -2477,7 +2518,7 @@ export default function App({
           title={page.title.trim() || pageName(active ?? "")}
           paper={paperToDraft}
           source={assistantProps.source}
-          onDraft={runDraft}
+          onDraft={startDraft}
           onSettings={() => {
             setDrafting(false);
             setSettings("assistant");
@@ -2551,6 +2592,7 @@ export default function App({
       {chart?.dialog}
       {molecule?.dialog}
       {works.dialog}
+      <TaskTray app="cursive" onOpen={openTask} openPage={openPage} />
       {searching !== null && (
         <SearchDialog
           engine={searchEngine}

@@ -1,19 +1,19 @@
-import type { ChatMessage, SendTurn } from "@scholarkit/assistant";
+import type { TaskPlace, TaskRequest } from "@scholarkit/account-menu";
+import type { ChatMessage } from "@scholarkit/assistant";
 import {
   cellText,
   fieldName,
-  valueFromAnswer,
-  type CellValue,
   type Entry,
   type Field,
+  type FillData,
 } from "@scholarkit/editor/lib/database";
 import { readPage } from "@scholarkit/editor/lib/page-file";
 
 /**
  * Fill column: the assistant reads one entry's page and answers with its
  * value of a property, such as a paper's sample from its abstract and the
- * notes on it. One short model call per entry, without tools; the answer
- * is read for the property's kind, and the user accepts or rejects it.
+ * notes on it. The answer is read for the property's kind, and the user
+ * accepts or rejects it.
  */
 
 /** The most of a page the model reads: the start, where the abstract and notes usually are. */
@@ -75,22 +75,30 @@ Write in the language of the page.`;
   ];
 }
 
-/** Asks the model for one entry's value; null when the page doesn't say or the answer doesn't fit. */
-export async function fillValue(
-  send: SendTurn,
+/** The task that asks the model about each entry: one short question for each, without tools. */
+export function fillTask(
+  name: string,
+  place: TaskPlace,
   field: Field,
   ask: string,
-  entry: Entry,
-  source: string,
-  signal: AbortSignal,
-): Promise<CellValue> {
-  // A short, simple job: our server answers it with its small model.
-  const reply = await send(
-    fillMessages(field, ask, entry, source),
-    [],
-    () => {},
-    signal,
-    { small: true },
-  );
-  return valueFromAnswer(field, reply.content ?? "");
+  entries: { entry: Entry; source: string }[],
+): TaskRequest {
+  return {
+    app: "cursive",
+    kind: "fill",
+    name,
+    place,
+    data: {
+      field,
+      entries: entries.map(({ entry }) => entry.path),
+    } satisfies FillData,
+    work: {
+      kind: "turns",
+      turns: entries.map(({ entry, source }) => ({
+        messages: fillMessages(field, ask, entry, source),
+        // A short, simple job: our server answers it with its small model.
+        size: "small",
+      })),
+    },
+  };
 }

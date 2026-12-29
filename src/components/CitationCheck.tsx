@@ -1,3 +1,4 @@
+import type { TaskPlace } from "@scholarkit/account-menu";
 import {
   CitationPanel,
   type CheckRequest,
@@ -57,6 +58,9 @@ export function CitationCheckDock({
   onChangePage,
   works,
   notices,
+  background,
+  scope,
+  onScope,
   onMarks,
   onClose,
 }: {
@@ -78,12 +82,16 @@ export function CitationCheckDock({
   /** The works the project refers to, and which were retracted. */
   works: ProjectWork[];
   notices: Notices;
+  /** The project, as the list of work in the background names it. */
+  background: { place: TaskPlace; name: string };
+  /** What is checked: the open page or every page. */
+  scope: "page" | "project";
+  onScope: (scope: "page" | "project") => void;
   /** What to mark in the open page; the app draws it. */
   onMarks: (marks: CitationMark[]) => void;
   onClose: () => void;
 }) {
   const binders = useBinderSource();
-  const [scope, setScope] = useState<"page" | "project">("page");
   const [selected, setSelected] = useState<string | null>(null);
   /** A citation to show once its page is open. */
   const [pending, setPending] = useState<Cited | null>(null);
@@ -204,7 +212,7 @@ export function CitationCheckDock({
     value: scope,
     onChange: (id: string) => {
       setSelected(null);
-      setScope(id === "project" ? "project" : "page");
+      onScope(id === "project" ? "project" : "page");
     },
   };
 
@@ -216,6 +224,15 @@ export function CitationCheckDock({
         cited={cited}
         where={scope === "project" ? t("in this project") : t("on this page")}
         draft="page"
+        background={
+          scope === "project"
+            ? { app: "cursive", ...background }
+            : {
+                app: "cursive",
+                place: { ...background.place, ...(active && { path: active }) },
+                name: page?.title.trim() || t("Untitled"),
+              }
+        }
         scope={scopes}
         references={{
           rows,

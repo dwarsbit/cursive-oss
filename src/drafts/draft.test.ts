@@ -9,6 +9,8 @@ import {
   intoColumns,
   jsonIn,
   keepDraft,
+  draftOfTask,
+  draftTask,
   posterFile,
   talkFile,
   type PosterOptions,
@@ -99,6 +101,32 @@ describe("a drafted talk", () => {
     expect(user!.content).toContain("F1: Figure 1, Agreement with the advice");
     expect(user!.content).not.toContain("T1: Table 1");
     expect(user!.content).toContain("Paper: Triage trust\nAuthors: A. Visser\n");
+  });
+
+  it("is made from the task's answer alone, without the paper's text", () => {
+    const source = { title: "", properties: "author: A. Visser", markdown: "" };
+    const task = draftTask({ project: "p1" }, "Notes/Paper.md", source, paper, POSTER);
+    expect(task).toMatchObject({
+      kind: "draft-poster",
+      name: "Paper",
+      place: { project: "p1", path: "Notes/Paper.md" },
+    });
+    expect(JSON.stringify(task.data)).not.toContain(JSON.stringify(paper.text));
+    const reply = (content: string) => [
+      { reply: { role: "assistant" as const, content } },
+    ];
+    const { paperPath, file } = draftOfTask({
+      data: task.data!,
+      answers: reply(
+        '{"title": "Trust", "sections": [{"heading": "Results", "body": "78%"}]}',
+      ),
+    });
+    expect(paperPath).toBe("Notes/Paper.md");
+    expect(file).toContain("A. Visser");
+    expect(file).toContain("## Results");
+    expect(() =>
+      draftOfTask({ data: task.data!, answers: reply("Sorry, I can't.") }),
+    ).toThrow("incomplete");
   });
 
   it("becomes a presentation with each slide's source", () => {

@@ -2,11 +2,13 @@ import {
   AGREEMENT_DRAFT_PDF,
   AgreementProvider,
   AppSwitcher,
+  connectTasks,
   FeedbackProvider,
   onAccountChange,
   ProjectsPage,
   SupportProvider,
   systemDetails,
+  TaskTray,
   UpgradeProvider,
 } from "@scholarkit/account-menu";
 import {
@@ -404,6 +406,8 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
     [id],
   );
 
+  const place = useMemo(() => ({ project: id }), [id]);
+
   // Cursive's first real step, counted for this project's pages.
   const activation = useMemo(
     () => ({ project: id, report: () => void server.reportActivation() }),
@@ -421,6 +425,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
     <>
       <App
         store={store}
+        place={place}
         writing={writing}
         sites={sites}
         onOpenWork={info?.writable ? openWork : undefined}
@@ -525,6 +530,11 @@ export function Web() {
   }, [path]);
   const [account, setAccount] = useState<Account | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const signedIn = account !== null;
+  useEffect(
+    () => (signedIn ? connectTasks(server.tasks(true)) : undefined),
+    [signedIn],
+  );
 
   useEffect(() => {
     server.me().then(
@@ -588,7 +598,10 @@ export function Web() {
           {id ? (
             <ProjectAt key={id} id={id} account={account} />
           ) : (
-            <Projects account={account} />
+            <>
+              <Projects account={account} />
+              <TaskTray app="cursive" />
+            </>
           )}
         </FeedbackProvider>
       </SupportProvider>
