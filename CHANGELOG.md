@@ -2,10 +2,13 @@
 
 ## 0.36.0 (unreleased)
 
+- **Solve and plot**: click an equation to solve it, see the steps, plot it or have your own steps checked, as in our new app Formula. The answer or the plot goes under it on the page. Point at a plot and choose **Edit plot** to change it.
+- **Charts**: choose **Make a chart** in the menu of a table or a database, or type `/chart` for data from Excel, Google Sheets or a CSV file. Pick bars, a box plot, a histogram, a scatter plot or a line, as in our new app Chart. When the table on the page changes, a note offers to update the chart.
 - **Work in the background**: drafting a talk or poster, checking citations and **Fill column** go on while you write, and also when you close Cursive, if you use our model. A button at the bottom right shows how far they are, and a card says when one is ready. You see the work from your other Scholarkit apps there too. Results wait for you for 7 days.
 - **Do not index**: a new switch in the **Publish** dialog keeps a site out of search engines, with its pictures and files. It's off until you turn it on.
 - **History after a break**: in the browser, a page's history goes by the days you worked on the project, so one you leave alone for months keeps its snapshots. When you start again, the pages as you left them are kept too. Snapshots now count toward your storage, and the oldest ones make room when it's full.
 - **Dates**: a date in a page's properties or in a database shows one calendar icon, beside its name, instead of two.
+- **App list**: the list behind Cursive's icon has our two new apps: Formula, for math, and Chart, for charts of your data.
 - **Fixed**: lists you choose from, such as a poster's size, have a border and padding everywhere.
 - **Fixed**: a window stays open when you cancel choosing a file, such as a logo in **Customize site**.
 - **Fixed**: menus have a thin border again, not a double one.
