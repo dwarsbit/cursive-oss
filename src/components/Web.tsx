@@ -96,7 +96,17 @@ function go(path: string) {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-const openUrl = (url: string) => void window.open(url, "_blank", "noopener");
+const openUrl = (url: string | Promise<string>) => {
+  if (typeof url === "string") return void window.open(url, "_blank", "noopener");
+  // An address that is still on its way gets its tab now: a browser blocks one after the wait.
+  const tab = window.open("about:blank", "_blank");
+  if (tab) tab.opener = null;
+  url.then(
+    (known) =>
+      tab ? tab.location.replace(known) : window.open(known, "_blank", "noopener"),
+    () => tab?.close(),
+  );
+};
 
 /** The avatar at the end of the header, as in the desktop app, without its syncing: here the account holds every project. */
 const accountMenu = (account: Account, place?: "settings") => (

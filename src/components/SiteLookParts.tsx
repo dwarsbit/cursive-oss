@@ -135,3 +135,25 @@ export const lookOffer = (): UpgradeOffer => ({
   ),
   highlight: t("Your own colors and fonts on Cursive sites"),
 });
+
+/** A site with a password, on Plus and Pro, or with a list of people, on Pro. */
+export const accessOffer = (kind: "open" | "password" | "list") => (): UpgradeOffer =>
+  kind === "list"
+    ? {
+        plan: "pro",
+        feature: t("Sites for people on a list"),
+        title: t("Choose who can view your sites with Pro"),
+        sentence: t(
+          "Only people on your list open the site, with their email address and a code. You see who signed in, and you can take someone off at any time.",
+        ),
+        highlight: t("Cursive sites for people on your list"),
+      }
+    : {
+        plan: "plus",
+        feature: t("Sites with a password"),
+        title: t("Close your sites with a password with Plus"),
+        sentence: t(
+          "Only people with the password open the site, its pictures and its files. Change the password and everyone is signed out.",
+        ),
+        highlight: t("Cursive sites with a password"),
+      };

@@ -517,7 +517,10 @@ export function Desktop() {
   };
 
   const openUrl = useCallback(
-    (url: string) => void invoke("open_in_browser", { url }).catch(() => {}),
+    (url: string | Promise<string>) =>
+      void Promise.resolve(url)
+        .then((known) => invoke("open_in_browser", { url: known }))
+        .catch(() => {}),
     [],
   );
 

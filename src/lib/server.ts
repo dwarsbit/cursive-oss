@@ -35,6 +35,34 @@ export interface Site {
   map?: boolean;
   /** Where the owner's sites page shows the site. A server from before pins leaves it out. */
   placement?: SitePlacement;
+  /** The site has a password or a list of people. An open one, and an older server, leave it out. */
+  closed?: boolean;
+}
+
+/** Who can view a site: anyone with the address, with the password, or people on a list. */
+export type SiteAccessKind = "open" | "password" | "list";
+
+/** A line of a site's list. */
+export interface SiteReader {
+  id: string;
+  /** An address, or an ending such as "@student.example.edu". */
+  email: string;
+  name: string;
+  /** When this address last signed in; null for one that hasn't, and for an ending. */
+  signedInAt: string | null;
+  /** How many people with an ending are signed in. */
+  signedIn: number;
+}
+
+export interface SiteAccess {
+  kind: SiteAccessKind;
+  /** Only for the owner, as is the list. */
+  password: string | null;
+  readers: SiteReader[];
+  /** What the owner's plan gives. */
+  allowed: { password: boolean; list: boolean };
+  /** Whether people can sign in by email: "agreement" waits for the processor agreement. */
+  list: "ready" | "agreement" | "off";
 }
 
 /** On the owner's sites page: pinned as a card, in the list, or left off. */
@@ -272,6 +300,59 @@ export class Server extends AccountServer {
     };
   }
 
+  /** Who can view the project's site. Fails with 404 while the feature is hidden. */
+  siteAccess(id: string): Promise<SiteAccess> {
+    return this.call("GET", `${sitePath(id)}/access`);
+  }
+
+  /** Changes it at once, without publishing. Without a password the site keeps the one it had. */
+  setSiteAccess(
+    id: string,
+    kind: SiteAccessKind,
+    password?: string,
+  ): Promise<SiteAccess> {
+    return this.call("PUT", `${sitePath(id)}/access`, {
+      json: { kind, ...(password ? { password } : {}) },
+    });
+  }
+
+  addSiteReaders(
+    id: string,
+    readers: { email: string; name: string }[],
+  ): Promise<SiteAccess> {
+    return this.call("POST", `${sitePath(id)}/readers`, { json: { readers } });
+  }
+
+  removeSiteReader(id: string, reader: string): Promise<SiteAccess> {
+    return this.call("DELETE", `${sitePath(id)}/readers/${encodeURIComponent(reader)}`);
+  }
+
+  /** The owner's classes in Primer, and the people in one, to copy to a site's list. */
+  async siteClasses(
+    id: string,
+  ): Promise<{ id: string; name: string; people: number }[]> {
+    const answer = await this.call<{
+      classes: { id: string; name: string; people: number }[];
+    }>("GET", `${sitePath(id)}/classes`);
+    return answer.classes;
+  }
+  async siteClassPeople(
+    id: string,
+    group: string,
+  ): Promise<{ email: string; name: string }[]> {
+    const answer = await this.call<{ people: { email: string; name: string }[] }>(
+      "GET",
+      `${sitePath(id)}/classes/${encodeURIComponent(group)}`,
+    );
+    return answer.people;
+  }
+
+  /** An address that lets this person's browser in to a closed site, once and soon. */
+  async openSite(id: string): Promise<string> {
+    const answer = await this.call<{ url: string }>("POST", `${sitePath(id)}/open`);
+    return answer.url;
+  }
+
   /** Who signed in to the project's published tutorial, with their progress and work. */
   learners(id: string): Promise<Learners> {
     return this.call("GET", `/api/projects/${encodeURIComponent(id)}/learners`);
@@ -296,6 +377,8 @@ export class Server extends AccountServer {
     );
   }
 }
+
+const sitePath = (id: string) => `/api/projects/${encodeURIComponent(id)}/site`;
 
 const learnerPath = (id: string, learnerId: string) =>
   `/api/projects/${encodeURIComponent(id)}/learners/${encodeURIComponent(learnerId)}`;

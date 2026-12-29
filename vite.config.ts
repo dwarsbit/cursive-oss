@@ -47,6 +47,7 @@ export default defineConfig(({ mode, command }) => ({
     __CHART__: inBuild("chart", command),
     __CHART_TESTS__: inBuild("chart-tests", command),
     __MOLECULE__: inBuild("molecule", command),
+    __PROTECTED_SITES__: inBuild("protected-sites", command),
   },
   resolve: {
     alias: [

@@ -9,6 +9,8 @@ declare const __CHART__: boolean;
 declare const __CHART_TESTS__: boolean;
 /** The same for Molecule. */
 declare const __MOLECULE__: boolean;
+/** The same for sites with a password or a list of people. */
+declare const __PROTECTED_SITES__: boolean;
 
 interface ImportMetaEnv {
   /** Sentry DSN for error reports; unset: none are sent (src/lib/monitoring.ts). */

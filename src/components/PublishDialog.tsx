@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Globe,
   Link2,
+  Lock,
   Network,
   Pin,
   Users,
@@ -29,7 +30,9 @@ import {
   QUIET_BUTTON,
 } from "@scholarkit/editor/components/Dialog";
 import { Segmented, Switch } from "@scholarkit/settings";
+import { isShown } from "@scholarkit/features";
 import { LearnersDialog } from "./LearnersDialog";
+import { ACCESS_KINDS, SiteAccessDialog } from "./SiteAccessDialog";
 import { CustomizeSite, lookSummary } from "./CustomizeSite";
 import { PlansLink, ThemeOption } from "./SiteLookParts";
 import { cn } from "@scholarkit/editor/lib/cn";
@@ -37,6 +40,7 @@ import {
   MAX_PINNED_SITES,
   type SaveFile,
   type Server,
+  type SiteAccess,
   type SitePlacement,
   type SiteState,
   type SiteStyleState,
@@ -61,7 +65,10 @@ const PLACEMENTS: { id: SitePlacement; label: string; hint: string }[] = [
 ];
 
 /** The dialog's first page, and the pages its rows open. */
-type Page = "main" | "address" | "domain" | "theme" | "placement";
+type Page = "main" | "access" | "address" | "domain" | "theme" | "placement";
+
+/** Whether this build has sites with a password or a list, and they may show. */
+const hasAccess = __PROTECTED_SITES__ && isShown("protected-sites");
 
 /** An address as people say it: without the scheme. */
 const shortUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -96,7 +103,8 @@ export function PublishDialog({
   server: Server;
   projectId: string;
   prepare?: () => Promise<void>;
-  openUrl: (url: string) => void;
+  /** Opens an address in the browser, now or once it is known. */
+  openUrl: (url: string | Promise<string>) => void;
   /** Opens the account page, where the username is changed. */
   openAccount: () => void;
   /** Opens the plans on the account page. */
@@ -117,6 +125,7 @@ export function PublishDialog({
   const [look, setLook] = useState<SiteStyleState | null>(null);
   const [domains, setDomains] = useState<OwnDomainState | null>(null);
   const domainClient = useMemo(() => server.siteDomain(projectId), [server, projectId]);
+  const [access, setAccess] = useState<SiteAccess | null>(null);
   const [customizing, setCustomizing] = useState(false);
   const savedLook = useCallback((state: SiteStyleState) => setLook(state), []);
   const [page, setPage] = useState<Page>("main");
@@ -143,6 +152,12 @@ export function PublishDialog({
       (loaded) => current && setLook(loaded),
       () => undefined,
     );
+    // Hidden, or a server from before closed sites: the row stays away.
+    if (hasAccess)
+      server.siteAccess(projectId).then(
+        (loaded) => current && setAccess(loaded),
+        () => undefined,
+      );
     return () => {
       current = false;
     };
@@ -257,6 +272,21 @@ export function PublishDialog({
         onSaved={savedLook}
         openPlans={openPlans}
         onBack={() => setCustomizing(false)}
+        onClose={onClose}
+      />
+    );
+  }
+
+  if (access && page === "access") {
+    return (
+      <SiteAccessDialog
+        server={server}
+        projectId={projectId}
+        initial={access}
+        url={site && liveUrl(site, domain)}
+        openPlans={openPlans}
+        onChange={setAccess}
+        onBack={back}
         onClose={onClose}
       />
     );
@@ -461,6 +491,16 @@ export function PublishDialog({
     );
   }
 
+  const accessKind = access?.kind ?? (site?.closed ? null : "open");
+  // A closed site opens without its gate for the people in the project.
+  const openSite = () => {
+    if (!site) return;
+    if (accessKind === "open") return openUrl(liveUrl(site, domain));
+    const url = server.openSite(projectId);
+    url.catch((error: unknown) => setProblem(messageOf(error)));
+    openUrl(url);
+  };
+
   const accent = (look?.allowed.look && look.style.accent) || "#9a4a1c";
   const placementName = t(
     PLACEMENTS.find((option) => option.id === placement)?.label ?? "",
@@ -495,11 +535,16 @@ export function PublishDialog({
               day: day(site.publishedAt),
             },
           )}
-          openUrl={openUrl}
+          closed={accessKind !== "open"}
+          onOpen={openSite}
         />
       ) : (
         <p className="mt-1.5 text-[13px] text-muted-foreground">
-          {t("Anyone with the address can read the site.")}
+          {accessKind === "password"
+            ? t("Only people with the password can view the site.")
+            : accessKind === "list"
+              ? t("Only people on your list can view the site.")
+              : t("Anyone with the address can read the site.")}
         </p>
       )}
 
@@ -519,6 +564,18 @@ export function PublishDialog({
           {!site && <div className="mt-3">{addressField}</div>}
 
           <div className={ROWS}>
+            {access && (
+              <Row
+                id="access"
+                icon={Lock}
+                label={t("Who can view")}
+                onOpen={() => open("access")}
+              >
+                <span className="truncate">
+                  {t(ACCESS_KINDS.find(({ id }) => id === access.kind)?.label ?? "")}
+                </span>
+              </Row>
+            )}
             {site && (
               <Row
                 id="address"
@@ -743,11 +800,14 @@ function DomainPill({ info }: { info: OwnDomainInfo }) {
 function StatusStrip({
   url,
   meta,
-  openUrl,
+  closed,
+  onOpen,
 }: {
   url: string;
   meta: string;
-  openUrl: (url: string) => void;
+  /** The site has a password or a list of people. */
+  closed: boolean;
+  onOpen: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -759,13 +819,16 @@ function StatusStrip({
     "grid size-7 flex-none place-items-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground";
   return (
     <div className="mt-3 flex items-center gap-2 rounded-lg bg-muted py-1.5 pr-1.5 pl-3 text-[13px]">
-      <span className="size-1.5 flex-none rounded-full bg-success" aria-hidden="true" />
+      {closed ? (
+        <Lock className="size-3.5 flex-none text-success" aria-hidden />
+      ) : (
+        <span
+          className="size-1.5 flex-none rounded-full bg-success"
+          aria-hidden="true"
+        />
+      )}
       <span className="min-w-0 flex-1 truncate">
-        <button
-          type="button"
-          className="font-medium hover:underline"
-          onClick={() => openUrl(url)}
-        >
+        <button type="button" className="font-medium hover:underline" onClick={onOpen}>
           {shortUrl(url)}
         </button>{" "}
         <span className="text-xs text-muted-foreground">· {meta}</span>
@@ -793,7 +856,7 @@ function StatusStrip({
         className={iconButton}
         aria-label={t("Open site")}
         title={t("Open site")}
-        onClick={() => openUrl(url)}
+        onClick={onOpen}
       >
         <ExternalLink className="size-3.5" aria-hidden />
       </button>
