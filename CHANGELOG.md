@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.36.0 (unreleased)
+## 0.36.0 (2026-12-29)
 
 - **Solve and plot**: click an equation to solve it, see the steps, plot it or have your own steps checked, as in our new app Formula. The answer or the plot goes under it on the page. Point at a plot and choose **Edit plot** to change it.
 - **Charts**: choose **Make a chart** in the menu of a table or a database, or type `/chart` for data from Excel, Google Sheets or a CSV file. Pick bars, a box plot, a histogram, a scatter plot or a line, as in our new app Chart. When the table on the page changes, a note offers to update the chart.
