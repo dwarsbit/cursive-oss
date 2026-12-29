@@ -482,6 +482,8 @@ export function CustomizeSite({
       className="fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none flex-col bg-background p-0 text-foreground"
       aria-labelledby="customize-title"
       onCancel={(event) => {
+        // Closing a file picker without a file sends a cancel of its own through here.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         onBack();
       }}

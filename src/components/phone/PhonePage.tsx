@@ -119,6 +119,7 @@ export function PhonePage({
       addFiles,
       canAddFiles: writing && canAddFiles,
       symbols: symbolHost,
+      lessons: true,
     }),
     [pages, files, path, onOpen, fileUrl, addFiles, writing, canAddFiles],
   );

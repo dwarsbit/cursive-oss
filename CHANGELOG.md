@@ -3,6 +3,11 @@
 ## 0.36.0 (unreleased)
 
 - **Do not index**: a new switch in the **Publish** dialog keeps a site out of search engines, with its pictures and files. It's off until you turn it on.
+- **History after a break**: in the browser, a page's history goes by the days you worked on the project, so one you leave alone for months keeps its snapshots. When you start again, the pages as you left them are kept too. Snapshots now count toward your storage, and the oldest ones make room when it's full.
+- **Dates**: a date in a page's properties or in a database shows one calendar icon, beside its name, instead of two.
+- **Fixed**: lists you choose from, such as a poster's size, have a border and padding everywhere.
+- **Fixed**: a window stays open when you cancel choosing a file, such as a logo in **Customize site**.
+- **Fixed**: menus have a thin border again, not a double one.
 
 ## 0.35.3 (2026-12-28)
 

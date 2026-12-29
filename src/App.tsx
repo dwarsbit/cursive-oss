@@ -1714,6 +1714,7 @@ export default function App({
             }
           : undefined,
       symbols: symbolHost,
+      lessons: true,
       works: store.writeFile
         ? {
             create: createWork,
