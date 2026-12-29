@@ -4,10 +4,12 @@
  * and in the menu that cites a work.
  */
 
+import { fileNotification } from "@scholarkit/account-menu";
 import {
   formatNoticeDay,
   NoticeLink,
   NoticePill,
+  noticesToFile,
   useNotices,
   type CitationMark,
   type Cited,
@@ -68,7 +70,10 @@ export function useReferenceMarks(
       ),
     [pages, active, own],
   );
-  const notices = useNotices(project, works, source?.paperNotices);
+  const notices = useNotices(project, works, source?.paperNotices, (fresh) =>
+    // Also into the account's notifications, for a project that is in the account.
+    noticesToFile(fresh, works).forEach(fileNotification),
+  );
 
   const marks = useMemo<CitationMark[]>(() => {
     const marked = works.flatMap((work) => {

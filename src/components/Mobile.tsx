@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type ComponentProps,
 } from "react";
+import { connectNotifications } from "@scholarkit/account-menu";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { AssistantError, serverTurn } from "@scholarkit/assistant";
@@ -302,6 +303,8 @@ function OpenProject({
   const online = useSyncExternalStore(subscribeOnline, isOnline);
   const [writable, setWritable] = useState(true);
   const presence = usePresence(store.withPresence, account.id);
+  // The account's notifications, under the bell beside the avatar.
+  useEffect(() => connectNotifications(server.tasks(false)), []);
   useEffect(() => {
     let current = true;
     void projectInfo(id)().then(

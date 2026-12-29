@@ -28,6 +28,7 @@ import {
   AppSwitcher,
   connectTasks,
   FeedbackProvider,
+  setSystemNotifier,
   SupportProvider,
   systemDetails,
   TaskTray,
@@ -332,6 +333,14 @@ export function Desktop() {
   useEffect(
     () => (signedIn ? connectTasks(server.tasks(false)) : undefined),
     [signedIn],
+  );
+  // What arrives in the account's notifications while the window is in the background.
+  useEffect(
+    () =>
+      setSystemNotifier((title, body) => {
+        void invoke("system_notify", { title, body }).catch(() => {});
+      }),
+    [],
   );
   const [account, setAccount] = useState<Account | null>(null);
   const [session, setSession] = useState<Session | null>(null);

@@ -164,6 +164,7 @@ import { PosterStage } from "@/posters/PosterStage";
 import {
   dismissTask,
   samePlace,
+  setOpenProject,
   taskResult,
   TaskTray,
   type TaskInfo,
@@ -446,6 +447,12 @@ export default function App({
   /** Opens another page of Scholarkit, outside this app. */
   openPage?: (path: string) => void;
 }) {
+  // What happens in the open project shows in it: its notifications get no card here.
+  const accountProject = place?.project ?? null;
+  useEffect(() => {
+    setOpenProject(accountProject);
+    return () => setOpenProject(null);
+  }, [accountProject]);
   const [project, setProject] = useState<Project | null>(null);
   // The project as of the last change, also before the screen shows it:
   // changes from elsewhere can arrive several at a time.

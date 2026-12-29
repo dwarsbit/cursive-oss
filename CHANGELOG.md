@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.0 (unreleased)
+
+- **Notifications**: a bell beside your account lists what happened in your projects and your account: an invite to a project or a team, a source that was retracted, your own domain going live or breaking, a payment that failed. Accept or decline an invite right in the list. A card at the bottom right says what arrives while you work, and the desktop app shows a notification of your computer while its window is in the background. Choose what comes in the apps, on your phone and by email under **Notifications** on your account page.
+
 ## 0.36.1 (2026-12-29)
 
 - **Opening Cursive in the browser**: the list of your projects shows the Scholarkit loader while it opens, as a project does. It showed only a line of text.
