@@ -10,6 +10,7 @@ import {
   Lock,
   Network,
   Pin,
+  SearchX,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -60,7 +61,7 @@ const PLACEMENTS: { id: SitePlacement; label: string; hint: string }[] = [
   {
     id: "off",
     label: msg("Leave it off"),
-    hint: msg("Only people with the address find it."),
+    hint: msg("It stays online at its address."),
   },
 ];
 
@@ -117,6 +118,7 @@ export function PublishDialog({
   const [theme, setTheme] = useState<SiteTheme>("default");
   const [map, setMap] = useState(false);
   const [placement, setPlacement] = useState<SitePlacement>("list");
+  const [noindex, setNoindex] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [learners, setLearners] = useState(false);
@@ -144,6 +146,7 @@ export function PublishDialog({
         setTheme(!loaded.themes || loaded.themes.includes(kept) ? kept : "default");
         setMap(loaded.site?.map ?? false);
         setPlacement(loaded.site?.placement ?? "list");
+        setNoindex(loaded.site?.noindex ?? false);
       },
       (error: unknown) => current && setProblem(messageOf(error)),
     );
@@ -220,6 +223,7 @@ export function PublishDialog({
         theme,
         map,
         state?.pinned === undefined ? undefined : placement,
+        noindex,
       );
       // The first publish saves the username the dialog proposed.
       setState((known) => known && { ...known, site, usernameSaved: true });
@@ -246,7 +250,15 @@ export function PublishDialog({
     ? shortUrl(site.url)
     : shortUrl(`${state?.baseUrl ?? ""}${slug}`);
   const themeName = SITE_THEMES.find((option) => option.id === theme)?.name ?? "";
-  const pending = pendingChanges(site, { slug, theme, map, placement });
+  const accessKind = access?.kind ?? (site?.closed ? null : "open");
+  const pending = pendingChanges(site, {
+    slug,
+    theme,
+    map,
+    placement,
+    // Always on for a closed site, so there is nothing to publish again for.
+    noindex: accessKind === "open" ? noindex : (site?.noindex ?? false),
+  });
   const ownerPage = shortUrl(state?.ownerPageUrl ?? state?.baseUrl ?? "");
   const pinsFull =
     state?.pinned !== undefined &&
@@ -491,7 +503,6 @@ export function PublishDialog({
     );
   }
 
-  const accessKind = access?.kind ?? (site?.closed ? null : "open");
   // A closed site opens without its gate for the people in the project.
   const openSite = () => {
     if (!site) return;
@@ -648,6 +659,30 @@ export function PublishDialog({
               {pending.map && <ChangedPill />}
               <Switch checked={map} onChange={setMap} label={t("Add a map")} />
             </div>
+            {/* A server from before this setting says nothing about it. */}
+            {(!site || site.noindex !== undefined) && (
+              <div className={ROW}>
+                <SearchX
+                  className="size-4 flex-none text-muted-foreground"
+                  aria-hidden
+                />
+                <span className="w-24 flex-none font-medium">{t("Do not index")}</span>
+                <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                  {accessKind !== "open"
+                    ? t("Always on when protected")
+                    : noindex
+                      ? t("Search engines skip the site")
+                      : t("Search engines can find it")}
+                </span>
+                {pending.noindex && <ChangedPill />}
+                <Switch
+                  checked={noindex || accessKind !== "open"}
+                  onChange={setNoindex}
+                  disabled={accessKind !== "open"}
+                  label={t("Do not index")}
+                />
+              </div>
+            )}
           </div>
 
           {site && (

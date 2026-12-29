@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.0 (unreleased)
+
+- **Do not index**: a new switch in the **Publish** dialog keeps a site out of search engines, with its pictures and files. It's off until you turn it on.
+
 ## 0.35.3 (2026-12-28)
 
 - **App list**: the list behind Cursive's icon at the top left shows the main apps and the smaller ones side by side, so it fits on your screen. **Dashboard** opens all your projects, and **Scholarkit home** and **Documentation** open our website.

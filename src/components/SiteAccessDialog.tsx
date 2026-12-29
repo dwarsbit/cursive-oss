@@ -24,7 +24,7 @@ export const ACCESS_KINDS: { id: SiteAccessKind; label: string; hint: string }[]
   {
     id: "open",
     label: msg("Anyone with the address"),
-    hint: msg("The site is public, and search engines can find it."),
+    hint: msg("The site is public."),
   },
   {
     id: "password",

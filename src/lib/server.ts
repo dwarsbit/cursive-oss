@@ -35,6 +35,8 @@ export interface Site {
   map?: boolean;
   /** Where the owner's sites page shows the site. A server from before pins leaves it out. */
   placement?: SitePlacement;
+  /** Search engines are asked to leave the site out. An older server leaves it out. */
+  noindex?: boolean;
   /** The site has a password or a list of people. An open one, and an older server, leave it out. */
   closed?: boolean;
 }
@@ -246,6 +248,7 @@ export class Server extends AccountServer {
     theme?: string,
     map?: boolean,
     placement?: SitePlacement,
+    noindex?: boolean,
   ): Promise<Site> {
     return this.call("POST", `/api/projects/${encodeURIComponent(id)}/site`, {
       json: {
@@ -253,6 +256,7 @@ export class Server extends AccountServer {
         ...(theme ? { theme } : {}),
         ...(map === undefined ? {} : { map }),
         ...(placement ? { placement } : {}),
+        ...(noindex === undefined ? {} : { noindex }),
       },
     });
   }

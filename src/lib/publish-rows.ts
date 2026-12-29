@@ -8,6 +8,7 @@ export interface PublishChoices {
   theme: SiteTheme;
   map: boolean;
   placement: SitePlacement;
+  noindex: boolean;
 }
 
 /** The rows whose choice differs from the published site: they change when it is published again. */
@@ -16,18 +17,27 @@ export interface PendingChanges {
   look: boolean;
   map: boolean;
   placement: boolean;
+  noindex: boolean;
 }
 
 export function pendingChanges(
   site: Site | null,
   choices: PublishChoices,
 ): PendingChanges {
-  if (!site) return { address: false, look: false, map: false, placement: false };
+  if (!site)
+    return {
+      address: false,
+      look: false,
+      map: false,
+      placement: false,
+      noindex: false,
+    };
   return {
     address: choices.slug.trim().toLowerCase() !== site.slug,
     look: siteThemeOf(site.theme) !== choices.theme,
     map: (site.map ?? false) !== choices.map,
     placement: site.placement !== undefined && site.placement !== choices.placement,
+    noindex: site.noindex !== undefined && site.noindex !== choices.noindex,
   };
 }
 

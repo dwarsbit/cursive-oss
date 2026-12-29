@@ -11,6 +11,7 @@ const site: Site = {
   theme: "default",
   map: false,
   placement: "pin",
+  noindex: false,
 };
 
 const same = {
@@ -18,6 +19,7 @@ const same = {
   theme: "default",
   map: false,
   placement: "pin",
+  noindex: false,
 } as const;
 
 const domain = (status: OwnDomainInfo["status"]): OwnDomainInfo => ({
@@ -51,8 +53,15 @@ describe("pendingChanges", () => {
         theme: "default",
         map: true,
         placement: "list",
+        noindex: true,
       }),
-    ).toEqual({ address: true, look: false, map: true, placement: true });
+    ).toEqual({
+      address: true,
+      look: false,
+      map: true,
+      placement: true,
+      noindex: true,
+    });
   });
 
   it("reads the address as the server saves it: trimmed, lowercase", () => {
@@ -64,6 +73,11 @@ describe("pendingChanges", () => {
   it("leaves placement alone on a server from before pins", () => {
     const old = { ...site, placement: undefined };
     expect(pendingChanges(old, { ...same, placement: "off" }).placement).toBe(false);
+  });
+
+  it("leaves search engines alone on a server from before that setting", () => {
+    const old = { ...site, noindex: undefined };
+    expect(pendingChanges(old, { ...same, noindex: true }).noindex).toBe(false);
   });
 
   it("reads a site from before maps as without one", () => {
