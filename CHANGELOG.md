@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.36.1 (unreleased)
+## 0.36.1 (2026-12-29)
 
 - **Opening Cursive in the browser**: the list of your projects shows the Scholarkit loader while it opens, as a project does. It showed only a line of text.
 
