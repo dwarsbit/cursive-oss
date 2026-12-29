@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.1 (unreleased)
+
+- **Opening Cursive in the browser**: the list of your projects shows the Scholarkit loader while it opens, as a project does. It showed only a line of text.
+
 ## 0.36.0 (2026-12-29)
 
 - **Solve and plot**: click an equation to solve it, see the steps, plot it or have your own steps checked, as in our new app Formula. The answer or the plot goes under it on the page. Point at a plot and choose **Edit plot** to change it.
