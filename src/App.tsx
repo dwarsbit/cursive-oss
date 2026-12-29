@@ -136,6 +136,7 @@ import {
   WorkspaceProvider,
   type DatabaseHost,
   type DatabaseStart,
+  type SitesHost,
   type Workspace,
 } from "@scholarkit/editor/lib/workspace";
 import {
@@ -378,10 +379,13 @@ export default function App({
   activation,
   writing,
   onOpenWork,
+  sites,
 }: {
   store: ProjectStore;
   /** Opens a picture of the project in the small app it was made in, such as Automata. */
   onOpenWork?: (path: string) => void;
+  /** The published sites below the project's own. Keep it the same object. */
+  sites?: SitesHost;
   /**
    * Cursive's first real step, signed in: ACTIVATION_WORDS of your own typed on ACTIVATION_PAGES
    * pages. `project` tells this project's pages from another's on this device.
@@ -1719,6 +1723,7 @@ export default function App({
           }
         : undefined,
       openWork: onOpenWork,
+      sites,
       writing,
     }),
     [
@@ -1743,6 +1748,7 @@ export default function App({
       editWork,
       drawnBy,
       onOpenWork,
+      sites,
       writing,
     ],
   );

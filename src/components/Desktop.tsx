@@ -10,6 +10,7 @@ import { HEADER_BUTTON } from "@scholarkit/editor/components/Dialog";
 import { ProjectPicker } from "@/components/ProjectPicker";
 import { usePosterSite } from "@/posters/use-site";
 import { PublishDialog } from "@/components/PublishDialog";
+import { useSitesHost } from "@/lib/sites-host";
 import { ShareDialog } from "@scholarkit/editor/components/ShareDialog";
 import { desktopStore } from "@/lib/desktop-store";
 import { liveFolder, type LiveFolder } from "@/lib/live-folder";
@@ -353,6 +354,7 @@ export function Desktop() {
     [workProject],
   );
   // A poster's QR code opens its page on the project's site; loaded again after publishing.
+  const sites = useSitesHost(signedIn ? server : null, session?.projectId);
   const posterSite = usePosterSite(
     signedIn ? server : null,
     session?.projectId ?? null,
@@ -740,6 +742,7 @@ export function Desktop() {
             key={session.id}
             store={session.appStore}
             writing={writing}
+            sites={sites}
             onOpenWork={workProject ? openWork : undefined}
             posterSite={posterSite}
             switcher={

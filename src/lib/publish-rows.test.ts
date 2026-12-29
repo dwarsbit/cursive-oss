@@ -12,6 +12,7 @@ const site: Site = {
   map: false,
   placement: "pin",
   noindex: false,
+  parent: null,
 };
 
 const same = {
@@ -20,6 +21,7 @@ const same = {
   map: false,
   placement: "pin",
   noindex: false,
+  parent: null,
 } as const;
 
 const domain = (status: OwnDomainInfo["status"]): OwnDomainInfo => ({
@@ -54,6 +56,7 @@ describe("pendingChanges", () => {
         map: true,
         placement: "list",
         noindex: true,
+        parent: null,
       }),
     ).toEqual({
       address: true,
@@ -102,5 +105,16 @@ describe("pinsWith", () => {
   it("counts this site when it is pinned", () => {
     expect(pinsWith(2, "pin")).toBe(3);
     expect(pinsWith(2, "list")).toBe(2);
+  });
+});
+
+describe("where the site goes", () => {
+  it("waits for publishing when it goes below another site, or back", () => {
+    expect(pendingChanges(site, { ...same, parent: "courses" }).address).toBe(true);
+    const below = { ...site, parent: "courses" };
+    expect(pendingChanges(below, same).address).toBe(true);
+    expect(pendingChanges(below, { ...same, parent: "courses" }).address).toBe(false);
+    // A server from before it says nothing of it.
+    expect(pendingChanges({ ...site, parent: undefined }, same).address).toBe(false);
   });
 });

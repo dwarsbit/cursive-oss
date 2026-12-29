@@ -25,7 +25,8 @@ import {
   PRIMARY_BUTTON,
 } from "@scholarkit/editor/components/Dialog";
 import { usePosterSite } from "@/posters/use-site";
-import { PublishDialog } from "@/components/PublishDialog";
+import { PublishDialog, type PublishPage } from "@/components/PublishDialog";
+import { useSitesHost } from "@/lib/sites-host";
 import { ShareDialog } from "@scholarkit/editor/components/ShareDialog";
 import { usePresence } from "@/lib/presence";
 import {
@@ -307,9 +308,24 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
   const writing = useMemo(() => writingChecks(id, server.checkGrammar), [id]);
   const [info, setInfo] = useState<ServerProject | null>(null);
   const [saved, setSaved] = useState(true);
-  const [publishing, setPublishing] = useState(false);
+  // A team that turned publishing off hides it; sites already up stay.
+  const mayPublish = info?.role === "owner" && info.policies?.publishing !== false;
+  // `?publish=access` opens the Publish dialog on who can view the site, as the overview of sites
+  // in the account does.
+  const [publishing, setPublishing] = useState<PublishPage | null>(() =>
+    new URLSearchParams(window.location.search).get("publish") === "access"
+      ? "access"
+      : null,
+  );
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("publish")) return;
+    url.searchParams.delete("publish");
+    window.history.replaceState(null, "", url);
+  }, []);
   // A poster's QR code opens its page on the project's site; loaded again after publishing.
-  const posterSite = usePosterSite(server, id, publishing);
+  const posterSite = usePosterSite(server, id, publishing !== null);
+  const sites = useSitesHost(server, id);
   const [sharing, setSharing] = useState(false);
   const presence = usePresence(store.withPresence, account.id);
   const assistant = useMemo(
@@ -406,6 +422,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
       <App
         store={store}
         writing={writing}
+        sites={sites}
         onOpenWork={info?.writable ? openWork : undefined}
         posterSite={posterSite}
         onSwitchProject={() => go(ADDRESS.list)}
@@ -422,12 +439,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
         assistant={assistant}
         accountSettings={accountMenu(account, "settings")}
         onShare={info ? () => setSharing(true) : undefined}
-        // A team that turned publishing off hides it; sites already up stay.
-        onPublish={
-          info?.role === "owner" && info.policies?.publishing !== false
-            ? () => setPublishing(true)
-            : undefined
-        }
+        onPublish={mayPublish ? () => setPublishing("main") : undefined}
         actions={(ask) =>
           info && (
             <>
@@ -448,7 +460,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
           onClose={() => setSharing(false)}
         />
       )}
-      {publishing && (
+      {publishing && mayPublish && (
         <AgreementProvider
           client={server.agreements}
           name={account.name}
@@ -463,7 +475,8 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
             openAccount={() => openUrl(accountPage("/account"))}
             openPlans={() => openUrl(accountPage("/account#plan"))}
             saveFile={browserSaveFile}
-            onClose={() => setPublishing(false)}
+            start={publishing}
+            onClose={() => setPublishing(null)}
           />
         </AgreementProvider>
       )}

@@ -23,6 +23,7 @@ import {
   type OwnDomainState,
   useAgreement,
 } from "@scholarkit/account-menu";
+import { ConfirmDialog } from "@scholarkit/editor/components/ConfirmDialog";
 import {
   BUTTON,
   Dialog,
@@ -36,6 +37,7 @@ import { LearnersDialog } from "./LearnersDialog";
 import { ACCESS_KINDS, SiteAccessDialog } from "./SiteAccessDialog";
 import { CustomizeSite, lookSummary } from "./CustomizeSite";
 import { PlansLink, ThemeOption } from "./SiteLookParts";
+import { baseOf, shortUrl, SitePlace } from "./SitePlace";
 import { cn } from "@scholarkit/editor/lib/cn";
 import {
   MAX_PINNED_SITES,
@@ -47,6 +49,7 @@ import {
   type SiteStyleState,
 } from "@/lib/server";
 import { anyPending, liveUrl, pendingChanges, pinsWith } from "@/lib/publish-rows";
+import { hasNesting } from "@/lib/sites-host";
 import { SITE_THEMES, siteThemeOf, type SiteTheme } from "@/lib/site-themes";
 import { msg, t, tn } from "@scholarkit/i18n";
 
@@ -66,13 +69,12 @@ const PLACEMENTS: { id: SitePlacement; label: string; hint: string }[] = [
 ];
 
 /** The dialog's first page, and the pages its rows open. */
-type Page = "main" | "access" | "address" | "domain" | "theme" | "placement";
+export type PublishPage =
+  "main" | "access" | "address" | "domain" | "theme" | "placement";
+type Page = PublishPage;
 
 /** Whether this build has sites with a password or a list, and they may show. */
 const hasAccess = __PROTECTED_SITES__ && isShown("protected-sites");
-
-/** An address as people say it: without the scheme. */
-const shortUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", {
@@ -99,6 +101,7 @@ export function PublishDialog({
   openAccount,
   openPlans,
   saveFile,
+  start = "main",
   onClose,
 }: {
   server: Server;
@@ -111,6 +114,8 @@ export function PublishDialog({
   /** Opens the plans on the account page. */
   openPlans: () => void;
   saveFile: SaveFile;
+  /** The part to open on, once it is there; the first page when it isn't. */
+  start?: PublishPage;
   onClose: () => void;
 }) {
   const [state, setState] = useState<SiteState | null>(null);
@@ -119,6 +124,8 @@ export function PublishDialog({
   const [map, setMap] = useState(false);
   const [placement, setPlacement] = useState<SitePlacement>("list");
   const [noindex, setNoindex] = useState(false);
+  const [parent, setParent] = useState<string | null>(null);
+  const [unpublishing, setUnpublishing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [learners, setLearners] = useState(false);
@@ -130,7 +137,7 @@ export function PublishDialog({
   const [access, setAccess] = useState<SiteAccess | null>(null);
   const [customizing, setCustomizing] = useState(false);
   const savedLook = useCallback((state: SiteStyleState) => setLook(state), []);
-  const [page, setPage] = useState<Page>("main");
+  const [page, setPage] = useState<Page>(start);
   // The row a page was opened from, which takes the focus back.
   const [from, setFrom] = useState<Page | null>(null);
 
@@ -147,6 +154,7 @@ export function PublishDialog({
         setMap(loaded.site?.map ?? false);
         setPlacement(loaded.site?.placement ?? "list");
         setNoindex(loaded.site?.noindex ?? false);
+        setParent(loaded.site?.parent ?? null);
       },
       (error: unknown) => current && setProblem(messageOf(error)),
     );
@@ -168,6 +176,7 @@ export function PublishDialog({
 
   const site = state?.site ?? null;
   const published = site !== null;
+  const nesting = hasNesting ? state?.nesting : undefined;
 
   // The Own domain row sums up the domain; a server from before own domains has none.
   useEffect(() => {
@@ -224,18 +233,33 @@ export function PublishDialog({
         map,
         state?.pinned === undefined ? undefined : placement,
         noindex,
+        nesting && parent,
       );
       // The first publish saves the username the dialog proposed.
       setState((known) => known && { ...known, site, usernameSaved: true });
       if (site.placement) setPlacement(site.placement);
       setSlug(site.slug);
+      setParent(site.parent ?? null);
       setPage("main");
     });
 
   const unpublish = () =>
     run(async () => {
       await server.unpublish(projectId);
-      setState((known) => known && { ...known, site: null });
+      setParent(null);
+      setState(
+        (known) =>
+          known && {
+            ...known,
+            site: null,
+            // The sites below went back to the sites page.
+            ...(known.nesting
+              ? { nesting: { above: [], below: 0, front: false } }
+              : {}),
+          },
+      );
+      // What it can go below may be another list now.
+      server.site(projectId).then(setState, () => undefined);
       setDomains(null);
     });
 
@@ -246,9 +270,10 @@ export function PublishDialog({
       ? SITE_THEMES.find((option) => option.id === siteTheme)?.name
       : undefined;
 
-  const siteAddress = site
-    ? shortUrl(site.url)
-    : shortUrl(`${state?.baseUrl ?? ""}${slug}`);
+  /** What the address starts with, where the site goes now. */
+  const base = baseOf(nesting, parent, state?.baseUrl ?? "");
+  const above = nesting?.above.find((one) => one.projectId === parent);
+  const siteAddress = site ? shortUrl(site.url) : shortUrl(`${base}${slug}`);
   const themeName = SITE_THEMES.find((option) => option.id === theme)?.name ?? "";
   const accessKind = access?.kind ?? (site?.closed ? null : "open");
   const pending = pendingChanges(site, {
@@ -258,6 +283,7 @@ export function PublishDialog({
     placement,
     // Always on for a closed site, so there is nothing to publish again for.
     noindex: accessKind === "open" ? noindex : (site?.noindex ?? false),
+    parent: nesting ? parent : (site?.parent ?? null),
   });
   const ownerPage = shortUrl(state?.ownerPageUrl ?? state?.baseUrl ?? "");
   const pinsFull =
@@ -297,6 +323,7 @@ export function PublishDialog({
         initial={access}
         url={site && liveUrl(site, domain)}
         openPlans={openPlans}
+        below={nesting?.front ? "all" : (nesting?.below ?? 0)}
         onChange={setAccess}
         onBack={back}
         onClose={onClose}
@@ -318,15 +345,27 @@ export function PublishDialog({
   // The address field: on the first page before the first publish, on its own page after.
   const addressField = state && (
     <>
+      {nesting && (
+        <SitePlace
+          nesting={nesting}
+          parent={parent}
+          onChange={setParent}
+          baseUrl={state.baseUrl}
+          slug={slug}
+        />
+      )}
       {/* On its own page the title names the field already. */}
       <label
         htmlFor="site-slug"
-        className={cn("text-xs font-medium", site && "sr-only")}
+        className={cn(
+          "text-xs font-medium",
+          site && !nesting?.above.length && "sr-only",
+        )}
       >
         {t("Address")}
       </label>
       <div className="mt-1 flex h-8 items-center rounded-md border bg-background text-[13px] focus-within:border-ring">
-        <span className="truncate pl-2 text-muted-foreground">{state.baseUrl}</span>
+        <span className="truncate pl-2 text-muted-foreground">{base}</span>
         <input
           id="site-slug"
           value={slug}
@@ -339,7 +378,15 @@ export function PublishDialog({
       <p className="mt-1 text-xs text-muted-foreground">
         {ownDomainHint(domain) ?? t("3 to 40 lowercase letters, digits and hyphens.")}
       </p>
-      {state.username && (
+      {above?.paths.includes(slug.trim().toLowerCase()) && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {t(
+            "{title} has a page at this address. The site gets it, and publishing {title} again gives that page another one.",
+            { title: above.title },
+          )}
+        </p>
+      )}
+      {state.username && !above && (
         <p className="mt-1 text-xs text-muted-foreground">
           {state.usernameSaved
             ? t("Your sites are listed on {page}.", { page: ownerPage })
@@ -408,7 +455,12 @@ export function PublishDialog({
     return subpage(
       t("Address"),
       addressField,
-      againNote(pending.address, t("Publish again to move the site to this address.")),
+      againNote(
+        pending.address,
+        t(
+          "Publish again to move the site to this address. The old address sends visitors here.",
+        ),
+      ),
     );
   }
 
@@ -418,7 +470,9 @@ export function PublishDialog({
       <OwnDomain
         client={domainClient}
         kind="site"
-        oldAddress={shortUrl(`${state.baseUrl}${site.slug}`)}
+        oldAddress={shortUrl(
+          `${baseOf(nesting, site.parent ?? null, state.baseUrl)}${nesting?.front ? "" : site.slug}`,
+        )}
         openPlans={openPlans}
         onChange={setDomain}
         bare
@@ -529,6 +583,30 @@ export function PublishDialog({
     t("None")
   );
 
+  if (unpublishing && nesting)
+    return (
+      <ConfirmDialog
+        title={t("Unpublish this site?")}
+        body={
+          nesting.front
+            ? t(
+                "Your sites page shows the list of your sites again. Your other sites stay online.",
+              )
+            : tn(
+                nesting.below,
+                "The site below it stays online and moves back to your sites page. Its old address sends visitors there.",
+                "The {count} sites below it stay online and move back to your sites page. Their old addresses send visitors there.",
+              )
+        }
+        confirmLabel={t("Unpublish")}
+        onConfirm={() => {
+          setUnpublishing(false);
+          void unpublish();
+        }}
+        onCancel={() => setUnpublishing(false)}
+      />
+    );
+
   return (
     <Dialog
       title={t("Publish this project")}
@@ -595,7 +673,11 @@ export function PublishDialog({
                 changed={pending.address}
                 onOpen={() => open("address")}
               >
-                <span className="truncate">{shortUrl(`${state.baseUrl}${slug}`)}</span>
+                <span className="truncate">
+                  {above
+                    ? t("Below {title}", { title: above.title })
+                    : shortUrl(nesting?.front ? base : `${base}${slug}`)}
+                </span>
               </Row>
             )}
             {site && (
@@ -631,7 +713,7 @@ export function PublishDialog({
                   : t("{theme} theme", { theme: themeName })}
               </span>
             </Row>
-            {state.pinned !== undefined && (
+            {state.pinned !== undefined && !above && !nesting?.front && (
               <Row
                 id="placement"
                 icon={Pin}
@@ -740,7 +822,11 @@ export function PublishDialog({
               "-ml-3 text-destructive hover:text-destructive",
             )}
             disabled={busy}
-            onClick={() => void unpublish()}
+            onClick={() =>
+              nesting && (nesting.below > 0 || nesting.front)
+                ? setUnpublishing(true)
+                : void unpublish()
+            }
           >
             {t("Unpublish")}
           </button>

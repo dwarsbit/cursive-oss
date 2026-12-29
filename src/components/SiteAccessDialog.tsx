@@ -58,6 +58,7 @@ export function SiteAccessDialog({
   projectId,
   initial,
   url,
+  below = 0,
   openPlans,
   onChange,
   onBack,
@@ -68,6 +69,8 @@ export function SiteAccessDialog({
   initial: SiteAccess;
   /** Where readers find the site; null before it is published. */
   url: string | null;
+  /** How many sites are below it; "all" the owner's others when it is their front page. */
+  below?: number | "all";
   openPlans: () => void;
   onChange: (access: SiteAccess) => void;
   onBack: () => void;
@@ -315,6 +318,19 @@ export function SiteAccessDialog({
               />
             </Note>
           )
+        )}
+        {below !== 0 && kind !== "open" && (
+          <Note>
+            {below === "all"
+              ? t(
+                  "This closes only this site. Your other sites keep their own setting.",
+                )
+              : tn(
+                  below,
+                  "This closes only this site. The site below it keeps its own setting.",
+                  "This closes only this site. The {count} sites below it keep their own settings.",
+                )}
+          </Note>
         )}
         {url && access.kind === "open" && kind !== "open" && (
           <Note>

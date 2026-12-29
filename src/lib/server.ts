@@ -24,6 +24,8 @@ export {
   type Transport,
 } from "@scholarkit/editor/lib/account";
 
+import type { SiteBelow } from "@scholarkit/editor/lib/sites-block";
+
 export interface Site {
   slug: string;
   url: string;
@@ -39,6 +41,27 @@ export interface Site {
   noindex?: boolean;
   /** The site has a password or a list of people. An open one, and an older server, leave it out. */
   closed?: boolean;
+  /** The project of the site it is below, or null. A server from before that leaves it out. */
+  parent?: string | null;
+}
+
+/** Another site of the owner's that this one can go below. */
+export interface SiteAbove {
+  projectId: string;
+  title: string;
+  url: string;
+  /** What its own pages' addresses start with: a site below it takes such an address over. */
+  paths: string[];
+}
+
+/** Where the site stands, or can stand, among the owner's other sites. */
+export interface SiteNesting {
+  /** None when it has sites below it itself, or is the front page. */
+  above: SiteAbove[];
+  /** How many sites are below this one. */
+  below: number;
+  /** Whether the owner's sites page shows this site in place of the list we make. */
+  front: boolean;
 }
 
 /** Who can view a site: anyone with the address, with the password, or people on a list. */
@@ -88,6 +111,8 @@ export interface SiteState {
   themes?: string[];
   /** How many of the owner's other sites are pinned. A server from before pins leaves it out. */
   pinned?: number;
+  /** Left out while the feature is hidden, and by a server from before it. */
+  nesting?: SiteNesting;
 }
 
 /** A file of the project a site's look uses (uploaded first with uploadAsset). */
@@ -249,6 +274,8 @@ export class Server extends AccountServer {
     map?: boolean,
     placement?: SitePlacement,
     noindex?: boolean,
+    /** The project of the site to put it below, or null for the sites page. */
+    parent?: string | null,
   ): Promise<Site> {
     return this.call("POST", `/api/projects/${encodeURIComponent(id)}/site`, {
       json: {
@@ -257,6 +284,7 @@ export class Server extends AccountServer {
         ...(map === undefined ? {} : { map }),
         ...(placement ? { placement } : {}),
         ...(noindex === undefined ? {} : { noindex }),
+        ...(parent === undefined ? {} : { parent }),
       },
     });
   }
@@ -285,6 +313,15 @@ export class Server extends AccountServer {
       { json: { style, theme, scheme } },
     );
     return answer.html;
+  }
+
+  /** The published sites below the project's own: what its Sites block shows. */
+  async sitesBelow(id: string): Promise<SiteBelow[]> {
+    const answer = await this.call<{ sites: SiteBelow[] }>(
+      "GET",
+      `/api/projects/${encodeURIComponent(id)}/site/below`,
+    );
+    return answer.sites;
   }
 
   unpublish(id: string): Promise<void> {

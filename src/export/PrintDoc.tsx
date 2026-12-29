@@ -16,6 +16,8 @@ import { documentExtensions } from "@scholarkit/editor/editor/extensions";
 import { inlineNumberedNotes } from "@scholarkit/editor/editor/footnote";
 import { ArgumentForm } from "@scholarkit/editor/components/ArgumentMap";
 import { readDatabaseBlock } from "@scholarkit/editor/lib/database";
+import { chosenSites, readSitesBlock } from "@scholarkit/editor/lib/sites-block";
+import { useWorkspace } from "@scholarkit/editor/lib/workspace";
 import {
   readAssignment,
   readBlanks,
@@ -287,17 +289,48 @@ function ArgumentBlockPrint(props: ReactNodeViewProps) {
   );
 }
 
+/** A ```sites block on paper: the sites below, as links. */
+function SitesBlockPrint(props: ReactNodeViewProps) {
+  const below = useWorkspace().sites?.last() ?? [];
+  const rows = chosenSites(readSitesBlock(props.node.textContent), below).filter(
+    (row) => !row.hidden,
+  );
+  return (
+    <NodeViewWrapper>
+      {rows.length > 0 && (
+        <ul>
+          {rows.map(({ site, line }) => (
+            <li key={site.slug}>
+              <a href={site.url}>{site.title}</a>
+              {line && `: ${line}`}
+            </li>
+          ))}
+        </ul>
+      )}
+    </NodeViewWrapper>
+  );
+}
+
 /** Code blocks as the document has them, database blocks as their view, maps in standard form. */
 const codePrint = (extension: TiptapNode) =>
   extension.extend({
     addNodeView() {
       const database = ReactNodeViewRenderer(DatabaseBlockPrint);
       const argument = ReactNodeViewRenderer(ArgumentBlockPrint);
+      const sites = ReactNodeViewRenderer(SitesBlockPrint);
       return (props) => {
         const language = props.node.attrs.language as string | null;
-        if (language === "database" || language === "argdown") {
+        const print =
+          language === "database"
+            ? database
+            : language === "argdown"
+              ? argument
+              : language === "sites"
+                ? sites
+                : null;
+        if (print) {
           // The view stands for the block: its text stays out of the page.
-          const view = (language === "database" ? database : argument)(props);
+          const view = print(props);
           if ("contentDOM" in view && view.contentDOM) view.contentDOM.remove();
           return view;
         }

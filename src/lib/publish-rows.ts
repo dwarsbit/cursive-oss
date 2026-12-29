@@ -9,6 +9,8 @@ export interface PublishChoices {
   map: boolean;
   placement: SitePlacement;
   noindex: boolean;
+  /** The project of the site it goes below, or null. */
+  parent: string | null;
 }
 
 /** The rows whose choice differs from the published site: they change when it is published again. */
@@ -33,7 +35,9 @@ export function pendingChanges(
       noindex: false,
     };
   return {
-    address: choices.slug.trim().toLowerCase() !== site.slug,
+    address:
+      choices.slug.trim().toLowerCase() !== site.slug ||
+      (site.parent !== undefined && site.parent !== choices.parent),
     look: siteThemeOf(site.theme) !== choices.theme,
     map: (site.map ?? false) !== choices.map,
     placement: site.placement !== undefined && site.placement !== choices.placement,
