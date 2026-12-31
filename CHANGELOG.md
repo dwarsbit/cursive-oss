@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.2 (unreleased)
+
+- **Own domain**: visitors who open your domain with `http://` now always go to the secure `https://` address. While we set up the certificate, the **Publish** dialog says so instead of still waiting for your records.
+
 ## 0.37.1 (2026-12-31)
 
 - **Notifications on your phone**: the gear in the list of notifications opens their settings on your account page, and a notification opens the page it is about. In the phone app neither did anything.
