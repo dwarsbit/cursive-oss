@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.2 (unreleased)
+## 0.37.2 (2026-12-31)
 
 - **Own domain**: visitors who open your domain with `http://` now always go to the secure `https://` address. While we set up the certificate, the **Publish** dialog says so instead of still waiting for your records.
 - **Own domain**: the records to add are now rows that say whether each one is found, and a found one closes so you see what is left. A record's name is shown as DNS providers ask for it (`course` for `course.example.com`), and a click on a name or value copies it. Once both records are found, the dialog says the certificate is being made and keeps checking by itself.
