@@ -72,6 +72,8 @@ const PLACEMENTS: { id: SitePlacement; label: string; hint: string }[] = [
 export type PublishPage =
   "main" | "access" | "address" | "domain" | "theme" | "placement";
 type Page = PublishPage;
+/** What an address can open the dialog on: a page, or who learns on the site. */
+export type PublishStart = PublishPage | "learners";
 
 /** Whether this build has sites with a password or a list, and they may show. */
 const hasAccess = __PROTECTED_SITES__ && isShown("protected-sites");
@@ -100,6 +102,7 @@ export function PublishDialog({
   openUrl,
   openAccount,
   openPlans,
+  openPage,
   saveFile,
   start = "main",
   onClose,
@@ -113,9 +116,11 @@ export function PublishDialog({
   openAccount: () => void;
   /** Opens the plans on the account page. */
   openPlans: () => void;
+  /** Opens a page of the account in the browser, named by its path. */
+  openPage: (path: string) => void;
   saveFile: SaveFile;
   /** The part to open on, once it is there; the first page when it isn't. */
-  start?: PublishPage;
+  start?: PublishStart;
   onClose: () => void;
 }) {
   const [state, setState] = useState<SiteState | null>(null);
@@ -128,7 +133,7 @@ export function PublishDialog({
   const [unpublishing, setUnpublishing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [learners, setLearners] = useState(false);
+  const [learners, setLearners] = useState(start === "learners");
   /** Learners can sign in once there is a processor agreement. */
   const missing = agreementMissing(useAgreement().standing);
   const [look, setLook] = useState<SiteStyleState | null>(null);
@@ -137,7 +142,7 @@ export function PublishDialog({
   const [access, setAccess] = useState<SiteAccess | null>(null);
   const [customizing, setCustomizing] = useState(false);
   const savedLook = useCallback((state: SiteStyleState) => setLook(state), []);
-  const [page, setPage] = useState<Page>(start);
+  const [page, setPage] = useState<Page>(start === "learners" ? "main" : start);
   // The row a page was opened from, which takes the focus back.
   const [from, setFrom] = useState<Page | null>(null);
 
@@ -323,6 +328,7 @@ export function PublishDialog({
         initial={access}
         url={site && liveUrl(site, domain)}
         openPlans={openPlans}
+        openPage={openPage}
         below={nesting?.front ? "all" : (nesting?.below ?? 0)}
         onChange={setAccess}
         onBack={back}
@@ -337,6 +343,8 @@ export function PublishDialog({
         server={server}
         projectId={projectId}
         saveFile={saveFile}
+        courses={access?.courses ?? []}
+        openPage={openPage}
         onClose={() => setLearners(false)}
       />
     );

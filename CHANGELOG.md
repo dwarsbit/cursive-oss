@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.0 (unreleased)
+
+- **Courses**: make a site part of a course in our new app Courses. Who signs in on the site then joins the course, and you see their pages and work beside their quizzes in Primer. **Learners** links to the course.
+- **App list**: the list behind Cursive's icon has **Courses**, for the courses you teach or take and their students.
+
 ## 0.37.2 (2026-12-31)
 
 - **Own domain**: visitors who open your domain with `http://` now always go to the secure `https://` address. While we set up the certificate, the **Publish** dialog says so instead of still waiting for your records.

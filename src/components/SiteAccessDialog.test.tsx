@@ -19,10 +19,26 @@ const reader = (email: string, more: Partial<SiteReader> = {}): SiteReader => ({
   signedIn: 0,
   ...more,
 });
+const all = [
+  { id: "ethics", name: "Ethics", people: 1 },
+  { id: "empty", name: "Empty", people: 0 },
+];
+const openPage = vi.fn();
 const server = {
   setSiteAccess: vi.fn(
-    async (_id: string, kind: SiteAccess["kind"], password?: string) => {
-      current = { ...current, kind, password: password ?? current.password };
+    async (
+      _id: string,
+      kind: SiteAccess["kind"],
+      { password, courses }: { password?: string; courses?: string[] } = {},
+    ) => {
+      current = {
+        ...current,
+        kind,
+        password: password ?? current.password,
+        courses: courses
+          ? all.filter((one) => courses.includes(one.id))
+          : current.courses,
+      };
       return current;
     },
   ),
@@ -39,11 +55,8 @@ const server = {
     current = { ...current, readers: current.readers.filter((one) => one.id !== id) };
     return current;
   }),
-  siteClasses: vi.fn(async () => [
-    { id: "ethics", name: "Ethics", people: 1 },
-    { id: "empty", name: "Empty", people: 0 },
-  ]),
-  siteClassPeople: vi.fn(async () => [{ email: "gus@example.edu", name: "Gus" }]),
+  siteCourses: vi.fn(async () => all),
+  siteCoursePeople: vi.fn(async () => [{ email: "gus@example.edu", name: "Gus" }]),
 };
 
 beforeEach(() => {
@@ -55,6 +68,7 @@ beforeEach(() => {
     kind: "open",
     password: null,
     readers: [],
+    courses: [],
     allowed: { password: true, list: true },
     list: "ready",
   };
@@ -79,6 +93,7 @@ const show = (
         initial={current}
         url={url}
         openPlans={() => undefined}
+        openPage={openPage}
         onChange={() => undefined}
         onBack={onBack}
         onClose={() => undefined}
@@ -114,7 +129,9 @@ test("closes a site with the password it suggests, and copies the invitation", a
   await type("amber-harbor-62");
   await click("Save and copy");
   expect(writeText).toHaveBeenCalledWith("https://x.test/\nPassword: amber-harbor-62");
-  expect(server.setSiteAccess).toHaveBeenCalledWith("p", "password", "amber-harbor-62");
+  expect(server.setSiteAccess).toHaveBeenCalledWith("p", "password", {
+    password: "amber-harbor-62",
+  });
   expect(onBack).not.toHaveBeenCalled();
   // Saved: nothing is sent again.
   await click("Save");
@@ -126,10 +143,10 @@ test("keeps the password when only the choice changes", async () => {
   await show({ kind: "list", password: "amber-harbor-62" });
   await act(async () => radios()[1]!.click());
   await click("Save");
-  expect(server.setSiteAccess).toHaveBeenCalledWith("p", "password", undefined);
+  expect(server.setSiteAccess).toHaveBeenCalledWith("p", "password", {});
 });
 
-test("adds pasted people and a class, shows a few, and takes one off", async () => {
+test("adds pasted people and a course, shows a few, and takes one off", async () => {
   await show({ kind: "list", readers: [reader("@example.edu", { signedIn: 9 })] });
   expect(host.textContent).toContain("1 ending");
   expect(host.textContent).toContain("9 signed in");
@@ -138,9 +155,9 @@ test("adds pasted people and a class, shows a few, and takes one off", async () 
     "Lena Fischer lena@example.com\nmilan@example.org\nnobody\n@staff.example.edu",
   );
   expect(host.textContent).toContain("1 line has no email address we can use: nobody");
-  await click("Copy from a class in Primer…");
+  await click("Copy from a course…");
   expect(host.textContent).not.toContain("Empty");
-  await click("Ethics1 person");
+  await click("Ethics1 student");
   await click("Add 3 people and 1 ending");
   expect(server.addSiteReaders).toHaveBeenCalledWith("p", [
     { email: "lena@example.com", name: "Lena Fischer" },
@@ -158,7 +175,7 @@ test("adds pasted people and a class, shows a few, and takes one off", async () 
 
 test("shows on Free what the plans add, and ends in Done", async () => {
   await show({ allowed: { password: false, list: false } });
-  expect(radios().map((one) => one.disabled)).toEqual([false, true, true]);
+  expect(radios().map((one) => one.disabled)).toEqual([false, true, true, true]);
   expect(host.textContent).toContain("Plus closes a site with a password.");
   await click("Done");
   expect(onBack).toHaveBeenCalledOnce();
@@ -172,13 +189,40 @@ test("a site stays closed after its plan ended, and can still be opened", async 
     allowed: { password: false, list: false },
   });
   expect(host.textContent).toContain("The site stays closed as it is");
-  expect(radios().map((one) => one.disabled)).toEqual([false, false, true]);
+  expect(radios().map((one) => one.disabled)).toEqual([false, false, true, true]);
   await act(async () => radios()[0]!.click());
   await click("Save");
-  expect(server.setSiteAccess).toHaveBeenCalledWith("p", "open", undefined);
+  expect(server.setSiteAccess).toHaveBeenCalledWith("p", "open", {});
 });
 
 test("leaves the list out where people can't sign in by email", async () => {
   await show({ list: "off" });
   expect(radios()).toHaveLength(2);
+});
+
+test("closes a site to who isn't a student of the course picked", async () => {
+  await show();
+  await act(async () => radios()[3]!.click());
+  expect(host.textContent).toContain("only people on the course's list can join it");
+  expect(button("Save").disabled).toBe(true);
+  await act(async () => host.querySelector<HTMLElement>('[role="combobox"]')!.click());
+  await act(async () =>
+    [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+      .find((one) => one.textContent?.startsWith("Ethics"))!
+      .click(),
+  );
+  await click("Open the course's list");
+  expect(openPage).toHaveBeenCalledWith("/courses/ethics/students");
+  await click("Save");
+  expect(server.setSiteAccess).toHaveBeenCalledWith("p", "course", {
+    courses: ["ethics"],
+  });
+});
+
+test("keeps the courses a site is of already", async () => {
+  await show({ kind: "open", courses: all });
+  await act(async () => radios()[3]!.click());
+  expect(host.textContent).toContain("Ethics, Empty");
+  await click("Save");
+  expect(server.setSiteAccess).toHaveBeenCalledWith("p", "course", {});
 });

@@ -10,8 +10,10 @@ import {
   type Learners,
   type SaveFile,
   type Server,
+  type SiteCourse,
   type Submission,
 } from "@/lib/server";
+import { coursePath } from "@scholarkit/account-menu/addresses";
 import { t, tn } from "@scholarkit/i18n";
 
 const day = (iso: string) =>
@@ -223,11 +225,17 @@ export function LearnersDialog({
   server,
   projectId,
   saveFile,
+  courses,
+  openPage,
   onClose,
 }: {
   server: Server;
   projectId: string;
   saveFile: SaveFile;
+  /** The courses this is the site of: whoever signs in joins them. */
+  courses: SiteCourse[];
+  /** Opens a page of the account in the browser, named by its path. */
+  openPage: (path: string) => void;
   onClose: () => void;
 }) {
   const [data, setData] = useState<Learners | null>(null);
@@ -251,6 +259,18 @@ export function LearnersDialog({
 
   return (
     <Dialog title={t("Learners")} onClose={onClose}>
+      {courses.map((course) => (
+        <p key={course.id} className="mt-2 text-[13px] text-muted-foreground">
+          {t("Students of {course} learn here.", { course: course.name })}{" "}
+          <button
+            type="button"
+            className="font-medium text-foreground underline underline-offset-2"
+            onClick={() => openPage(coursePath(course.id))}
+          >
+            {t("Open the course")}
+          </button>
+        </p>
+      ))}
       {data && data.learners.length === 0 && (
         <p className="mt-3 text-[13px]">{t("Nobody has signed in yet.")}</p>
       )}

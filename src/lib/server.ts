@@ -65,7 +65,15 @@ export interface SiteNesting {
 }
 
 /** Who can view a site: anyone with the address, with the password, or people on a list. */
-export type SiteAccessKind = "open" | "password" | "list";
+export type SiteAccessKind = "open" | "password" | "list" | "course";
+
+/** A course of the owner, as Courses in the account has them. */
+export interface SiteCourse {
+  id: string;
+  name: string;
+  /** How many students it has. */
+  people: number;
+}
 
 /** A line of a site's list. */
 export interface SiteReader {
@@ -84,6 +92,8 @@ export interface SiteAccess {
   /** Only for the owner, as is the list. */
   password: string | null;
   readers: SiteReader[];
+  /** The owner's courses this is the site of: whoever signs in on it joins them. */
+  courses: SiteCourse[];
   /** What the owner's plan gives. */
   allowed: { password: boolean; list: boolean };
   /** Whether people can sign in by email: "agreement" waits for the processor agreement. */
@@ -346,14 +356,17 @@ export class Server extends AccountServer {
     return this.call("GET", `${sitePath(id)}/access`);
   }
 
-  /** Changes it at once, without publishing. Without a password the site keeps the one it had. */
+  /**
+   * Changes it at once, without publishing. Without a password the site keeps the one it had, and
+   * without courses the ones it is of.
+   */
   setSiteAccess(
     id: string,
     kind: SiteAccessKind,
-    password?: string,
+    { password, courses }: { password?: string; courses?: string[] } = {},
   ): Promise<SiteAccess> {
     return this.call("PUT", `${sitePath(id)}/access`, {
-      json: { kind, ...(password ? { password } : {}) },
+      json: { kind, ...(password && { password }), ...(courses && { courses }) },
     });
   }
 
@@ -368,16 +381,15 @@ export class Server extends AccountServer {
     return this.call("DELETE", `${sitePath(id)}/readers/${encodeURIComponent(reader)}`);
   }
 
-  /** The owner's classes in Primer, and the people in one, to copy to a site's list. */
-  async siteClasses(
-    id: string,
-  ): Promise<{ id: string; name: string; people: number }[]> {
-    const answer = await this.call<{
-      classes: { id: string; name: string; people: number }[];
-    }>("GET", `${sitePath(id)}/classes`);
+  /** The owner's courses, and the students of one, to copy to a site's list. */
+  async siteCourses(id: string): Promise<SiteCourse[]> {
+    const answer = await this.call<{ classes: SiteCourse[] }>(
+      "GET",
+      `${sitePath(id)}/classes`,
+    );
     return answer.classes;
   }
-  async siteClassPeople(
+  async siteCoursePeople(
     id: string,
     group: string,
   ): Promise<{ email: string; name: string }[]> {

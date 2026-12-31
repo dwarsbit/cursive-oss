@@ -894,6 +894,11 @@ export function Desktop() {
                     openUrl(`${url}/account#plan`),
                   )
                 }
+                openPage={(path) =>
+                  void invoke<string>("account_server").then((url) =>
+                    openUrl(pageAddress(path, url)),
+                  )
+                }
                 saveFile={desktopSaveFile}
                 onClose={() => setDialog(null)}
               />

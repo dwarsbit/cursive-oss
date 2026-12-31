@@ -27,7 +27,7 @@ import {
   PRIMARY_BUTTON,
 } from "@scholarkit/editor/components/Dialog";
 import { usePosterSite } from "@/posters/use-site";
-import { PublishDialog, type PublishPage } from "@/components/PublishDialog";
+import { PublishDialog, type PublishStart } from "@/components/PublishDialog";
 import { useSitesHost } from "@/lib/sites-host";
 import { ShareDialog } from "@scholarkit/editor/components/ShareDialog";
 import { usePresence } from "@/lib/presence";
@@ -313,12 +313,11 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
   // A team that turned publishing off hides it; sites already up stay.
   const mayPublish = info?.role === "owner" && info.policies?.publishing !== false;
   // `?publish=access` opens the Publish dialog on who can view the site, as the overview of sites
-  // in the account does.
-  const [publishing, setPublishing] = useState<PublishPage | null>(() =>
-    new URLSearchParams(window.location.search).get("publish") === "access"
-      ? "access"
-      : null,
-  );
+  // in the account does, and `?publish=learners` on who learns there, as a course does.
+  const [publishing, setPublishing] = useState<PublishStart | null>(() => {
+    const start = new URLSearchParams(window.location.search).get("publish");
+    return start === "access" || start === "learners" ? start : null;
+  });
   useEffect(() => {
     const url = new URL(window.location.href);
     if (!url.searchParams.has("publish")) return;
@@ -479,6 +478,7 @@ function OpenProject({ id, account }: { id: string; account: Account }) {
             openUrl={openUrl}
             openAccount={() => openUrl(accountPage("/account"))}
             openPlans={() => openUrl(accountPage("/account#plan"))}
+            openPage={(path) => openUrl(pageAddress(path))}
             saveFile={browserSaveFile}
             start={publishing}
             onClose={() => setPublishing(null)}

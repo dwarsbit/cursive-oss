@@ -338,6 +338,8 @@
   "Graded {day}. The learner sees it on the page.": "Beoordeeld {day}. De lerende ziet het op de pagina.",
   "Not graded yet.": "Nog niet beoordeeld.",
   "Learners": "Lerenden",
+  "Students of {course} learn here.": "Studenten van {course} leren hier.",
+  "Open the course": "Vak openen",
   "Nobody has signed in yet.": "Er is nog niemand ingelogd.",
   "{done} of {count} pages": {
     "one": "{done} van {count} pagina",
@@ -718,6 +720,8 @@
   "One password for everyone. We don't know who reads.": "Eén wachtwoord voor iedereen. We weten niet wie er leest.",
   "Only people on your list": "Alleen mensen op je lijst",
   "Each person signs in with their email address and a code.": "Iedereen logt in met een eigen e-mailadres en een code.",
+  "Students of a course": "Studenten van een vak",
+  "The list is the course's. Who you add there can view the site.": "De lijst is die van het vak. Wie je daar toevoegt, kan de site bekijken.",
   "Password": "Wachtwoord",
   "Suggest another password": "Een ander wachtwoord voorstellen",
   "The site's address and the password, to send to your readers": "Het adres van de site en het wachtwoord, om naar je lezers te sturen",
@@ -726,8 +730,8 @@
   "Use at least {count} characters.": "Gebruik minstens {count} tekens.",
   "A new password signs everyone out.": "Met een nieuw wachtwoord wordt iedereen uitgelogd.",
   "This isn't part of your plan now. The site stays closed as it is, and you can always open it.": "Dit zit nu niet in je abonnement. De site blijft afgesloten zoals hij is, en je kunt hem altijd openen.",
-  "Plus closes a site with a password. Pro also with a list of people.": "Met Plus sluit je een site af met een wachtwoord. Met Pro ook met een lijst met mensen.",
-  "Pro also closes a site with a list of people.": "Met Pro sluit je een site ook af met een lijst met mensen.",
+  "Plus closes a site with a password. Pro also with a list of people or a course.": "Met Plus sluit je een site af met een wachtwoord. Met Pro ook met een lijst van mensen of een vak.",
+  "Pro also closes a site with a list of people or a course.": "Met Pro sluit je een site ook af met een lijst van mensen of een vak.",
   "This closes only this site. Your other sites keep their own setting.": "Dit sluit alleen deze site. Je andere sites houden hun eigen instelling.",
   "This closes only this site. The {count} sites below it keep their own settings.": {
     "one": "Dit sluit alleen deze site. De site eronder houdt zijn eigen instelling.",
@@ -735,7 +739,17 @@
   },
   "The site was open until now. What others saved or a search engine kept is out of our reach.": "De site was tot nu toe open. Wat anderen hebben opgeslagen of een zoekmachine heeft bewaard, ligt buiten ons bereik.",
   "Nobody is on the list yet, so nobody can view the site.": "Er staat nog niemand op de lijst, dus niemand kan de site bekijken.",
+  "From then on only people on the course's list can join it, also for its quizzes and assignments.": "Vanaf dan kunnen alleen mensen op de lijst van het vak meedoen, ook voor de quizzen en inleveropdrachten.",
   "Works at once. No need to publish again.": "Werkt meteen. Opnieuw publiceren is niet nodig.",
+  "{count} students": {
+    "one": "Eén student",
+    "other": "{count} studenten"
+  },
+  "You have no courses yet.": "Je hebt nog geen vakken.",
+  "Open Courses": "Courses openen",
+  "Course": "Cursus",
+  "Choose a course": "Kies een vak",
+  "Open the course's list": "De lijst van het vak openen",
   "Nobody yet": "Nog niemand",
   "Add people…": "Mensen toevoegen…",
   "Everyone with this ending": "Iedereen met dit einde",
@@ -753,11 +767,7 @@
     "one": "{count} regel heeft geen e-mailadres dat we kunnen gebruiken: {first}",
     "other": "{count} regels hebben geen e-mailadres dat we kunnen gebruiken, zoals: {first}"
   },
-  "{count} people": {
-    "one": "{count} persoon",
-    "other": "{count} mensen"
-  },
-  "Copy from a class in Primer…": "Kopiëren uit een klas in Primer…",
+  "Copy from a course…": "Kopiëren uit een vak…",
   "They get no email from us. Send them the site's address yourself.": "Ze krijgen geen e-mail van ons. Stuur ze zelf het adres van de site.",
   "Add": "Toevoegen",
   "Add {people}": "{people} toevoegen",
@@ -879,7 +889,6 @@
   "Downloaded {file}.": "{file} gedownload.",
   "Show in folder": "Tonen in map",
   "A file couldn't be read.": "Een bestand kon niet worden gelezen.",
-  "Course": "Cursus",
   "Letter": "Letter",
   "Sign in to save a PDF here, or choose Print… and save it from the print window.": "Log in om hier een pdf op te slaan, of kies Afdrukken… en sla hem op vanuit het afdrukvenster.",
   "This server doesn’t make PDFs. Choose Print… and save it from the print window.": "Deze server maakt geen pdf’s. Kies Afdrukken… en sla hem op vanuit het afdrukvenster.",
@@ -926,6 +935,10 @@
   "The project was closed.": "Het project is gesloten.",
   "Sign in to your Scholarkit account first.": "Log eerst in bij je Scholarkit-account.",
   "Password: {password}": "Wachtwoord: {password}",
+  "{count} people": {
+    "one": "{count} persoon",
+    "other": "{count} mensen"
+  },
   "{count} endings": {
     "one": "{count} einde",
     "other": "{count} eindes"
@@ -3772,8 +3785,8 @@
   "Student accounts need a processor agreement": "Voor studentaccounts is een verwerkersovereenkomst nodig",
   "Accept it to let students start new work with a student account again. What they started goes on.": "Accepteer die om studenten weer aan nieuw werk te laten beginnen met een studentaccount. Waar ze al aan begonnen, loopt door.",
   "Without one everyone can read and practice, and progress stays in their browser. With one you see who did what, and learners can hand in assignments.": "Zonder overeenkomst kan iedereen lezen en oefenen, en blijft de voortgang in de eigen browser. Met een overeenkomst zie je wie wat deed en kunnen lerenden opdrachten inleveren.",
-  "You keep names and email addresses of your readers, and see who signed in. The agreement says how Scholarkit handles them for you or your university. You accept it once, for all your sites and classes.": "Je bewaart namen en e-mailadressen van je lezers en ziet wie heeft ingelogd. In de overeenkomst staat hoe Scholarkit daarmee omgaat voor jou of je universiteit. Je accepteert die één keer, voor al je sites en klassen.",
-  "You'll see names, email addresses and results of students. The agreement says how Scholarkit handles them for you or your university. You accept it once, for all your classes.": "Je krijgt namen, e-mailadressen en resultaten van studenten te zien. In de overeenkomst staat hoe Scholarkit daarmee omgaat voor jou of je universiteit. Je accepteert die één keer, voor al je klassen.",
+  "You keep names and email addresses of your readers, and see who signed in. The agreement says how Scholarkit handles them for you or your university. You accept it once, for all your sites and courses.": "Je bewaart namen en e-mailadressen van je lezers en ziet wie heeft ingelogd. In de overeenkomst staat hoe Scholarkit daarmee omgaat voor jou of je universiteit. Je accepteert die één keer, voor al je sites en vakken.",
+  "You'll see names, email addresses and results of students. The agreement says how Scholarkit handles them for you or your university. You accept it once, for all your courses.": "Je krijgt namen, e-mailadressen en resultaten van studenten te zien. In de overeenkomst staat hoe Scholarkit daarmee omgaat voor jou of je universiteit. Je accepteert die één keer, voor al je vakken.",
   "Read and accept…": "Lezen en accepteren…",
   "Someone else has to accept it…": "Iemand anders moet dit accepteren…",
   "The processor agreement has a new version. We asked {name} to accept it. From {day}, students can't start new work with a student account without it.": "Er is een nieuwe versie van de verwerkersovereenkomst. We hebben {name} gevraagd die te accepteren. Zonder die versie kunnen studenten vanaf {day} niet aan nieuw werk beginnen met een studentaccount.",
@@ -3811,6 +3824,7 @@
   "Write papers in LaTeX": "Schrijf papers in LaTeX",
   "Plan your courses and deadlines": "Plan je vakken en deadlines",
   "Practice for your exams": "Oefen voor je tentamens",
+  "Your courses and students": "Je vakken en studenten",
   "Draw diagrams for your papers": "Teken diagrammen voor je papers",
   "Make charts from your data": "Maak grafieken van je data",
   "Transcribe your interviews": "Transcribeer je interviews",

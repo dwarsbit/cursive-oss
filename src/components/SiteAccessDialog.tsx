@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AtSign, Copy, GraduationCap, RefreshCw, UserPlus, X } from "lucide-react";
 import { AgreementNotice, useAgreement } from "@scholarkit/account-menu";
+import { coursePath } from "@scholarkit/account-menu/addresses";
 import {
   BUTTON,
   Dialog,
@@ -9,7 +10,14 @@ import {
 } from "@scholarkit/editor/components/Dialog";
 import { cn } from "@scholarkit/editor/lib/cn";
 import { currentLanguage, msg, t, tn } from "@scholarkit/i18n";
-import type { Server, SiteAccess, SiteAccessKind, SiteReader } from "@/lib/server";
+import { Select } from "@scholarkit/editor/components/Select";
+import type {
+  Server,
+  SiteAccess,
+  SiteAccessKind,
+  SiteCourse,
+  SiteReader,
+} from "@/lib/server";
 import {
   invitation,
   PASSWORD_LEAST,
@@ -36,7 +44,18 @@ export const ACCESS_KINDS: { id: SiteAccessKind; label: string; hint: string }[]
     label: msg("Only people on your list"),
     hint: msg("Each person signs in with their email address and a code."),
   },
+  {
+    id: "course",
+    label: msg("Students of a course"),
+    hint: msg("The list is the course's. Who you add there can view the site."),
+  },
 ];
+
+/** What a plan has or hasn't: a course's students are a list too. */
+const planPart = (kind: Exclude<SiteAccessKind, "open">) =>
+  kind === "password" ? "password" : "list";
+/** Someone who signs in by email gets in. */
+const byEmail = (kind: SiteAccessKind) => kind === "list" || kind === "course";
 
 /** The lines of a list that show before "Show all". */
 const FEW = 4;
@@ -60,6 +79,7 @@ export function SiteAccessDialog({
   url,
   below = 0,
   openPlans,
+  openPage,
   onChange,
   onBack,
   onClose,
@@ -72,6 +92,8 @@ export function SiteAccessDialog({
   /** How many sites are below it; "all" the owner's others when it is their front page. */
   below?: number | "all";
   openPlans: () => void;
+  /** Opens a page of the account in the browser, named by its path. */
+  openPage: (path: string) => void;
   onChange: (access: SiteAccess) => void;
   onBack: () => void;
   onClose: () => void;
@@ -79,6 +101,8 @@ export function SiteAccessDialog({
   const [access, setAccess] = useState(initial);
   const [kind, setKind] = useState(initial.kind);
   const [password, setPassword] = useState(() => initial.password ?? suggestPassword());
+  /** The course picked here; null leaves the site with the ones it has. */
+  const [course, setCourse] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -106,25 +130,31 @@ export function SiteAccessDialog({
   const waits = access.list === "agreement" && !standing?.covered;
   // What the site has already stays its own on a lower plan.
   const locked = (id: SiteAccessKind) =>
-    id !== "open" && id !== access.kind && !access.allowed[id];
+    id !== "open" &&
+    id !== access.kind &&
+    !(byEmail(id) && byEmail(access.kind)) &&
+    !access.allowed[planPart(id)];
   const anyLocked = ACCESS_KINDS.some(({ id }) => locked(id));
   const onlyOpen =
     access.kind === "open" && ACCESS_KINDS.slice(1).every(({ id }) => locked(id));
-  const ended = access.kind !== "open" && !access.allowed[access.kind];
+  const ended = access.kind !== "open" && !access.allowed[planPart(access.kind)];
 
   const trimmed = password.trim();
   const unsaved =
-    kind !== access.kind || (kind === "password" && trimmed !== access.password);
+    kind !== access.kind ||
+    (kind === "password" && trimmed !== access.password) ||
+    (kind === "course" && course !== null);
   const save = () =>
-    server.setSiteAccess(
-      projectId,
-      kind,
-      kind === "password" && trimmed !== access.password ? trimmed : undefined,
-    );
+    server.setSiteAccess(projectId, kind, {
+      password:
+        kind === "password" && trimmed !== access.password ? trimmed : undefined,
+      courses: kind === "course" && course ? [course] : undefined,
+    });
   const canSave =
     !busy &&
     (kind !== "password" || trimmed.length >= PASSWORD_LEAST) &&
-    !(kind === "list" && access.kind !== "list" && waits);
+    !(byEmail(kind) && !byEmail(access.kind) && waits) &&
+    (kind !== "course" || course !== null || access.courses.length > 0);
 
   const copy = () => {
     if (!url) return;
@@ -180,7 +210,7 @@ export function SiteAccessDialog({
         >
           {ACCESS_KINDS.map(({ id, label, hint }) =>
             // This server can't send codes.
-            id === "list" && access.list === "off" && access.kind !== "list" ? null : (
+            byEmail(id) && access.list === "off" && access.kind !== id ? null : (
               <div
                 key={id}
                 className={cn(
@@ -292,6 +322,22 @@ export function SiteAccessDialog({
                     )}
                   </div>
                 )}
+                {kind === id && id === "course" && (
+                  <div className="mt-2.5 pl-6.5">
+                    {waits ? (
+                      <AgreementNotice about="readers" />
+                    ) : (
+                      <CoursePick
+                        server={server}
+                        projectId={projectId}
+                        current={access.courses}
+                        chosen={course}
+                        onChoose={setCourse}
+                        openPage={openPage}
+                      />
+                    )}
+                  </div>
+                )}
               </div>
             ),
           )}
@@ -309,9 +355,9 @@ export function SiteAccessDialog({
             <Note>
               {onlyOpen
                 ? t(
-                    "Plus closes a site with a password. Pro also with a list of people.",
+                    "Plus closes a site with a password. Pro also with a list of people or a course.",
                   )
-                : t("Pro also closes a site with a list of people.")}{" "}
+                : t("Pro also closes a site with a list of people or a course.")}{" "}
               <PlansLink
                 onClick={openPlans}
                 offer={accessOffer(onlyOpen ? "password" : "list")}
@@ -345,6 +391,13 @@ export function SiteAccessDialog({
           !waits && (
             <Note>{t("Nobody is on the list yet, so nobody can view the site.")}</Note>
           )}
+        {kind === "course" && access.kind !== "course" && !waits && (
+          <Note>
+            {t(
+              "From then on only people on the course's list can join it, also for its quizzes and assignments.",
+            )}
+          </Note>
+        )}
         {problem && (
           <p className="mt-3 text-[13px] text-destructive" role="alert">
             {problem}
@@ -381,6 +434,103 @@ export function SiteAccessDialog({
 const Note = ({ children }: { children: ReactNode }) => (
   <p className="mt-2 text-xs text-muted-foreground">{children}</p>
 );
+
+const students = (count: number) => tn(count, "{count} student", "{count} students");
+
+/** Which course's students can view the site, and the way to its list. */
+function CoursePick({
+  server,
+  projectId,
+  current,
+  chosen,
+  onChoose,
+  openPage,
+}: {
+  server: Server;
+  projectId: string;
+  /** The courses this is the site of now. */
+  current: SiteCourse[];
+  chosen: string | null;
+  onChoose: (course: string | null) => void;
+  openPage: (path: string) => void;
+}) {
+  const [courses, setCourses] = useState<SiteCourse[] | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    server.siteCourses(projectId).then(
+      (loaded) => live && setCourses(loaded),
+      (error: unknown) => live && setProblem(messageOf(error)),
+    );
+    return () => {
+      live = false;
+    };
+  }, [server, projectId]);
+
+  if (problem)
+    return (
+      <p className="text-[13px] text-destructive" role="alert">
+        {problem}
+      </p>
+    );
+  if (!courses)
+    return <p className="text-[13px] text-muted-foreground">{t("Loading…")}</p>;
+  if (courses.length === 0)
+    return (
+      <div className="flex min-h-8 items-center gap-2">
+        <span className="min-w-0 flex-1 text-[13px]">
+          {t("You have no courses yet.")}
+        </span>
+        <button
+          type="button"
+          className={cn(BUTTON, "flex-none")}
+          onClick={() => openPage(coursePath())}
+        >
+          {t("Open Courses")}
+        </button>
+      </div>
+    );
+  const several = current.length > 1;
+  const value = chosen ?? (several ? SEVERAL : (current[0]?.id ?? ""));
+  const one = courses.find(({ id }) => id === value);
+  return (
+    <>
+      <Select
+        aria-label={t("Course")}
+        className="w-full"
+        value={value}
+        placeholder={t("Choose a course")}
+        options={[
+          ...(several
+            ? [{ value: SEVERAL, label: current.map(({ name }) => name).join(", ") }]
+            : []),
+          ...courses.map(({ id, name, people }) => ({
+            value: id,
+            label: name,
+            note: students(people),
+          })),
+        ]}
+        onChange={(next) =>
+          // What the site has already is no choice to save.
+          onChoose(
+            next === SEVERAL || (!several && next === current[0]?.id) ? null : next,
+          )
+        }
+      />
+      {one && (
+        <button
+          type="button"
+          className="mt-1.5 text-xs font-medium underline underline-offset-2"
+          onClick={() => openPage(coursePath(one.id, "students"))}
+        >
+          {t("Open the course's list")}
+        </button>
+      )}
+    </>
+  );
+}
+/** The site is of more than one course, and stays so. */
+const SEVERAL = "several";
 
 /** The list: endings first, then people, each with when they signed in. */
 function Readers({
@@ -497,9 +647,7 @@ function AddPeople({
   onClose: () => void;
 }) {
   const [text, setText] = useState("");
-  const [classes, setClasses] = useState<
-    { id: string; name: string; people: number }[]
-  >([]);
+  const [courses, setCourses] = useState<SiteCourse[]>([]);
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -510,9 +658,9 @@ function AddPeople({
   useEffect(() => {
     field.current?.focus();
     let current = true;
-    // Without classes, or without Primer, the button stays away.
-    server.siteClasses(projectId).then(
-      (loaded) => current && setClasses(loaded.filter(({ people }) => people > 0)),
+    // Without courses the button stays away.
+    server.siteCourses(projectId).then(
+      (loaded) => current && setCourses(loaded.filter(({ people }) => people > 0)),
       () => undefined,
     );
     return () => {
@@ -531,9 +679,9 @@ function AddPeople({
       setBusy(false);
     }
   };
-  const copyClass = (id: string) =>
+  const copyCourse = (id: string) =>
     run(async () => {
-      const people = await server.siteClassPeople(projectId, id);
+      const people = await server.siteCoursePeople(projectId, id);
       const lines = people.map(({ email, name }) =>
         name ? `${name.replace(/[,;<>"]/g, " ")}, ${email}` : email,
       );
@@ -586,20 +734,20 @@ function AddPeople({
             )}
           </p>
         )}
-        {classes.length > 0 &&
+        {courses.length > 0 &&
           (choosing ? (
             <ul className="mt-2 max-h-40 divide-y overflow-y-auto rounded-lg border">
-              {classes.map((group) => (
+              {courses.map((group) => (
                 <li key={group.id}>
                   <button
                     type="button"
                     className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] hover:bg-muted disabled:opacity-50"
                     disabled={busy}
-                    onClick={() => void copyClass(group.id)}
+                    onClick={() => void copyCourse(group.id)}
                   >
                     <span className="min-w-0 flex-1 truncate">{group.name}</span>
                     <span className="flex-none text-xs text-muted-foreground">
-                      {tn(group.people, "{count} person", "{count} people")}
+                      {students(group.people)}
                     </span>
                   </button>
                 </li>
@@ -612,7 +760,7 @@ function AddPeople({
               onClick={() => setChoosing(true)}
             >
               <GraduationCap className="size-3.5" aria-hidden />
-              {t("Copy from a class in Primer…")}
+              {t("Copy from a course…")}
             </button>
           ))}
         <Note>

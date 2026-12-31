@@ -338,6 +338,8 @@
   "Graded {day}. The learner sees it on the page.": "Bewertet {day}. Die lernende Person sieht es auf der Seite.",
   "Not graded yet.": "Noch nicht bewertet.",
   "Learners": "Lernende",
+  "Students of {course} learn here.": "Studierende von {course} lernen hier.",
+  "Open the course": "Kurs öffnen",
   "Nobody has signed in yet.": "Noch hat sich niemand angemeldet.",
   "{done} of {count} pages": {
     "one": "{done} von {count} Seite",
@@ -718,6 +720,8 @@
   "One password for everyone. We don't know who reads.": "Ein Passwort für alle. Wir wissen nicht, wer liest.",
   "Only people on your list": "Nur Personen auf deiner Liste",
   "Each person signs in with their email address and a code.": "Jede Person meldet sich mit ihrer E-Mail-Adresse und einem Code an.",
+  "Students of a course": "Studierende eines Kurses",
+  "The list is the course's. Who you add there can view the site.": "Es gilt die Liste des Kurses. Wer dort steht, kann die Website ansehen.",
   "Password": "Passwort",
   "Suggest another password": "Anderes Passwort vorschlagen",
   "The site's address and the password, to send to your readers": "Die Adresse der Website und das Passwort, zum Verschicken an deine Leser",
@@ -726,8 +730,8 @@
   "Use at least {count} characters.": "Verwende mindestens {count} Zeichen.",
   "A new password signs everyone out.": "Ein neues Passwort meldet alle ab.",
   "This isn't part of your plan now. The site stays closed as it is, and you can always open it.": "Das ist zurzeit nicht in deinem Tarif enthalten. Die Website bleibt geschlossen, wie sie ist, und du kannst sie jederzeit öffnen.",
-  "Plus closes a site with a password. Pro also with a list of people.": "Mit Plus schließt du eine Website mit einem Passwort. Mit Pro auch mit einer Personenliste.",
-  "Pro also closes a site with a list of people.": "Mit Pro schließt du eine Website auch mit einer Personenliste.",
+  "Plus closes a site with a password. Pro also with a list of people or a course.": "Mit Plus schließt du eine Website mit einem Passwort. Mit Pro auch mit einer Personenliste oder einem Kurs.",
+  "Pro also closes a site with a list of people or a course.": "Mit Pro schließt du eine Website auch mit einer Personenliste oder einem Kurs.",
   "This closes only this site. Your other sites keep their own setting.": "Das schließt nur diese Website. Deine anderen Websites behalten ihre eigene Einstellung.",
   "This closes only this site. The {count} sites below it keep their own settings.": {
     "one": "Das schließt nur diese Website. Die Website darunter behält ihre eigene Einstellung.",
@@ -735,7 +739,17 @@
   },
   "The site was open until now. What others saved or a search engine kept is out of our reach.": "Die Website war bisher offen. Was andere gespeichert haben oder eine Suchmaschine behalten hat, können wir nicht zurückholen.",
   "Nobody is on the list yet, so nobody can view the site.": "Auf der Liste steht noch niemand, deshalb kann niemand die Website ansehen.",
+  "From then on only people on the course's list can join it, also for its quizzes and assignments.": "Ab dann können nur Personen auf der Liste des Kurses teilnehmen, auch bei seinen Quizzen und Aufgaben.",
   "Works at once. No need to publish again.": "Gilt sofort. Du musst nicht erneut veröffentlichen.",
+  "{count} students": {
+    "one": "Eine Person",
+    "other": "{count} Studierende"
+  },
+  "You have no courses yet.": "Du hast noch keine Kurse.",
+  "Open Courses": "Courses öffnen",
+  "Course": "Kurs",
+  "Choose a course": "Kurs wählen",
+  "Open the course's list": "Liste des Kurses öffnen",
   "Nobody yet": "Noch niemand",
   "Add people…": "Personen hinzufügen…",
   "Everyone with this ending": "Alle mit dieser Endung",
@@ -753,11 +767,7 @@
     "one": "{count} Zeile hat keine E-Mail-Adresse, die wir verwenden können: {first}",
     "other": "{count} Zeilen haben keine E-Mail-Adresse, die wir verwenden können, zum Beispiel: {first}"
   },
-  "{count} people": {
-    "one": "{count} Person",
-    "other": "{count} Personen"
-  },
-  "Copy from a class in Primer…": "Aus einer Klasse in Primer kopieren…",
+  "Copy from a course…": "Aus einem Kurs kopieren…",
   "They get no email from us. Send them the site's address yourself.": "Sie bekommen keine E-Mail von uns. Schick ihnen die Adresse der Website selbst.",
   "Add": "Hinzufügen",
   "Add {people}": "{people} hinzufügen",
@@ -879,7 +889,6 @@
   "Downloaded {file}.": "{file} heruntergeladen.",
   "Show in folder": "Im Ordner anzeigen",
   "A file couldn't be read.": "Eine Datei konnte nicht gelesen werden.",
-  "Course": "Kurs",
   "Letter": "Letter",
   "Sign in to save a PDF here, or choose Print… and save it from the print window.": "Melde dich an, um hier ein PDF zu speichern, oder wähle Drucken… und speichere es aus dem Druckfenster.",
   "This server doesn’t make PDFs. Choose Print… and save it from the print window.": "Dieser Server erstellt keine PDFs. Wähle Drucken… und speichere es aus dem Druckfenster.",
@@ -926,6 +935,10 @@
   "The project was closed.": "Das Projekt wurde geschlossen.",
   "Sign in to your Scholarkit account first.": "Melde dich zuerst bei deinem Scholarkit-Konto an.",
   "Password: {password}": "Passwort: {password}",
+  "{count} people": {
+    "one": "{count} Person",
+    "other": "{count} Personen"
+  },
   "{count} endings": {
     "one": "{count} Endung",
     "other": "{count} Endungen"
@@ -3772,8 +3785,8 @@
   "Student accounts need a processor agreement": "Für Studierendenkonten braucht es einen Auftragsverarbeitungsvertrag",
   "Accept it to let students start new work with a student account again. What they started goes on.": "Nimm sie an, damit Studierende wieder neue Arbeiten mit einem Studierendenkonto beginnen können. Was sie begonnen haben, läuft weiter.",
   "Without one everyone can read and practice, and progress stays in their browser. With one you see who did what, and learners can hand in assignments.": "Ohne Vertrag können alle lesen und üben, und der Fortschritt bleibt in ihrem Browser. Mit Vertrag siehst du, wer was gemacht hat, und Lernende können Aufgaben abgeben.",
-  "You keep names and email addresses of your readers, and see who signed in. The agreement says how Scholarkit handles them for you or your university. You accept it once, for all your sites and classes.": "Du speicherst Namen und E-Mail-Adressen deiner Leser und siehst, wer sich angemeldet hat. Der Vertrag regelt, wie Scholarkit damit für dich oder deine Universität umgeht. Du nimmst ihn einmal an, für alle deine Websites und Klassen.",
-  "You'll see names, email addresses and results of students. The agreement says how Scholarkit handles them for you or your university. You accept it once, for all your classes.": "Du siehst Namen, E-Mail-Adressen und Ergebnisse von Studierenden. Der Vertrag regelt, wie Scholarkit damit für dich oder deine Universität umgeht. Du nimmst ihn einmal an, für alle deine Klassen.",
+  "You keep names and email addresses of your readers, and see who signed in. The agreement says how Scholarkit handles them for you or your university. You accept it once, for all your sites and courses.": "Du speicherst Namen und E-Mail-Adressen deiner Leser und siehst, wer sich angemeldet hat. Der Vertrag regelt, wie Scholarkit damit für dich oder deine Universität umgeht. Du nimmst ihn einmal an, für alle deine Websites und Kurse.",
+  "You'll see names, email addresses and results of students. The agreement says how Scholarkit handles them for you or your university. You accept it once, for all your courses.": "Du siehst Namen, E-Mail-Adressen und Ergebnisse von Studierenden. Der Vertrag regelt, wie Scholarkit damit für dich oder deine Universität umgeht. Du nimmst ihn einmal an, für alle deine Kurse.",
   "Read and accept…": "Lesen und annehmen…",
   "Someone else has to accept it…": "Jemand anderes muss ihn annehmen…",
   "The processor agreement has a new version. We asked {name} to accept it. From {day}, students can't start new work with a student account without it.": "Es gibt eine neue Version des Auftragsverarbeitungsvertrags. Wir haben {name} gebeten, sie anzunehmen. Ohne sie können Studierende ab dem {day} keine neuen Arbeiten mit einem Studierendenkonto beginnen.",
@@ -3811,6 +3824,7 @@
   "Write papers in LaTeX": "Schreibe Paper in LaTeX",
   "Plan your courses and deadlines": "Plane deine Kurse und Fristen",
   "Practice for your exams": "Für deine Prüfungen üben",
+  "Your courses and students": "Deine Kurse und Studierenden",
   "Draw diagrams for your papers": "Zeichne Diagramme für deine Arbeiten",
   "Make charts from your data": "Erstelle Diagramme aus deinen Daten",
   "Transcribe your interviews": "Transkribiere deine Interviews",
