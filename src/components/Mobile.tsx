@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type ComponentProps,
 } from "react";
-import { connectNotifications } from "@scholarkit/account-menu";
+import { connectNotifications, setPageOpener } from "@scholarkit/account-menu";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { AssistantError, serverTurn } from "@scholarkit/assistant";
@@ -305,6 +305,9 @@ function OpenProject({
   const presence = usePresence(store.withPresence, account.id);
   // The account's notifications, under the bell beside the avatar.
   useEffect(() => connectNotifications(server.tasks(false)), []);
+  // Its gear and its rows open pages of the account as the rest of this app does. Without
+  // this the list would ask the web view for a new window, which a phone app doesn't have.
+  useEffect(() => setPageOpener(openAccountPage), []);
   useEffect(() => {
     let current = true;
     void projectInfo(id)().then(
