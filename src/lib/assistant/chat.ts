@@ -217,7 +217,7 @@ export class CursiveChat {
     this.conversation.stop();
   }
 
-  /** Starts over: a new conversation, the cursor in the bar. */
+  /** Starts over: a new conversation, private when this one was, the cursor in the bar. */
   clear() {
     this.conversation.reset();
     this.numbers.quotes = [];
@@ -225,6 +225,14 @@ export class CursiveChat {
     this.notes = [];
     this.set({ sheetOpen: false, selection: null, asked: null, aboutPage: true });
     this.focus();
+  }
+
+  /** Private mode: nothing of the conversation is remembered. Off, a new conversation starts. */
+  setPrivate(on: boolean) {
+    const started = this.conversation.entries.length > 0;
+    this.conversation.setPrivate(on);
+    if (!on && started) this.clear();
+    else this.focus();
   }
 
   focus() {

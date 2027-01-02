@@ -31,6 +31,7 @@ import {
   DiffCard,
   EmptyState,
   PaperCard,
+  PrivateButton,
   SelectionMenu,
   SourceQuote,
   Suggestions,
@@ -368,6 +369,16 @@ function useFocusRequests(chat: CursiveChat) {
   return input;
 }
 
+/** Private mode's button, the same in the bar, the composer and on the phone. */
+function PrivateToggle({ chat }: { chat: CursiveChat }) {
+  return (
+    <PrivateButton
+      conversation={chat.conversation}
+      onChange={(on) => chat.setPrivate(on)}
+    />
+  );
+}
+
 /** The draft and sending it, shared by the bar and the composer. */
 function useDraft(chat: CursiveChat) {
   const [draft, setDraft] = useState("");
@@ -460,6 +471,8 @@ export function AssistantFloatingLayer(props: AssistantProps) {
             model={source.label}
             onPickModel={props.onSettings}
             disabled={source.blocked !== null}
+            isPrivate={chat.conversation.isPrivate}
+            extra={<PrivateToggle chat={chat} />}
             inputRef={input}
           />
         }
@@ -509,6 +522,8 @@ export function AssistantDock(props: AssistantProps & { papers: boolean }) {
             model={source.label}
             onPickModel={props.onSettings}
             disabled={source.blocked !== null}
+            isPrivate={chat.conversation.isPrivate}
+            extra={<PrivateToggle chat={chat} />}
             inputRef={input}
           />
         }
@@ -756,6 +771,8 @@ export function AssistantPhone(
           onRemoveChip={() => {}}
           model={source.label}
           disabled={source.blocked !== null}
+          isPrivate={chat.conversation.isPrivate}
+          extra={<PrivateToggle chat={chat} />}
           inputRef={input}
         />
         {source.usage && <UsageLine source={source.usage} />}

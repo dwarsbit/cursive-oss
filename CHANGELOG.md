@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.0 (unreleased)
+
+- **Private mode for the assistant**: with memory on, a button beside **Send** lets you ask without the assistant remembering anything or using what it remembers. It stays on until you turn it off or close the project.
+
 ## 0.38.0 (2027-01-02)
 
 - **Courses**: make a site part of a course in our new app Courses. Who signs in on the site then joins the course, and you see their pages and work beside their quizzes in Primer. **Learners** links to the course.
