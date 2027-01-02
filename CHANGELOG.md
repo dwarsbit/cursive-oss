@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.38.0 (unreleased)
+## 0.38.0 (2027-01-02)
 
 - **Courses**: make a site part of a course in our new app Courses. Who signs in on the site then joins the course, and you see their pages and work beside their quizzes in Primer. **Learners** links to the course.
 - **App list**: the list behind Cursive's icon has **Courses**, for the courses you teach or take and their students.
